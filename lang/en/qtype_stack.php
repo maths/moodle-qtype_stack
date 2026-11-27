@@ -63,6 +63,7 @@ $string['stackversionerroralt']   = 'An alternative is {$a}.';
 $string['stackversionnewer']       = 'This question was authored with STACK version {$a->question}, which is newer than the version of STACK on this site ({$a->site}).  It may use features this site does not have.';
 $string['stackversionnodefeedback'] = 'Feedback of node {$a}';
 $string['stackversionmulerror']   = 'This question has an input which uses the "mul" option, which is not supported after STACK version 4.2.  Please edit this question.';
+$string['stackversionvectoralias'] = 'This question appears to test for the vector operator c or r, in the {$a}.  From STACK version 2026111800, c(...) and r(...) evaluate to column_vector(...) and row_vector(...) once the linear algebra functions are declared, as every linear algebra library does, so such a test is always false.  Test for column_vector or row_vector instead, for example safe_op(v) = "column_vector".';
 $string['stackversionregexp']     = 'The RegExp answer test is not supported after STACK version 4.3.  Please use the new SRegExp instead.';
 $string['stackfilesizeerror']      = 'One or more files (e.g. images) is more than 1MB in size.';
 $string['stackfileuseerror']      = 'One or more files (e.g. images) are associated internally with the {$a}, but none appear to be used in the current text itself.';

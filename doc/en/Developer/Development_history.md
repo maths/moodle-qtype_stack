@@ -10,6 +10,8 @@ Note, this release only supports Moodle 4.4 and later. We are aware of CI failur
 
 This release includes `AGENTS.md` and an `agents/stack_essentials.md` file to support LLM authoring tools.
 
+**Upgrade note: vectors.**  Once `stack_linear_algebra_declare(true)` has been called, as every linear algebra library does, `c(...)` and `r(...)` now evaluate to `column_vector(...)` and `row_vector(...)`.  Code which tests the operator of a vector by name, such as `safe_op(v) = "c"`, is now always false: test for `"column_vector"` or `"row_vector"` instead.  From STACK 4.16.0 the question dashboard and the bulk tester report such code in questions last edited before this release.  Run the bulk tester after upgrading.
+
 1. Upgrade use of version numbers for import/export and testing.  See [the STACK version stamp](../Moodle/Import_Export.md#the-stack-version-stamp).
    * Every STACK question _must_ now have a version number, the `<stackversion>` field in Moodle XML.  A question without one, or with something other than a version number such as `2026080600`, has an upgrade error.  The question dashboard reports it, and the bulk tester and the API's test route do not run the question's tests.  To fix a question, save it in the editing form, which stamps the site's current version.  Existing questions which have not been saved since STACK 4.2 (July 2018) have no version number, and will need to be saved again.
    * A question with a version number newer than the site's STACK now gives a warning, on the question dashboard and in the bulk tester.  It is only a warning: many such questions use no new features.  The API's test route returns it in a new `warnings` field, so it does not count as an error.

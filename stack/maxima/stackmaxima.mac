@@ -3532,13 +3532,13 @@ table_bool_abbreviate_fn(ex):= block(
     else stack_disp(ex, "")
 )$
 
-table_tex(ex):= block([ret, astart],
+table_tex(ex):= block([ret, astart, res],
     /* Make a header. */
     astart: ev(makelist("c", k, length(first(ex))), simp),
     astart: sconcat("\\begin{array}{", simplode(astart, "|"), "} "),
     ret: matrixmap('table_bool_abbreviate_fn, apply('matrix, args(ex))),
     ret: maplist(lambda([ex2], simplode(ex2, " & ")), args(ret)),
-    rest:sconcat(astart, first(ret), "\\\\ \\hline ", simplode(rest(ret), " \\\\ "), "\\end{array} ")
+    res:sconcat(astart, first(ret), "\\\\ \\hline ", simplode(rest(ret), " \\\\ "), "\\end{array} ")
 )$
 texput(table, table_tex)$
 

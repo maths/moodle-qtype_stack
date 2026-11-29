@@ -10,7 +10,7 @@
 <ol class="HELM_parts">
 <li><p> \(f\left({@xvalue1@}\right)=\) [[input:ans1]]. [[validation:ans1]] [[feedback:Result]]</p>
 </li>
-<li><p> \(f\left({@xvalue2@}\right)=\)&nbsp;[[input:ans2]]. [[validation:ans2]] [[feedback:prt2]]</p></li>]]></text>
+<li><p> \(f\left({@xvalue2@}\right)=\)&nbsp;[[input:ans2]]. [[validation:ans2]] [[feedback:prt2]]</p></li></ol>]]></text>
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<ol class="HELM_parts">

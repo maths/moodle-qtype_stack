@@ -1990,10 +1990,10 @@ class qtype_stack extends question_type {
             // Keep parsed data for an explicit repair import, but do not treat authoring errors as
             // a successful parse for the default import policy.
             $format->importerrors++;
-            if ($format->displayprogress) {
-                global $OUTPUT;
-                echo $OUTPUT->notification(s($fromform->name) . ': ' . $errortext);
-            }
+            // Always say why, as Moodle's own import errors do, even with progress display off
+            // (as in the bulk tester), or the import fails with only Moodle's generic message.
+            global $OUTPUT;
+            echo $OUTPUT->notification(s($fromform->name) . ': ' . $errortext);
             if (isset($errors['structuralerror'])) {
                 $fromform->structuralerror = true;
             }

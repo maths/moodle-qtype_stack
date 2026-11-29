@@ -80,7 +80,6 @@ final class docslib_test extends qtype_stack_testcase {
                 '<li><a href="WWWROOT/question/type/stack/doc.php/Students/' .
                     'Equivalence_reasoning.md">Equivalence reasoning</a></li>' .
                 '<li><a href="WWWROOT/question/type/stack/doc.php/Students/FAQ.md">FAQ</a></li>' .
-                '<li><a href="WWWROOT/question/type/stack/doc.php/Students/Free_text.md">Free text</a></li>' .
                 '<li><a href="WWWROOT/question/type/stack/doc.php/Students/Free_text_AsciiMath_intro.md">' .
                     'Free text AsciiMath intro</a></li>' .
                 '<li><a href="WWWROOT/question/type/stack/doc.php/Students/Free_text_AsciiMath_summary.md">' .

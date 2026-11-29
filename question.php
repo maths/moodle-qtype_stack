@@ -2065,7 +2065,7 @@ class qtype_stack_question extends question_graded_automatically_with_countback
         $tocheck = [];
         $fields = ['questiontext', 'specificfeedback', 'generalfeedback', 'questiondescription'];
         foreach ($fields as $field) {
-            if ((int) ($this->{$field . 'format'} ?? FORMAT_HTML) === FORMAT_HTML) {
+            if ((int) ($this->{$field . 'format'} ?? FORMAT_HTML) === (int) FORMAT_HTML) {
                 $tocheck[stack_string($field)] = $this->$field ?? '';
             }
         }
@@ -2074,7 +2074,7 @@ class qtype_stack_question extends question_graded_automatically_with_countback
                 foreach (['true', 'false'] as $branch) {
                     $text = $node->{$branch . 'feedback'} ?? '';
                     $format = (int) ($node->{$branch . 'feedbackformat'} ?? FORMAT_HTML);
-                    if (trim($text) === '' || $format !== FORMAT_HTML) {
+                    if (trim($text) === '' || $format !== (int) FORMAT_HTML) {
                         continue;
                     }
                     $label = $node->{$branch . 'answernote'} ?? '';

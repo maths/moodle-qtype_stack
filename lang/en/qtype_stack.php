@@ -605,7 +605,6 @@ $string['bulktestallincontext'] = 'Test all';
 $string['bulktestlibrarycategory'] = 'STACK library bulk test {$a} (temporary)';
 $string['bulktestlibraryimportfailed'] = 'The file could not be imported.';
 $string['bulktestlibrarynoquestions'] = 'The file contains no questions.';
-$string['bulktestlibrarynotstack'] = 'This is not a STACK question (question type {$a}), so it was not tested.';
 $string['bulktestlibrarytitle'] = 'Importing and testing the questions in the library {$a}';
 $string['testalltitle'] = 'Test all questions in this context';
 $string['testallincategory'] = 'Test all questions in this category';

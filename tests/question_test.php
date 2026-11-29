@@ -325,6 +325,15 @@ final class question_test extends qtype_stack_testcase {
         $this->assertStringNotContainsString('students are permitted to type', $warnings);
     }
 
+    public function test_validate_warnings_option_variables(): void {
+        // Setting Maxima's option variables is deliberate, so it is not reported. Other names still are.
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questionvariables = "stack_reset_vars(true);\nradexpand:false;\nsimpsum:true;\npowerdisp:true;\ni:2;";
+        $expected = stack_string_error('studentreadablevariables', ['names' => 'i']);
+
+        $this->assertContains($expected, $q->validate_warnings());
+    }
+
     public function test_validate_warnings_html_tags(): void {
 
         $q = test_question_maker::make_question('stack', 'test0');
@@ -518,6 +527,26 @@ final class question_test extends qtype_stack_testcase {
 
         $q->stackversion = get_config('qtype_stack', 'version');
         $this->assertEquals('', $q->validate_stackversion_newer());
+    }
+
+    public function test_validate_for_bulk_list(): void {
+        $q = test_question_maker::make_question('stack', 'test2');
+        $q->questiondescription = '[[todo]]Finish this.[[/todo]]';
+        $q->questiondescriptionformat = FORMAT_HTML;
+        $list = $q->validate_for_bulk_list(context_system::instance());
+        $this->assertContains(stack_string_error('todowarning', ['field' => stack_string('questiondescription')]), $list);
+        // The string version is the same warnings, joined.
+        $this->assertEquals(implode(' ', $list), $q->validate_for_bulk(context_system::instance()));
+    }
+
+    public function test_string_error_escapes_attributes(): void {
+        // The field name is in quotes, which must not end the title and aria-label attributes.
+        $message = stack_string('todowarning', ['field' => 'Question description']);
+        $this->assertStringContainsString('&quot;Question description&quot;', s($message));
+        $html = stack_string_error('todowarning', ['field' => 'Question description']);
+        $this->assertStringContainsString('title="' . s($message) . '"', $html);
+        $this->assertStringContainsString('aria-label="' . s($message) . '"', $html);
+        $this->assertStringEndsWith('</i>' . $message, $html);
     }
 
     public function test_random_variants_check(): void {

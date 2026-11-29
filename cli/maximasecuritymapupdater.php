@@ -160,6 +160,12 @@ foreach ($identifierdata as $identifier => $types) {
         } else {
             cli_writeln("New type '$type'.");
         }
+        // Maxima's option variables (radexpand, simpsum, ...) are switched in question code on purpose.
+        // Record them, so that the question warnings do not report setting one as rebinding a name
+        // students may type.
+        if (($type === 'Option variable' || $type === 'Optional variable') && isset($olddata[$identifier])) {
+            $olddata[$identifier]['optionvariable'] = true;
+        }
         if (isset($olddata[$identifier])) {
             if (isset($olddata[$identifier]['aliasfunction'])) {
                 $targetdata = [];

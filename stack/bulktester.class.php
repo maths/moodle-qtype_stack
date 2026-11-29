@@ -456,15 +456,13 @@ class stack_bulk_tester {
                 foreach (array_values($questionids) as $position => $questionid) {
                     $question = $DB->get_record('question', ['id' => $questionid], 'id, name, qtype', MUST_EXIST);
                     if ($question->qtype !== 'stack') {
+                        // Reported, with its question type, but not tested.
                         $report = self::new_report($question->name, null, $file);
-                        $report['importwarnings'] = array_merge(
-                            $importwarnings,
-                            [stack_string('bulktestlibrarynotstack', $question->qtype)]
-                        );
                     } else {
                         $report = $this->test_question_report($questionid, $question->name, $context, $runtests);
-                        $report['importwarnings'] = $importwarnings;
                     }
+                    $report['qtype'] = $question->qtype;
+                    $report['importwarnings'] = $importwarnings;
                     // The question is deleted next: report where it came from instead.
                     $report['source'] = 'library';
                     $report['questionid'] = null;
@@ -512,6 +510,7 @@ class stack_bulk_tester {
             'questionid'        => $questionid,
             'filename'          => $filename,
             'name'              => $name,
+            'qtype'             => ($filename === null) ? 'stack' : null,
             'contextid'         => null,
             'passed'            => true,
             'importerrors'      => [],
@@ -519,6 +518,7 @@ class stack_bulk_tester {
             'loaderror'         => '',
             'upgradeerrors'     => '',
             'validation'        => '',
+            'warnings'          => [],
             'isbroken'          => false,
             'nogeneralfeedback' => false,
             'nodeployedseeds'   => false,
@@ -543,6 +543,8 @@ class stack_bulk_tester {
      *  - questionid: the Moodle id of a question in the bank (null for a library question).
      *  - filename: the path of the file within the library (null for a question in the bank).
      *  - name: the name of the question.
+     *  - qtype: the question type. A library question which is not a STACK question is
+     *    reported but not tested. Null for a library file which failed to import.
      *  - contextid: the context the question was tested in.
      *  - passed: false if the question failed to import, load, upgrade or pass its tests.
      *    Validation warnings, and missing tests, feedback or seeds, do not make it fail.
@@ -550,7 +552,8 @@ class stack_bulk_tester {
      *  - loaderror: why the question could not be loaded ('' if it was).
      *  - upgradeerrors: errors from {@see qtype_stack_question::validate_against_stackversion()}.
      *    If there are any, nothing else is checked.
-     *  - validation: warnings from the PHP validation for bulk testing.
+     *  - validation: warnings from the PHP validation for bulk testing, as HTML.
+     *  - warnings: the same warnings as plain text, one message per entry.
      *  - isbroken, nogeneralfeedback, nodeployedseeds, notests: flags.
      *  - hastodo, todotags: whether the question has [[todo]] blocks, and their tags.
      *  - testsrun: whether the question tests were run.
@@ -608,8 +611,17 @@ class stack_bulk_tester {
             return $report;
         }
 
-        $report['validation'] = trim($question->validate_for_bulk($context) . ' ' .
-            $question->validate_stackversion_newer());
+        $warnings = $question->validate_for_bulk_list($context);
+        $newer = $question->validate_stackversion_newer();
+        if ($newer !== '') {
+            $warnings[] = $newer;
+        }
+        $report['validation'] = trim(implode(' ', $warnings));
+        foreach ($warnings as $warning) {
+            // Plain text: drop the warning icon and any other markup (html_to_text() would turn the
+            // empty icon element into Markdown emphasis).
+            $report['warnings'][] = trim(html_entity_decode(strip_tags($warning), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        }
         if ($addtodo && $report['validation'] !== '') {
             $this->update_descriptions_todo($questionid, $timenow . ',validation', $report['validation']);
             $question->get_cached('questiondescription');

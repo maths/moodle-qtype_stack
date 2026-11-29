@@ -139,7 +139,7 @@ ta11:5*pi/4;</text>
     <input>
       <name>ans11</name>
       <type>numerical</type>
-      <tans>ta11;</tans>
+      <tans>ta11</tans>
       <boxsize>5</boxsize>
       <strictsyntax>1</strictsyntax>
       <insertstars>0</insertstars>

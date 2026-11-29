@@ -1965,6 +1965,16 @@ class qtype_stack_question extends question_graded_automatically_with_countback
      * don't want to stop testing entirely.
      */
     public function validate_for_bulk($context) {
+        return implode(' ', $this->validate_for_bulk_list($context));
+    }
+
+    /**
+     * The warnings from {@see self::validate_for_bulk()}, one message per entry.
+     *
+     * @param context $context the context of the question.
+     * @return string[] the warnings, as HTML.
+     */
+    public function validate_for_bulk_list($context): array {
         $errors = [];
         $fs = get_file_storage();
         $fields = ['questiontext', 'specificfeedback', 'generalfeedback', 'questiondescription'];
@@ -1979,8 +1989,8 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             }
         }
         // Add in any warnings.
-        $errors = array_merge($errors, $this->validate_warnings(true));
-        return implode(' ', $errors);
+        $errors = array_merge($errors, array_values($this->validate_warnings(true)));
+        return $errors;
     }
 
     /**
@@ -2117,6 +2127,10 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             $forbiddenkeys = array_flip($forbiddenkeys);
         }
         foreach (array_keys($forbiddenkeys) as $name) {
+            // Setting one of Maxima's option variables (radexpand, simpsum, ...) is deliberate.
+            if (stack_cas_security::get_feature((string) $name, 'optionvariable') === true) {
+                continue;
+            }
             foreach (['variable', 'constant', 'function'] as $feature) {
                 if (stack_cas_security::get_feature((string) $name, $feature) === 's') {
                     $readable[] = (string) $name;

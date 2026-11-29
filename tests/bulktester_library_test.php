@@ -76,6 +76,13 @@ final class bulktester_library_test extends qtype_stack_testcase {
             $this->assertEquals('', $report['upgradeerrors']);
             $this->assertFalse($report['testsrun']);
             $this->assertEquals([], $report['seeds']);
+            $this->assertEquals('stack', $report['qtype']);
+            // The warnings are listed one by one, as plain text, as well as together, as HTML.
+            $this->assertEquals($report['validation'] === '', $report['warnings'] === []);
+            foreach ($report['warnings'] as $warning) {
+                $this->assertStringNotContainsString('<', $warning);
+                $this->assertStringStartsNotWith('_', $warning);
+            }
         }
         $this->assertEquals([], $failing['failingimport']);
         $this->assertEquals([], $failing['failingtests']);
@@ -181,7 +188,36 @@ final class bulktester_library_test extends qtype_stack_testcase {
         $this->assertEquals('broken.xml', $reports[0]['filename']);
         $this->assertFalse($reports[0]['passed']);
         $this->assertNotEmpty($reports[0]['importerrors']);
+        $this->assertNull($reports[0]['qtype']);
         $this->assertCount(1, $failing['failingimport']);
+    }
+
+    public function test_library_not_stack(): void {
+        $this->setAdminUser();
+        $dir = make_request_directory();
+        $xml = file_get_contents($this->library() . '/' . self::FOLDER . '/CR-Diff-01-basic-1-b.xml');
+        $this->assertEquals(1, preg_match('~<question type="stack">.*</question>~s', $xml, $matches));
+        $truefalse = '<question type="truefalse"><name><text>TF</text></name>
+            <questiontext format="html"><text>True?</text></questiontext>
+            <answer fraction="100" format="moodle_auto_format"><text>true</text></answer>
+            <answer fraction="0" format="moodle_auto_format"><text>false</text></answer></question>';
+        file_put_contents(
+            $dir . '/mixed.xml',
+            '<?xml version="1.0" encoding="UTF-8"?>' . "\n<quiz>\n" . $truefalse . "\n" . $matches[0] . "\n</quiz>\n"
+        );
+
+        $bulktester = new stack_bulk_tester();
+        [$allpassed, $failing] = $bulktester->run_all_tests_for_library($dir, '', 'json', false);
+        $reports = $bulktester->get_reports();
+
+        // The other question type is reported by its type, with no warning, and is not tested.
+        $this->assertEquals(['truefalse', 'stack'], array_column($reports, 'qtype'));
+        $this->assertEquals('TF', $reports[0]['name']);
+        $this->assertEquals([], $reports[0]['importwarnings']);
+        $this->assertEquals([], $reports[0]['warnings']);
+        $this->assertFalse($reports[0]['testsrun']);
+        $this->assertTrue($reports[0]['passed']);
+        $this->assertEquals([], $failing['failingimport']);
     }
 
     public function test_question_report_bank_question(): void {
@@ -201,5 +237,6 @@ final class bulktester_library_test extends qtype_stack_testcase {
         $this->assertFalse($report['testsrun']);
         $this->assertEquals([], $report['seeds']);
         $this->assertEquals([], $report['importerrors']);
+        $this->assertEquals('stack', $report['qtype']);
     }
 }

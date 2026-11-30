@@ -1278,7 +1278,8 @@ class MP_FunctionCall extends MP_Node {
         // We want the inputform with nouns, e.g. to store.
         // We want the inputform without nouns, e.g. "the teacher's answer is..." situation.
         if (isset($params['inputform']) && $params['inputform'] === true &&
-                isset($params['nounify']) && $params['nounify'] === 0) {
+                isset($params['nounify']) && $params['nounify'] === 0 &&
+                ($this->name instanceof MP_Identifier || $this->name instanceof MP_String)) {
             $prefix = stack_cas_security::get_feature($this->name->value, 'prefixinputform');
             if ('' != $prefix) {
                 // Hack for stacklet.

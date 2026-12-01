@@ -12,7 +12,7 @@ time \\\(t\\\) is modelled by the partial diﬀerential equation
 
 \\\(u_t = \alpha u_{xx}\quad (0 < x < \ell, t > 0)\\\)
 
-It is given that the metal has diﬀusivity {@'alpha=alpha@}, that the two ends of the bar are kept at temperature \\\(u = 0\\\) and that the initial temperature distribution is \\\(u(x, 0) = f(x) = x(\ell − x)\\\).
+It is given that the metal has diﬀusivity {@'alpha0=alpha0@}, that the two ends of the bar are kept at temperature \\\(u = 0\\\) and that the initial temperature distribution is \\\(u(x, 0) = f(x) = x(\ell − x)\\\).
 
 Use the Crank-Nicolson scheme with \\\(\delta x = {@dx@}\\\) and \\\(\delta t = {@dt@}\\\) to approximate \\\(u(x, t)\\\) at
 \\\(t = \delta t\\\) and \\\(t = 2\delta t\\\). 
@@ -37,12 +37,12 @@ Grid point values at \\\(t=2\delta t\\\) with at least 3 s.f.
     </stackversion>
     <questionvariables>
       <text><![CDATA[L: 1.2;        /* Length of the bar */
-alpha: 2.25;    /* Diffusivity */
+alpha0: 2.25;    /* Diffusivity */
 dx: 0.4;      /* Spatial step size */
 dt: 0.06;      /* Time step size */
 nx: round(L/dx + 1);  /* Number of spatial points */
 nt: 2;         /* Number of time steps (t=delta t and t=2*delta t) */
-r: alpha * dt / (dx^2); /* Crank-Nicolson parameter */
+r: alpha0 * dt / (dx^2); /* Crank-Nicolson parameter */
 
 /* Initialize the grid */
 u: makelist(makelist(0.0, i, 1, nx), j, 1, nt+1);

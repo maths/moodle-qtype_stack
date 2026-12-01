@@ -88,8 +88,8 @@ eq4: solve(eq2,y)[1];
 
 area_sub: expandwrt(ev(cross_area,eq4),x^2)
 darea: diff(area_sub, x);
-points: solve([eq4,darea=0],[x,y]);
-point: sublist(points, lambda([x], is(rhs(x[1])>0)))[1];
+points0: solve([eq4,darea=0],[x,y]);
+point: sublist(points0, lambda([x], is(rhs(x[1])>0)))[1];
 max_area: subst(point,cross_area);
 
 

@@ -10,7 +10,7 @@
 <p>&nbsp;</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>Below are the rules of partial fractions.[[facts:alg_partial_fractions]]<br></p><p><br></p><p>We note that the numerator \[{@num@}\] is cubic and that the denominator \[{@den@}={@expden@}\] is quadratic. Dividing {@num@} by {@expden@} we obtain a linear term of the form {@p@} and a linear remainder of the form {@q@} and \[{@num@} = ({@expden@})({@p@})+{@q@}.\] Expanding out the brackets we find \[{@num@} = {@denp@}+{@q@}.\] Matching coefficients we see that \(g={@gval@}\) and that \(h={@xsquaredcoeff@}-{@twolg@}={@xsquaredcoeff@}-{@twolgval@}={@hval@}\). Also \[\begin{array}{rcl}\displaystyle h+m+{@gl2@}={@hval@} + m + {@gvall2@}&amp;\displaystyle =&amp;\displaystyle {@xcoeff@}\mbox{,}\\ {@hl2@}+n={@hvall2@}+n&amp;\displaystyle =&amp;\displaystyle {@constcoeff@}\mbox{.} \end{array}\] Therefore \(m={@mval@}\) and \(n={@nval@}\). The quotient is \({@p@}={@pval@}\) and the remainder is \({@q@}={@qval@}\). As a sum of partial fractions \[ {@fq@}=\frac{A}{@rootden@}+\frac{B}{@den@}\mbox{.}\]</p>
+      <text><![CDATA[<p>Below are the rules of partial fractions.[[facts:alg_partial_fractions]]<br></p><p><br></p><p>We note that the numerator \[{@num0@}\] is cubic and that the denominator \[{@den@}={@expden@}\] is quadratic. Dividing {@num0@} by {@expden@} we obtain a linear term of the form {@p@} and a linear remainder of the form {@q@} and \[{@num0@} = ({@expden@})({@p@})+{@q@}.\] Expanding out the brackets we find \[{@num0@} = {@denp@}+{@q@}.\] Matching coefficients we see that \(g={@gval@}\) and that \(h={@xsquaredcoeff@}-{@twolg@}={@xsquaredcoeff@}-{@twolgval@}={@hval@}\). Also \[\begin{array}{rcl}\displaystyle h+m+{@gl2@}={@hval@} + m + {@gvall2@}&amp;\displaystyle =&amp;\displaystyle {@xcoeff@}\mbox{,}\\ {@hl2@}+n={@hvall2@}+n&amp;\displaystyle =&amp;\displaystyle {@constcoeff@}\mbox{.} \end{array}\] Therefore \(m={@mval@}\) and \(n={@nval@}\). The quotient is \({@p@}={@pval@}\) and the remainder is \({@q@}={@qval@}\). As a sum of partial fractions \[ {@fq@}=\frac{A}{@rootden@}+\frac{B}{@den@}\mbox{.}\]</p>
 <p>Multiplying both sides through by {@den@} we find:</p>
 <p>\[{@qval@}= {@Arootden@} + B\mbox{.}\]</p>
 <p>Matching coefficients we see that \(A={@Aval@}\) and setting \(x={@minusl@}\) we find that \(B={@Bval@}\) so</p>
@@ -50,11 +50,11 @@ rootden:x + l;
 Arootden:A * rootden;
 den:rootden^2;
 expden:expand(den);
-num:expand(expden * (gval*x + hval)) + mval*x + nval;
-xsquaredcoeff:coeff(num,x,2);
-xcoeff:coeff(num,x);
-constcoeff:coeff(num,x,0);
-f:num/den;
+num0:expand(expden * (gval*x + hval)) + mval*x + nval;
+xsquaredcoeff:coeff(num0,x,2);
+xcoeff:coeff(num0,x);
+constcoeff:coeff(num0,x,0);
+f:num0/den;
 p:g*x+h;
 pval:gval*x + hval;
 q:m*x+n;

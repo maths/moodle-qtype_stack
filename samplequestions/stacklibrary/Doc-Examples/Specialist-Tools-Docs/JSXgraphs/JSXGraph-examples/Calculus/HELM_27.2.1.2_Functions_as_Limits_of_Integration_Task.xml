@@ -127,7 +127,7 @@
     </stackversion>
     <questionvariables>
       <text>aa: rand(5) + 1;
-exp: x^2 + y^2;
+exp0: x^2 + y^2;
 ta1: aa*x^2 + aa^3/3 - (4*x^3)/3;
 ta2: int(ta1, x, 0, aa);</text>
     </questionvariables>

@@ -10,13 +10,13 @@
 <p>Keep 4 decimal places in your answers.<br></p>
 <p>\( \sin {@th1@}^\circ = \) [[input:ans1]] [[validation:ans1]][[feedback:prt1]]</p>
 <p>\( \cos {@th2@}^\circ =\) [[input:ans2]] [[validation:ans2]][[feedback:prt2]]</p>
-<p>\( \tan {@th@}^\circ {@min@}' =\) [[input:ans3]] [[validation:ans3]][[feedback:prt3]] (\( '\) denotes a minute \( = \dfrac{1^\circ}{60}\))<br></p>]]></text>
+<p>\( \tan {@th@}^\circ {@min0@}' =\) [[input:ans3]] [[validation:ans3]][[feedback:prt3]] (\( '\) denotes a minute \( = \dfrac{1^\circ}{60}\))<br></p>]]></text>
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>We find that:</p>
 <p>\( \sin {@th1@}^\circ = {@ta1@}.\)</p>
 <p>We notice that \({@th2@}^\circ=90^\circ - {@th1@}^\circ\), the 2 angles are complementary so\( \cos {@th2@}^\circ = \sin {@th1@}^\circ = {@ta2@}.\)</p>
-<p>\( \tan {@th@}^\circ {@min@}' = \tan {@th3@}^\circ = {@ta3@}.\)</p>]]></text>
+<p>\( \tan {@th@}^\circ {@min0@}' = \tan {@th3@}^\circ = {@ta3@}.\)</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -29,8 +29,8 @@
       <text>th1: decimalplaces(rand_with_step(19,50,2)/10,1);
 th2: decimalplaces(90-th1,1);
 th: rand_with_step(21,29,1);
-min: rand([10,15,20,25]);
-th3: decimalplaces(th+min/60,2);
+min0: rand([10,15,20,25]);
+th3: decimalplaces(th+min0/60,2);
 
 ta1: decimalplaces(sin(th1*%pi/180),4);
 ta2: decimalplaces(cos(th2*%pi/180),4);
@@ -40,7 +40,7 @@ ta3: decimalplaces(tan(th3*%pi/180),4);</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\( \sin {@th1@}^\circ = {@ta1@}, \, \cos {@th2@}^\circ = {@ta2@}, \,  \tan {@th@}^\circ {@min@}' = {@ta3@} \)</text>
+      <text>\( \sin {@th1@}^\circ = {@ta1@}, \, \cos {@th2@}^\circ = {@ta2@}, \,  \tan {@th@}^\circ {@min0@}' = {@ta3@} \)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

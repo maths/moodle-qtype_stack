@@ -27,8 +27,8 @@ I = \displaystyle\int_0^1 \displaystyle\int_x^1 e^{y^2}\, \mathrm{d}y \, \mathrm
       <text>2025102100</text>
     </stackversion>
     <questionvariables>
-      <text>e: %e;
-ta1:(1/2)*(e - 1);</text>
+      <text>e0: %e;
+ta1:(1/2)*(e0 - 1);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>

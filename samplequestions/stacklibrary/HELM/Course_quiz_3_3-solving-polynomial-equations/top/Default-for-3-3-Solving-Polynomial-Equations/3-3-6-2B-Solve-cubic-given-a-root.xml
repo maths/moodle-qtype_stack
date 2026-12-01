@@ -6,17 +6,17 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>In this exercise we will solve the cubic {@eqn=0@} given that \(x={@root@}\) is a root.<br></p>
-<p>The cubic can therefore be expressed as<br></p><p></p><p>\( \qquad {@eqn = (x - root)*(a*x^2 + b*x + c)@} \)</p><p>where \(a\), \(b\), and \(c\) are constants. These can be found by expanding the right-hand side.</p>
+<p>In this exercise we will solve the cubic {@eqn=0@} given that \(x={@root0@}\) is a root.<br></p>
+<p>The cubic can therefore be expressed as<br></p><p></p><p>\( \qquad {@eqn = (x - root0)*(a*x^2 + b*x + c)@} \)</p><p>where \(a\), \(b\), and \(c\) are constants. These can be found by expanding the right-hand side.</p>
 <p>Expand the right-hand side:</p>
-<p>\( \qquad {@eqn@} = (\) [[input:ans1]] [[validation:ans1]] \() x^3 + (\) [[input:ans2]] [[validation:ans2]] \()x^2 + (\) [[input:ans3]] [[validation:ans3]] \()x + \) [[input:ans4]] [[validation:ans4]].&nbsp;[[feedback:prt1]]</p><p>We identify the unknown coefficients by focusing on the greatest and least powers first.<br></p><p>Equate coefficients of \(x^3\) to find \(a\):&nbsp;[[input:ans5]] [[validation:ans5]].<br></p><p>Equate constant terms to find \(c\):&nbsp;[[input:ans6]] [[validation:ans6]].<br></p><p>With this we can now solve for \(b\).<br></p><p>Equate coefficients of \(x^2\) to find \(b\):&nbsp;[[input:ans7]] [[validation:ans7]].<br></p><p></p><p>This enables us to write the equation as \({@(x-root)*quad=0@}\) so \({@x-root=0@}\) or \({@quad@}=0\).<br></p><p></p><p>Now solve the quadratic and state all three roots: [[input:ans8]] [[validation:ans8]]&nbsp;</p><p><b>Give your answer as a set of precise expressions.</b></p><br><p></p><p></p>]]></text>
+<p>\( \qquad {@eqn@} = (\) [[input:ans1]] [[validation:ans1]] \() x^3 + (\) [[input:ans2]] [[validation:ans2]] \()x^2 + (\) [[input:ans3]] [[validation:ans3]] \()x + \) [[input:ans4]] [[validation:ans4]].&nbsp;[[feedback:prt1]]</p><p>We identify the unknown coefficients by focusing on the greatest and least powers first.<br></p><p>Equate coefficients of \(x^3\) to find \(a\):&nbsp;[[input:ans5]] [[validation:ans5]].<br></p><p>Equate constant terms to find \(c\):&nbsp;[[input:ans6]] [[validation:ans6]].<br></p><p>With this we can now solve for \(b\).<br></p><p>Equate coefficients of \(x^2\) to find \(b\):&nbsp;[[input:ans7]] [[validation:ans7]].<br></p><p></p><p>This enables us to write the equation as \({@(x-root0)*quad=0@}\) so \({@x-root0=0@}\) or \({@quad@}=0\).<br></p><p></p><p>Now solve the quadratic and state all three roots: [[input:ans8]] [[validation:ans8]]&nbsp;</p><p><b>Give your answer as a set of precise expressions.</b></p><br><p></p><p></p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We are given the cubic \[{@eqn@} = {@(x - root)*(a*x^2 + b*x + c)@}.\] If we expand the RHS we obtain \[{@eqn@} = {@expand((x - root)*(a*x^2 + b*x + c))@}.\] Collecting like-terms we get \[{@eqn@} = {@ta1*x^3 + ta2*x^2 + ta3*x + ta4@}.\]</p>
+      <text><![CDATA[<p>We are given the cubic \[{@eqn@} = {@(x - root0)*(a*x^2 + b*x + c)@}.\] If we expand the RHS we obtain \[{@eqn@} = {@expand((x - root0)*(a*x^2 + b*x + c))@}.\] Collecting like-terms we get \[{@eqn@} = {@ta1*x^3 + ta2*x^2 + ta3*x + ta4@}.\]</p>
 
 <p>If we equate the coefficients of the LHS and RHS of the above equation, we obtain \(a = 1\), \(b = {@-2*aa@}\) and \(c={@aa^2-bb@}\).</p>
 
-<p>This enables us to write the equation as \({@(x-root)*quad=0@}\) so \({@x-root=0@}\) or \({@quad@}=0\).</p>
+<p>This enables us to write the equation as \({@(x-root0)*quad=0@}\) so \({@x-root0=0@}\) or \({@quad@}=0\).</p>
 
 <p>The quadratic equation can be solved using the quadratic formula to obtain \(x={@x2@}\) and \(x={@x3@}\).</p><p>Thus the three roots of \({@eqn=0@}\) are \(x={@x1@}\), \(x={@x2@}\), and \(x={@x3@}.\)</p>]]></text>
     </generalfeedback>
@@ -28,20 +28,20 @@
       <text>2021072200</text>
     </stackversion>
     <questionvariables>
-      <text>root: -(rand(2)+3);
+      <text>root0: -(rand(2)+3);
 aa: -(rand(3)+4);
 bb: rand(4)+21;
-x1: root;
+x1: root0;
 x2: aa+sqrt(bb);
 x3: aa-sqrt(bb);
 
-eqn: x^3 - (2*aa + root)*x^2 + (aa^2 - bb + 2*aa*root)*x - aa^2*root + bb*root;
+eqn: x^3 - (2*aa + root0)*x^2 + (aa^2 - bb + 2*aa*root0)*x - aa^2*root0 + bb*root0;
 quad: x^2 - 2*aa*x + aa^2 - bb;
 
 ta1: a;
-ta2: b-root*a;
-ta3: c-root*b;
-ta4: -root*c;
+ta2: b-root0*a;
+ta3: c-root0*b;
+ta4: -root0*c;
 ta: setify([x1,x2,x3]);</text>
     </questionvariables>
     <specificfeedback format="html">
@@ -251,7 +251,7 @@ ta: setify([x1,x2,x3]);</text>
         <description/>
         <answertest>AlgEquiv</answertest>
         <sans>ans2</sans>
-        <tans>b-root*a</tans>
+        <tans>b-root0*a</tans>
         <testoptions/>
         <quiet>0</quiet>
         <truescoremode>+</truescoremode>
@@ -276,7 +276,7 @@ ta: setify([x1,x2,x3]);</text>
         <description/>
         <answertest>AlgEquiv</answertest>
         <sans>ans3</sans>
-        <tans>c-root*b</tans>
+        <tans>c-root0*b</tans>
         <testoptions/>
         <quiet>0</quiet>
         <truescoremode>+</truescoremode>
@@ -301,7 +301,7 @@ ta: setify([x1,x2,x3]);</text>
         <description/>
         <answertest>AlgEquiv</answertest>
         <sans>ans4</sans>
-        <tans>-root*c</tans>
+        <tans>-root0*c</tans>
         <testoptions/>
         <quiet>0</quiet>
         <truescoremode>+</truescoremode>

@@ -34,9 +34,9 @@ b_sign: rand_with_prohib(-1,1,[0]);
 b :b_magnitude*b_sign;
 c: rand(2)+1;
 d: rand_with_prohib(-5,5,[0]);
-num: a*v+b;
+num0: a*v+b;
 den: c*v+d;
-fv: num/den;
+fv: num0/den;
 v_val: rand_with_prohib(-3,3,[-d/c]);   /*Exclude the value that makes denominator 0 */
 ta1: (a*v_val+b)/(c*v_val+d);
 num_val: a*v_val+b;

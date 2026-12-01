@@ -436,10 +436,13 @@ class stack_bulk_tester {
 
         $category = self::create_temporary_category();
         $context = context::instance_by_id($category->contextid);
+        $runstart = microtime(true);
         try {
-            foreach ($files as $file) {
+            foreach (array_values($files) as $filenumber => $file) {
                 core_php_time_limit::raise(60);
+                self::print_progress($filenumber, count($files), $runstart);
                 $formatter->print_question_start(self::new_report('', null, $file));
+                $importstart = microtime(true);
                 [$questionids, $importerrors, $importwarnings] = self::import_question_file(
                     $librarydir . '/' . $file,
                     $category
@@ -448,6 +451,7 @@ class stack_bulk_tester {
                 $reports = [];
                 if ($importerrors || !$questionids) {
                     $report = self::new_report('', null, $file);
+                    $report['time'] = round(microtime(true) - $importstart, 3);
                     $report['passed'] = false;
                     $report['importerrors'] = $importerrors ?: [stack_string('bulktestlibrarynoquestions')];
                     $report['importwarnings'] = $importwarnings;
@@ -479,11 +483,35 @@ class stack_bulk_tester {
                     $allpassed = $allpassed && $report['passed'];
                 }
             }
+            self::print_progress(count($files), count($files), $runstart);
         } finally {
             self::delete_temporary_category($category);
         }
 
         return [$allpassed, $failing];
+    }
+
+    /**
+     * From the command line, print progress through the library to standard error, every 50 files
+     * and at the end: the time so far, and an estimate of the time left. Standard error, so that
+     * the progress shows while the JSON report (printed at the end on standard output) is built.
+     *
+     * @param int $done the number of files tested so far.
+     * @param int $total the number of files to test.
+     * @param float $start the microtime(true) at which the run started.
+     */
+    private static function print_progress(int $done, int $total, float $start): void {
+        if (!defined('CLI_SCRIPT') || !CLI_SCRIPT || !defined('STDERR') || (defined('PHPUNIT_TEST') && PHPUNIT_TEST)) {
+            return;
+        }
+        if ($done === 0 || ($done % 50 !== 0 && $done !== $total)) {
+            return;
+        }
+        $elapsed = microtime(true) - $start;
+        $left = $elapsed / $done * ($total - $done);
+        $hms = fn(float $s): string => sprintf('%d:%02d:%02d', intdiv((int) $s, 3600), intdiv((int) $s, 60) % 60, (int) $s % 60);
+        fwrite(STDERR, "Bulk test: {$done} of {$total} files, " . $hms($elapsed) . ' so far, about ' .
+            $hms($left) . " left.\n");
     }
 
     /**
@@ -527,6 +555,7 @@ class stack_bulk_tester {
             'todotags'          => [],
             'testsrun'          => false,
             'seeds'             => [],
+            'time'              => 0.0,
         ];
     }
 
@@ -562,6 +591,8 @@ class stack_bulk_tester {
      *    summary of passes and fails), errors (runtime errors), failingtests
      *    (test case number => reason), and testcases (the full details of every test case run,
      *    passed or not, including the default test when there are no test cases).
+     *  - time: the seconds taken to test the question (for a library file which failed to
+     *    import, the seconds taken by the import).
      *
      * @param int $questionid the id of the question to test.
      * @param string $name the name of the question.
@@ -578,6 +609,32 @@ class stack_bulk_tester {
         bool $runtests = true,
         bool $addtodo = false,
         ?string $timenow = null
+    ): array {
+        $start = microtime(true);
+        $report = $this->test_question_report_untimed($questionid, $name, $context, $runtests, $addtodo, $timenow);
+        $report['time'] = round(microtime(true) - $start, 3);
+        return $report;
+    }
+
+    /**
+     * Test one question, and report the results, as {@see self::test_question_report()} but
+     * without the time taken.
+     *
+     * @param int $questionid the id of the question to test.
+     * @param string $name the name of the question.
+     * @param context $context the context to run the tests for.
+     * @param bool $runtests if false, only validate the question, without running its tests.
+     * @param bool $addtodo will add [[todo]] blocks to the description.
+     * @param string|null $timenow the current date in Ymd format, used in [[todo]] tags.
+     * @return array the report.
+     */
+    private function test_question_report_untimed(
+        $questionid,
+        $name,
+        context $context,
+        bool $runtests,
+        bool $addtodo,
+        ?string $timenow
     ): array {
         $timenow = $timenow ?? date("Ymd");
         $report = self::new_report($name, (int) $questionid);

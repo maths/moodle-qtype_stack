@@ -16,7 +16,7 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>Sample size \( n = 10\);</p>
-<p>Sample mean \( \bar{x} = \dfrac{{@sum@}}{10} = \displaystyle {@m@}\);</p>
+<p>Sample mean \( \bar{x} = \dfrac{{@sum0@}}{10} = \displaystyle {@m@}\);</p>
 <ol class="HELM_parts">
     <li>
       <p>Sample variance \(s^2 = \dfrac{\sum (x - \bar{x})^2}{n-1} = \dfrac{{@sum2@}}{9} = \displaystyle {@sum2/9@}= {@ta1@}\);</p>
@@ -35,7 +35,7 @@
     <questionvariables>
       <text>L:makelist(i,i,1,15);
 L:sort(rand_selection(L,10));
-sum:lsum(i,i,L);
+sum0:lsum(i,i,L);
 m:mean(L);
 sum2:lsum(i^2,i,L)-length(L)*m^2;
 v: var1(L);

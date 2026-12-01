@@ -5,10 +5,10 @@
       <text>2.0.5 (Degree of polynomials)</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>The polynomial \(p(x)={@p@}\).</p><p></p><ul><li>\(p(x)\) has degree [[input:ans1]] [[validation:ans1]][[feedback:prt1]]</li><li>\(x^3p(x)\) has degree [[input:ans2]] [[validation:ans2]][[feedback:prt2]]</li><li>\(3p(x)\) has degree [[input:ans3]] [[validation:ans3]][[feedback:prt3]]</li><li>\(p(x)-{@an@}x^{@bigdeg@}\) has degree [[input:ans4]] [[validation:ans4]][[feedback:prt4]]</li><li>\(p(x)-{@an*x^deg@}\) has degree [[input:ans5]] [[validation:ans5]][[feedback:prt5]]</li></ul>]]></text>
+      <text><![CDATA[<p>The polynomial \(p(x)={@p@}\).</p><p></p><ul><li>\(p(x)\) has degree [[input:ans1]] [[validation:ans1]][[feedback:prt1]]</li><li>\(x^3p(x)\) has degree [[input:ans2]] [[validation:ans2]][[feedback:prt2]]</li><li>\(3p(x)\) has degree [[input:ans3]] [[validation:ans3]][[feedback:prt3]]</li><li>\(p(x)-{@an@}x^{@bigdeg@}\) has degree [[input:ans4]] [[validation:ans4]][[feedback:prt4]]</li><li>\(p(x)-{@an*x^deg0@}\) has degree [[input:ans5]] [[validation:ans5]][[feedback:prt5]]</li></ul>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p></p><ul><li>\(p(x)\) has degree {@ta1@} since that is the highest power of \(x\) which appears.</li><li>\(x^3p(x)\) has degree&nbsp;{@ta2@} since \(x^3\times{@an*x^deg@}={@an*x^(deg+3)@}\)</li><li>\(3p(x)\) has degree&nbsp;{@ta3@} since \(3\times{@an*x^deg@}={@3*an*x^(deg)@}\)</li><li>\(p(x)-{@an@}x^{@bigdeg@}\) has degree {@ta4@} since \(-{@an@}x^{@bigdeg@}\) will be the leading term and it is degree {@ta4@}</li><li>\(p(x)-{@an*x^deg@}\) has degree {@ta5@} since there is no {@x^deg@} term left, meaning {@ta5@} will be the highest remaining power of \(x\)</li></ul><p></p>]]></text>
+      <text><![CDATA[<p></p><ul><li>\(p(x)\) has degree {@ta1@} since that is the highest power of \(x\) which appears.</li><li>\(x^3p(x)\) has degree&nbsp;{@ta2@} since \(x^3\times{@an*x^deg0@}={@an*x^(deg0+3)@}\)</li><li>\(3p(x)\) has degree&nbsp;{@ta3@} since \(3\times{@an*x^deg0@}={@3*an*x^(deg0)@}\)</li><li>\(p(x)-{@an@}x^{@bigdeg@}\) has degree {@ta4@} since \(-{@an@}x^{@bigdeg@}\) will be the leading term and it is degree {@ta4@}</li><li>\(p(x)-{@an*x^deg0@}\) has degree {@ta5@} since there is no {@x^deg0@} term left, meaning {@ta5@} will be the highest remaining power of \(x\)</li></ul><p></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -18,15 +18,15 @@
       <text>2020070100</text>
     </stackversion>
     <questionvariables>
-      <text><![CDATA[deg:rand([3,4,5]);
-an:rand(delete(deg,[2,3,4])); /* make sure the leading coefficient is not the same as the degree, so we can detect if students are confusing them */
-p:an*x^deg+apply("+",makelist(rand_with_prohib(-5,5,[0])*x^(k-1),k,deg));
-bigdeg:rand_range(deg+1,7,1); /* must be bigger than deg for the question to make sense */
-ta1: deg;
-ta2: deg+3;
-ta3: deg;
+      <text><![CDATA[deg0:rand([3,4,5]);
+an:rand(delete(deg0,[2,3,4])); /* make sure the leading coefficient is not the same as the degree, so we can detect if students are confusing them */
+p:an*x^deg0+apply("+",makelist(rand_with_prohib(-5,5,[0])*x^(k-1),k,deg0));
+bigdeg:rand_range(deg0+1,7,1); /* must be bigger than deg for the question to make sense */
+ta1: deg0;
+ta2: deg0+3;
+ta3: deg0;
 ta4: bigdeg;
-ta5: deg-1;]]></text>
+ta5: deg0-1;]]></text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>

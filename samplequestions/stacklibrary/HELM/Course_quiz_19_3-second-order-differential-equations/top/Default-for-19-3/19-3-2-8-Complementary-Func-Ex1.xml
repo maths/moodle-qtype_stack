@@ -135,11 +135,11 @@ ODE3: 'diff(y3,x3,2)  - (aa3)*'diff(y3,x3) + bb3*y3 = 0;
 
 /*Answers*/
 roots3: (root(aa3^2-4*bb3))/2;
-beta: roots3/(%i);
+beta0: roots3/(%i);
 
 ta5: %e^(-aa3/2);
-ta6: cos(beta);
-ta7: sin(beta);
+ta6: cos(beta0);
+ta7: sin(beta0);
 
 
 

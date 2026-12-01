@@ -10,8 +10,8 @@ A factory has \({@ma@}\) machines. \(2\) of these have been given an experimenta
 <p>[[input:ans1]] [[validation:ans1]] [[feedback:prt1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<h4 class="HELM_solution">Solution</h4><br>There are \(\binom{{@ma@}}{{@de@}} = {@ta2@}\) possible different selections of \({@de@}\) machines in the factory. <br><br>There are \({@ma@}-2 = {@nm@}\) machines in the factory that did not have the experimental modification. Also, if both of the modified machines had a problem then \({@de@}-2 = {@fau@}\) of the remaining problematic machines did not have the modification. This means that there are \(\binom{{@nm@}}{{@fau@}} = {@ta3@}\) different ways of having this combination.<br><br>Side note: if both of the machines with the experimental modification are problematic, then there is only \(\binom{2}{2} = 1\) way of having this combination.<br><br>This means that the probability of&nbsp;that both of the modified machines are among the \({@de@}\) with problems is:\[
-\dfrac{\binom{2}{2}\binom{{@nm@}}{{@fau@}}}{\binom{{@ma@}}{{@de@}}} = \dfrac{{@de@}\times{@de1@}}{{@ma@}\times{@ma1@}} = {@ta1@}
+      <text><![CDATA[<h4 class="HELM_solution">Solution</h4><br>There are \(\binom{{@ma@}}{{@de@}} = {@ta2@}\) possible different selections of \({@de@}\) machines in the factory. <br><br>There are \({@ma@}-2 = {@nm0@}\) machines in the factory that did not have the experimental modification. Also, if both of the modified machines had a problem then \({@de@}-2 = {@fau@}\) of the remaining problematic machines did not have the modification. This means that there are \(\binom{{@nm0@}}{{@fau@}} = {@ta3@}\) different ways of having this combination.<br><br>Side note: if both of the machines with the experimental modification are problematic, then there is only \(\binom{2}{2} = 1\) way of having this combination.<br><br>This means that the probability of&nbsp;that both of the modified machines are among the \({@de@}\) with problems is:\[
+\dfrac{\binom{2}{2}\binom{{@nm0@}}{{@fau@}}}{\binom{{@ma@}}{{@de@}}} = \dfrac{{@de@}\times{@de1@}}{{@ma@}\times{@ma1@}} = {@ta1@}
 \]<br>Remark: This is an example of <em>sampling without replacement </em>which we can model using the hypermetric probability distribution.<br><br><br>Alternatively, let \( S \) be the event ``first modified machine is in the group 
 of \({@de@}\)'' and \( C \) be the 
 event ``second modified machine is in the group of \({@de@}\)''. Then the required probability is \[\text{P}(S)\times\text{P}(C \mid S) = \dfrac{{@de@}}{{@ma@}} \times \dfrac{{@de@}-1}{{@ma@}-1} = {@ta1@}\]]]></text>
@@ -25,7 +25,7 @@ event ``second modified machine is in the group of \({@de@}\)''. Then the requir
     </stackversion>
     <questionvariables>
       <text>ma : 20+rand(20);
-nm : ma - 2;
+nm0 : ma - 2;
 de : 5+rand(6);
 de1 : de-1;
 ma1 : ma - 1;
@@ -33,7 +33,7 @@ ta1 : de*(de-1)/(ma*(ma-1));
 fau: de - 2;
 
 ta2: binomial(ma, de);
-ta3: binomial(nm, fau);</text>
+ta3: binomial(nm0, fau);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>

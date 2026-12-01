@@ -6,14 +6,14 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>The random variable \(X\) follows a normal distribution with mean \({@mu@}\) and variance \({@sd^2@}\). When \(X\) takes values between \({@lb@}\) and \({@ub@}\), between which values does the standardised normal variable \(Z\) lie?</p>
+<p>The random variable \(X\) follows a normal distribution with mean \({@mu0@}\) and variance \({@sd^2@}\). When \(X\) takes values between \({@lb@}\) and \({@ub@}\), between which values does the standardised normal variable \(Z\) lie?</p>
 <p>[[input:ans1]] [[validation:ans1]] \( \leq Z \leq \) [[input:ans2]] [[validation:ans2]]<br></p>
 <p>[[feedback:prt1]] [[feedback:prt2]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<h4 class="HELM_solution">Solution</h4>
 
-<p></p><p>The transformation to standardise a Normal random variable is \(Z = \dfrac{X - \mu}{\sigma}\) where \(\mu\) is the expectation of \(X\) and \(\sigma\) is the standard deviation of \(X\). When \(X\) lies in the interval \({@lb@}\) to \({@ub@}\), then the corresponding lower bound for \(Z\) is:&nbsp;</p><p>\[\dfrac{{@lb@} - {@mu@}}{\sqrt{{@sd^2@}}} = {@ta1@},\]</p><p>and the corresponding upper bound is:</p><p>\[\dfrac{{@ub@} - {@mu@}}{\sqrt{{@sd^2@}}} = {@ta2@}.\]</p><p>Therefore, when \({@lb@} \leq X \leq {@ub@}\) then \({@ta1@} \leq Z \leq {@ta2@}\).</p><p></p>]]></text>
+<p></p><p>The transformation to standardise a Normal random variable is \(Z = \dfrac{X - \mu}{\sigma}\) where \(\mu\) is the expectation of \(X\) and \(\sigma\) is the standard deviation of \(X\). When \(X\) lies in the interval \({@lb@}\) to \({@ub@}\), then the corresponding lower bound for \(Z\) is:&nbsp;</p><p>\[\dfrac{{@lb@} - {@mu0@}}{\sqrt{{@sd^2@}}} = {@ta1@},\]</p><p>and the corresponding upper bound is:</p><p>\[\dfrac{{@ub@} - {@mu0@}}{\sqrt{{@sd^2@}}} = {@ta2@}.\]</p><p>Therefore, when \({@lb@} \leq X \leq {@ub@}\) then \({@ta1@} \leq Z \leq {@ta2@}\).</p><p></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0</penalty>
@@ -23,22 +23,22 @@
       <text>2021072200</text>
     </stackversion>
     <questionvariables>
-      <text>mu:1000;
+      <text>mu0:1000;
 sd: 10;
 num1: (rand(6)+1)/2;
 num2: (rand(6)+1)/2;
-lb: mu - num1*sd;
-ub: mu + num2*sd;
+lb: mu0 - num1*sd;
+ub: mu0 + num2*sd;
 ta1: -num1;
 ta2: num2;
-mal_lb: (lb - mu)/sd^2;
-mal_ub: (ub - mu)/sd^2;</text>
+mal_lb: (lb - mu0)/sd^2;
+mal_ub: (ub - mu0)/sd^2;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\(X\sim N({@mu@}, {@sd^2@})\), \({@lb@} \leq X \leq {@ub@}\), \({@ta1@} \leq Z \leq {@ta2@}\)</text>
+      <text>\(X\sim N({@mu0@}, {@sd^2@})\), \({@lb@} \leq X \leq {@ub@}\), \({@ta1@} \leq Z \leq {@ta2@}\)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

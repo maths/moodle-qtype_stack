@@ -101,8 +101,8 @@ I &amp;= {@bb@}\left[\dfrac{(s+1)^5}{5}\right]_{0}^{@aa@} \\
 bb: rand_with_prohib(1,5,[aa]);
 smax: aa + 1;
 tmax: bb + 1;
-exp: (s+1)^4;
-inn: int(exp, t, 0, bb);
+exp0: (s+1)^4;
+inn: int(exp0, t, 0, bb);
 ta1: int(inn, s, 0, aa);</text>
     </questionvariables>
     <specificfeedback format="html">

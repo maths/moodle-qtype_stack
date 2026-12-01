@@ -34,7 +34,7 @@ So the time is {@ta@} seconds.</text>
 b1 : 2 + rand(5)
 b2 : b1/100
 cc : 140 + rand(20)
-exp : aa*e^(b2*t)
+exp0 : aa*e^(b2*t)
 fl: float(log(cc/aa)/b2)
 ta : round(log(cc/aa)/b2)</text>
     </questionvariables>
@@ -42,7 +42,7 @@ ta : round(log(cc/aa)/b2)</text>
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\[ {@exp@} = {@cc@}.\]</text>
+      <text>\[ {@exp0@} = {@cc@}.\]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

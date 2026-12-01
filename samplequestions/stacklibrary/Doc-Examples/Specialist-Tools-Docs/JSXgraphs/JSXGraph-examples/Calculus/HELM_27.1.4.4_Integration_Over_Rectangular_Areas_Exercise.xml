@@ -119,8 +119,8 @@ ee: ev((dd)^3/3, simp);
 ff: ev((dd)^3/3 + (dd)*y^2 - ((cc)^3/3 + cc*y^2), simp);
 gg: ev((cc)^3/3, simp);
 
-exp: x^2 + y^2;
-inn: int(exp, x, cc, dd);
+exp0: x^2 + y^2;
+inn: int(exp0, x, cc, dd);
 ta1: int(inn, y, aa, bb);
 
 /*For worked solution*/

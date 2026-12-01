@@ -5,7 +5,7 @@
       <text>6.2.4 (Arc length in terms of pi)</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>What is the arc length between the points \(A\) and \(B\) below given that \(\theta = {@theta@}^\circ\) and the radius of the circle is \({@rr@}\). Give your answer in terms of \(\pi\).</p>
+      <text><![CDATA[<p>What is the arc length between the points \(A\) and \(B\) below given that \(\theta = {@theta0@}^\circ\) and the radius of the circle is \({@rr@}\). Give your answer in terms of \(\pi\).</p>
 <p><img style="display: block; margin-left: auto; margin-right: auto;" src="@@PLUGINFILE@@/Arc%20length%20question.png" alt="diagram showing arc length of a circle" width="383" height="336" /></p>
 <p> </p>
 <p>Arc length = [[input:ans1]] [[validation:ans1]] \(\pi\)</p>]]></text>
@@ -24,9 +24,9 @@
     <questionvariables>
       <text>rr: 1+rand(5);
 
-theta: 50+rand(40);
+theta0: 50+rand(40);
 
-ta1: (theta*rr)/180;</text>
+ta1: (theta0*rr)/180;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text><![CDATA[<p>[[feedback:prt1]]</p>]]></text>

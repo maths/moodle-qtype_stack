@@ -7,7 +7,7 @@
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
 <p>Find the second partial derivatives of the function</p>
-\[f(x,y) = {@exp@}.\]
+\[f(x,y) = {@exp0@}.\]
 <p>\(\displaystyle \frac{\partial^2 f}{\partial x^2} = \) [[input:ans1]] [[validation:ans1]] \( \qquad \displaystyle \frac{\partial^2 f}{\partial y^2} = \) [[input:ans2]] [[validation:ans2]]</p>
 <p>[[feedback:prt1]] [[feedback:prt2]]</p>
 
@@ -16,7 +16,7 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>We are asked to find the second partial derivatives of the function</p>
-\[f(x,y) = {@exp@}.\]
+\[f(x,y) = {@exp0@}.\]
 <p>First, we find the first partial derivatives:</p>
 \[\frac{\partial f}{\partial x} = {@f_x@} \quad \text{and} \quad \frac{\partial f}{\partial y} = {@f_y@}\]
 <p>We can then find the second derivatives:</p>
@@ -36,10 +36,10 @@
     </stackversion>
     <questionvariables>
       <text>ordergreat(x, y);
-exp: x * y + y * z;
+exp0: x * y + y * z;
 
-f_x: diff(exp, x);
-f_y: diff(exp, y);
+f_x: diff(exp0, x);
+f_y: diff(exp0, y);
 
 f_xx: diff(f_x, x);
 f_yy: diff(f_y, y);

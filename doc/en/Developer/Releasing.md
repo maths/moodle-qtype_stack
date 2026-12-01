@@ -59,7 +59,7 @@ Every question in the STACK question library (`samplequestions/stacklibrary`) sh
 * `--library-php` imports each file as a temporary question, runs the PHP validation and the upgrade checks, and deletes the question again.  It does not use the question tests, so it is quick: run it first and fix what it finds.
 * `--library` does the same, and then runs all the question tests on all deployed seeds of each question.  This is slow on the whole library.
 * `--path=dir` tests only the files below `dir` in the library, e.g. `--path=Topics/Calculus`, to re-check a part after fixing it.
-* `--json` prints a report on every question as JSON instead.  Save it from the last release and from this one, and compare them, to see which questions have changed.
+* `--json` prints a report on every question as JSON instead.  Save it from the last release and from this one, and compare them, to see which questions have changed.  The report on the whole library is about 250MB: `php cli/bulktest-output.php --input=library.json --summary` summarises only the problems, and without `--summary` it writes a JSON report pruned to the problems.  See [the JSON report](../STACK_question_admin/Bulk_testing.md#the-json-report).
 
 The results are those you would get by importing the whole library into a question bank and running the bulk tester on it, but nothing is left behind: the temporary questions and their category are deleted.  (On Moodle 5.0 and later, the first run creates the site's default question bank if it does not exist yet.)
 

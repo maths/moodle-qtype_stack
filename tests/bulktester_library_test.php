@@ -118,6 +118,9 @@ final class bulktester_library_test extends qtype_stack_testcase {
         $this->assertEquals($file, $report['filename']);
         $this->assertEquals($file, $report['key']);
         $this->assertTrue($report['testsrun']);
+        // The time taken to test the question.
+        $this->assertIsFloat($report['time']);
+        $this->assertGreaterThan(0, $report['time']);
         $this->assertCount(6, $report['seeds']);
         foreach ($report['seeds'] as $seedresult) {
             $this->assertIsInt($seedresult['seed']);

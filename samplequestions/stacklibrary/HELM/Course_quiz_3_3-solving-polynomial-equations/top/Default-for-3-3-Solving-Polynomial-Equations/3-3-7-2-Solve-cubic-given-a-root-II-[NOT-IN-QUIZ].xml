@@ -23,7 +23,7 @@
 bb: rand(3)+5;
 cc: rand(2)+1;
 
-simplify:true;
+simplify0:true;
 x1: -aa;
 x2: (-bb+sqrt(bb^2 - 8*cc))/4;
 x3: (-bb-sqrt(bb^2 - 8*cc))/4;

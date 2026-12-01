@@ -60,7 +60,7 @@ BBx:[bbTL[1],bbBR[1],-1.5,1.5];
 BBy:[bbTL[2],bbBR[2],-1.5,1.5,C[2]+cy*5]; /*including C[2] here to make sure the y-intercept is visible */
 BB:[lmin(BBx),lmax(BBy),lmax(BBx),lmin(BBy)];
 
-Delta: (a+b)^2-4*1*a*b
+Delta0: (a+b)^2-4*1*a*b
 </text>
     </questionvariables>
     <specificfeedback format="html">

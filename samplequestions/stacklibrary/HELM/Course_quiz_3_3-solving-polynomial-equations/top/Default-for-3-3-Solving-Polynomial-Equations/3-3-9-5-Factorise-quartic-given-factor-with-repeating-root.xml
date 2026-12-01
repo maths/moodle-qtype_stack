@@ -6,12 +6,12 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>Factorise {@eqn@} given that {@factor@} is a factor:</p><p>\( {@eqn@} = ( x + \) [[input:ans1]] [[validation:ans1]] \() ( x + \)&nbsp;[[input:ans2]] [[validation:ans2]] \() ( x + \)&nbsp;[[input:ans3]] [[validation:ans3]] \( )&nbsp;( x + \)&nbsp;[[input:ans4]] [[validation:ans4]] \( ) \).&nbsp;[[feedback:prt1]]</p>]]></text>
+<p>Factorise {@eqn@} given that {@factor0@} is a factor:</p><p>\( {@eqn@} = ( x + \) [[input:ans1]] [[validation:ans1]] \() ( x + \)&nbsp;[[input:ans2]] [[validation:ans2]] \() ( x + \)&nbsp;[[input:ans3]] [[validation:ans3]] \( )&nbsp;( x + \)&nbsp;[[input:ans4]] [[validation:ans4]] \( ) \).&nbsp;[[feedback:prt1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We are given the expression {@eqn@} and are told that \({@factor@}\) is a factor of the expression. Then \[{@eqn@} = ({@factor@})(ax^3 + bx^2 + cx + d).\] Expand the RHS of the above equation and equate the coefficients to find \[ ax^3 + bx^2 + cx + d
-    = {@expand((x + cc)*(x + bb)*(x + aa))@}.\] From here, try substituting in values of \(x\) to find another root. We could, for example, notice that \({@factor@}\) is actually a factor of this cubic, i.e. it is a factor of multiplicity \(2\) of the
-    original quartic. Then \[{@eqn@} = ({@factor@})^2(ax^2 + bx + c).\] Expand the RHS of the above equation and equate the coefficients to find \[ax^2 + bx + c = {@expand((x + bb)*(x + aa))@}.\] We can then factorise this quadratic as \({@(x + bb)*(x
+      <text><![CDATA[<p>We are given the expression {@eqn@} and are told that \({@factor0@}\) is a factor of the expression. Then \[{@eqn@} = ({@factor0@})(ax^3 + bx^2 + cx + d).\] Expand the RHS of the above equation and equate the coefficients to find \[ ax^3 + bx^2 + cx + d
+    = {@expand((x + cc)*(x + bb)*(x + aa))@}.\] From here, try substituting in values of \(x\) to find another root. We could, for example, notice that \({@factor0@}\) is actually a factor of this cubic, i.e. it is a factor of multiplicity \(2\) of the
+    original quartic. Then \[{@eqn@} = ({@factor0@})^2(ax^2 + bx + c).\] Expand the RHS of the above equation and equate the coefficients to find \[ax^2 + bx + c = {@expand((x + bb)*(x + aa))@}.\] We can then factorise this quadratic as \({@(x + bb)*(x
     + aa)@}\). Therefore the original quartic can be expressed as \({@%eqn@}\).</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
@@ -28,7 +28,7 @@ cc: rand(3)+1;
 dd: cc;
 
 simp:true;
-factor: x + dd;
+factor0: x + dd;
 %eqn: (x + dd)*(x + cc)*(x + bb)*(x + aa);
 eqn: x^4 + (aa + bb + cc + dd)*x^3 + (aa*bb + aa*cc + aa*dd + bb*cc + bb*dd + cc*dd)*x^2 + (aa*bb*cc + aa*bb*dd + aa*cc*dd + bb*cc*dd)*x + aa*bb*cc*dd;</text>
     </questionvariables>

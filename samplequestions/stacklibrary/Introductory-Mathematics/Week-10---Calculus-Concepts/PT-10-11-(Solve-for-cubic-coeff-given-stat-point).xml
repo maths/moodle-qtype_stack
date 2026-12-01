@@ -8,7 +8,7 @@
       <text><![CDATA[<p>Find the value of \(a\) if the function \(f(x) ={@f@}\) has a stationary point at the point \(x={@p@}\).</p><p>\(a= \) [[input:ans1]]. [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>Differentiating \({@f@}\) we get\[f'(x) = {@df@}.\]Since \(x={@p@}\) is a stationary point, we know that \(f'({@p@}) = 0\).&nbsp; Substituting this into the expression for \(f'(x)\) gives the equation\[{@lhs@}=0.\]The solution to this equation is \[a={@ta1@}.\]<br></p>]]></text>
+      <text><![CDATA[<p>Differentiating \({@f@}\) we get\[f'(x) = {@df@}.\]Since \(x={@p@}\) is a stationary point, we know that \(f'({@p@}) = 0\).&nbsp; Substituting this into the expression for \(f'(x)\) gives the equation\[{@lhs0@}=0.\]The solution to this equation is \[a={@ta1@}.\]<br></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -25,7 +25,7 @@ D:rand(5);
 p:rand_with_prohib(-4,4,[0]);
 f:A*x^3+B*a*x^2+C*a*x+D;
 df:diff(f,x);
-lhs:3*A*p^2+2*B*a*p+C*a;
+lhs0:3*A*p^2+2*B*a*p+C*a;
 ta1:-3*A*p^2/(2*B*p+C);</text>
     </questionvariables>
     <specificfeedback format="html">

@@ -15,6 +15,9 @@ For convenience, `c(...)` and `r(...)` are aliases for column and row vectors. E
 adding `stack_linear_algebra_declare(true)` to the question variables. For example, `c(1,2,3)`
 then evaluates to `column_vector(1,2,3)`. Contributed libraries that previously enabled this
 notation continue to enable the aliases for existing questions.
+Code that tests the operator of a student's vector must test for the long name:
+`safe_op(c(1,2,3))` is `"column_vector"`, not `"c"`. In questions last edited before STACK 4.15.0
+(2026111800), the question dashboard and the bulk tester report tests for `"c"` or `"r"`.
 
 The aliases make longer expressions easier to enter, for example
 `c(1,2) + s*c(3,4) + t*c(5,6)` for column vectors, or

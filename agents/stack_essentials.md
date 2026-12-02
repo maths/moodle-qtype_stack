@@ -9,6 +9,8 @@ For an optional review of mathematical purpose, feedback and learner interaction
 see [Question quality review](stack_question_review.md). For questions in which
 students type working or a proof, see also [Free-text inputs](stack_free_text.md);
 for drag-and-drop questions, [Drag-and-drop (Parsons) questions](stack_parsons.md).
+When STACK itself gets in the way (a defect, a missing feature, code you write
+twice), suggest the change upstream: see [Improving STACK itself](stack_upstream.md).
 Agree the intended use with the author; technical test success alone does not establish 
 educational suitability.
 
@@ -256,6 +258,14 @@ evaluated for each variant.
   `[[define x='...'/]]`, `[[comment]]...[[/comment]]` and
   `[[lang code='en']]...[[/lang]]` (one file per block in
   `stack/cas/castext2/blocks/`).
+- **Never write `[` directly before `[[`.** Until issue #1965 is fixed, a `[`
+  immediately before a placeholder or a block stops it being recognised.
+  `\[[[if test='...']]` fails to parse, and the question is marked broken;
+  `\[[[input:ans1]]\]` and `[[[validation:ans1]]` give no error, but are read
+  as plain text, so the input or its validation silently disappears. Put a
+  space between them: `\[ [[if test='...']]`. The space is harmless, so it can
+  stay once the issue is fixed. In Moodle XML, `<![CDATA[[[` at the start of a
+  field is not an instance: its first `[` belongs to the CDATA marker.
 
 ### Leave notes for a human in todo blocks
 
@@ -296,25 +306,30 @@ and its tags 4.8.0 or later; check the question's `<stackversion>` first.
   or a missing feature, in the STACK version the question targets, which may
   be older than the current release. Record each one in the question that
   uses it, so it can be found and removed once STACK is fixed:
-  - a todo block tagged `stack-workaround` and the issue,
-    `tags="stack-workaround, iss1234"`, naming the issue, the STACK version
+  - a todo block tagged `stack-workaround` and the defect's tag:
+    `iss1234` for GitHub issue 1234, or, while there is no issue, the `id`
+    of its entry in `agents/changelog.json` (or of your draft entry), as in
+    `tags="stack-workaround, iss1234"`. It names the defect, the STACK version
     the question targets (its `<stackversion>`), the version that fixes it if
-    known, and the code to restore;
-  - a Maxima comment, `/* iss1234 */`, on each line of the workaround in the
-    question variables, feedback variables or PRT, because a todo block
-    cannot go in Maxima code.
+    known (the entry's `version`), and the code to restore;
+  - a Maxima comment with the same tag, `/* iss1234 */`, on each line of the
+    workaround in the question variables, feedback variables or PRT, because
+    a todo block cannot go in Maxima code.
 
-  Before writing a workaround, search the project for a `stack-workaround`
-  block with the same issue and reuse its code and tag, so that every question
-  avoids the defect in the same way. If there is no issue yet, tell the user
-  and give a minimal reproduction; do not raise issues yourself. These blocks
-  are markers, not requests: leave them until the question targets a STACK
-  version with the fix, then restore the code, delete the block and the
-  comments, and re-run the question tests.
+  Before writing a workaround, read the defect's entry in
+  `agents/changelog.json`, which may give the workaround, and search the
+  project for a `stack-workaround` block with the same tag; reuse its code, so
+  that every question avoids the defect in the same way. If the defect has no
+  entry, draft one and report it upstream ([Improving STACK
+  itself](stack_upstream.md)); never raise issues yourself. These blocks are
+  markers, not requests: leave them until the question targets a STACK version
+  with the fix, then restore the code, delete the block and the comments, and
+  re-run the question tests.
 - **Recurring bespoke code.** When the same hand-written code recurs across
   questions (random generation, a validator, feedback variables, a test for a
-  property), tell the user it may belong in STACK, with an example. That is a
-  candidate improvement, not a workaround: do not tag it.
+  property), propose it as a STACK library function ([Improving STACK
+  itself](stack_upstream.md#propose-a-library-function)). That is a candidate
+  improvement, not a workaround: do not tag it.
 - **Effects.** A block does not stop validation, import, preview or the
   question tests. The editing form warns "You have un-resolved todo blocks",
   and the bulk tester reports the question as needing attention. Both are

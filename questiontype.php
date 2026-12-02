@@ -64,6 +64,9 @@ class qtype_stack extends question_type {
      */
     protected $prtgraph = [];
 
+    /** @var string[] Validation errors encountered during XML import. */
+    public $xmlimporterrors = [];
+
     // phpcs:ignore moodle.Commenting.MissingDocblock.Function
     public function save_question($question, $fromform) {
 
@@ -126,7 +129,7 @@ class qtype_stack extends question_type {
         $throwexceptions = true;
         switch ($PAGE->pagetype) {
             case 'webservice-rest-server':
-                if (!$_REQUEST['wsfunction'] === 'qbank_gitsync_import_question') {
+                if (($_REQUEST['wsfunction'] ?? '') !== 'qbank_gitsync_import_question') {
                     $result = null;
                     break;
                 }
@@ -1990,10 +1993,11 @@ class qtype_stack extends question_type {
             // Keep parsed data for an explicit repair import, but do not treat authoring errors as
             // a successful parse for the default import policy.
             $format->importerrors++;
-            // Always say why, as Moodle's own import errors do, even with progress display off
-            // (as in the bulk tester), or the import fails with only Moodle's generic message.
-            global $OUTPUT;
-            echo $OUTPUT->notification(s($fromform->name) . ': ' . $errortext);
+            if ($format->displayprogress) {
+                global $OUTPUT;
+                echo $OUTPUT->notification(s($fromform->name) . ': ' . $errortext);
+            }
+            $this->xmlimporterrors[] = $fromform->name . ': ' . $errortext;
             if (isset($errors['structuralerror'])) {
                 $fromform->structuralerror = true;
             }

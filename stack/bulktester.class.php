@@ -1112,6 +1112,8 @@ class stack_bulk_tester {
 
         $ok = false;
         $errors = [];
+        $stackqtype = question_bank::get_qtype('stack');
+        $stackqtype->xmlimporterrors = [];
         ob_start();
         try {
             $ok = $qformat->importpreprocess() && $qformat->importprocess() && $qformat->importpostprocess();
@@ -1119,6 +1121,11 @@ class stack_bulk_tester {
             $errors[] = get_class($e) . ': ' . $e->getMessage();
         }
         $output = trim(html_to_text(ob_get_clean(), 0, false));
+        $stackvalidationerrors = $stackqtype->xmlimporterrors;
+
+        if (!$ok) {
+            $errors = array_merge($errors, $stackvalidationerrors);
+        }
 
         $questionids = $ok ? array_map('intval', $qformat->questionids) : [];
         $warnings = [];

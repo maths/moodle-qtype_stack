@@ -58,6 +58,21 @@ class stack_question_library {
      */
     public const NRWSEARCH = 'nrwsearch';
     /**
+     * Prefix of a file path that names an ATLAS collection instead of a question.
+     * @var string
+     */
+    public const NRWCOLLECTION = 'collection:';
+    /**
+     * Form of an ATLAS-ID, for questions and collections alike.
+     * @var string
+     */
+    public const NRWIDPATTERN = '/^ATLAS-[0-9a-f]{12}-[0-9a-f]{12}-[0-9a-f]{8}-[0-9a-f]{4}$/i';
+    /**
+     * Largest page the ATLAS search API returns.
+     * @var int
+     */
+    public const NRWSEARCHLIMIT = 200;
+    /**
      * ATLAS API base URL
      * @var string
      */
@@ -442,24 +457,32 @@ class stack_question_library {
      * @return array [object StdClass structured representation of the file system, array flat array of file objects]
      */
     public static function list_nrw_search(array $details) {
-        $apibase = self::NRWAPIBASE . "/questions/search?fields=id,data";
-
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'Moodle-STACK'); // GitHub requires a user agent.
-        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/vnd.github.v3+json']);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, ["Authorization: Bearer {$details['apikey']}"]);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-
         $files = new StdClass();
         $files->divid = 'stack-library-folder-1';
         $files->children = [];
         $files->isdirectory = 1;
         $files->label = '.';
+        $files->total = 0;
 
+        // An ATLAS-ID typed as the search names one question or one collection.
+        if (preg_match(self::NRWIDPATTERN, $details['search'])) {
+            $byid = self::list_nrw_id($files, $details['search'], $details['apikey']);
+            if ($byid) {
+                return [$byid, []];
+            }
+        }
+
+        // The result page filters and pages in the browser, so fetch the largest page the API allows.
         // The search term is user input: encode it, or spaces and characters
         // such as & and # produce an invalid or truncated request URL.
-        $apiurl = "{$apibase}&q=" . rawurlencode($details['search']);
+        $apiurl = self::NRWAPIBASE . '/questions/search?fields=id,data&limit=' . self::NRWSEARCHLIMIT
+            . '&q=' . rawurlencode($details['search']);
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Moodle-STACK');
+        curl_setopt($ch, CURLOPT_HTTPHEADER, ["Authorization: Bearer {$details['apikey']}"]);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 20);
         curl_setopt($ch, CURLOPT_URL, $apiurl);
         $response = static::execute_curl_request($ch);
         $httpcode = static::get_curl_info($ch, CURLINFO_HTTP_CODE);
@@ -474,22 +497,9 @@ class stack_question_library {
         $data = json_decode($response, true);
         if (isset($data['results'])) {
             foreach ($data['results'] as $item) {
-                $qdata = $item['question']['data'] ?? [];
-                $subject = $qdata['subject'] ?? '';
-                // ATLAS stores the origin as a list of strings.
-                $origin = $qdata['origin'] ?? null;
-                $files->children[] = (object)[
-                    'label' => $qdata['title'] ?? $item['question']['id'],
-                    // Once we have format data use format_text($text, FORMAT_MARKDOWN).
-                    'description' => $qdata['description'][0][1] ?? null,
-                    'license' => $qdata['license'] ?? null,
-                    'source' => is_array($origin) ? implode(', ', $origin) : $origin,
-                    'subject' => is_array($subject) ? implode(', ', $subject) : $subject,
-                    'path' => $item['question']['id'],
-                    'isdirectory' => 0,
-                    'url' => '',
-                ];
+                $files->children[] = self::format_nrw_result($item['question']['id'], $item['question']['data'] ?? []);
             }
+            $files->total = max((int) ($data['total'] ?? 0), count($files->children));
             if (!count($data['results'])) {
                 $files->error = stack_string('stack_library_nothing');
             }
@@ -498,6 +508,194 @@ class stack_question_library {
         }
 
         return [$files, []];
+    }
+
+    /**
+     * GET several ATLAS API paths at once.
+     *
+     * @param string[] $paths paths below the API base, keyed as the answers shall be keyed
+     * @param string $apikey ATLAS API key
+     * @return array decoded JSON per key; a path that failed is left out
+     */
+    protected static function nrw_get_json(array $paths, string $apikey): array {
+        $multi = curl_multi_init();
+        $handles = [];
+        foreach ($paths as $key => $path) {
+            $ch = curl_init(self::NRWAPIBASE . $path);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_USERAGENT, 'Moodle-STACK');
+            curl_setopt($ch, CURLOPT_HTTPHEADER, ["Authorization: Bearer {$apikey}"]);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+            curl_multi_add_handle($multi, $ch);
+            $handles[$key] = $ch;
+        }
+        do {
+            $status = curl_multi_exec($multi, $running);
+            if ($running) {
+                curl_multi_select($multi);
+            }
+        } while ($running && $status === CURLM_OK);
+        $answers = [];
+        foreach ($handles as $key => $ch) {
+            $json = json_decode((string) curl_multi_getcontent($ch), true);
+            if (curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200 && is_array($json)) {
+                $answers[$key] = $json;
+            }
+            curl_multi_remove_handle($multi, $ch);
+        }
+        curl_multi_close($multi);
+        return $answers;
+    }
+
+    /**
+     * Resolve an ATLAS-ID: one question, or a collection with its questions in order (without categories).
+     *
+     * @param object $files empty file list to fill
+     * @param string $id ATLAS-ID as typed
+     * @param string $apikey ATLAS API key
+     * @return object|null the filled list, or null when the id names neither
+     */
+    public static function list_nrw_id(object $files, string $id, string $apikey) {
+        // The checksum part is lower case hex, the prefix upper case.
+        $id = 'ATLAS-' . strtolower(substr($id, 6));
+        $found = static::nrw_get_json([
+            'question' => "/questions/get/{$id}?fields=id,data",
+            'collection' => "/collections/{$id}",
+        ], $apikey);
+        if (isset($found['question']['id'])) {
+            $files->children[] = self::format_nrw_result($id, $found['question']['data'] ?? []);
+            $files->total = 1;
+            $files->autoopen = true;
+            return $files;
+        }
+        if (!isset($found['collection']['id'])) {
+            return null;
+        }
+        $collection = $found['collection'];
+        $paths = [];
+        foreach (array_slice($collection['question_ids'] ?? [], 0, self::NRWSEARCHLIMIT) as $questionid) {
+            $paths[$questionid] = '/questions/get/' . rawurlencode($questionid) . '?fields=id,data';
+        }
+        // Answers arrive in any order; the collection's own order is kept.
+        $questions = $paths ? static::nrw_get_json($paths, $apikey) : [];
+        foreach (array_keys($paths) as $questionid) {
+            if (isset($questions[$questionid])) {
+                $files->children[] = self::format_nrw_result($questionid, $questions[$questionid]['data'] ?? []);
+            }
+        }
+        $files->total = count($collection['question_ids'] ?? []);
+        $files->collection = (object) [
+            'path' => self::NRWCOLLECTION . $id,
+            'id' => $id,
+            'title' => (string) ($collection['title'] ?? $id),
+            'description' => (string) ($collection['description'] ?? ''),
+            'authors' => implode(', ', self::nrw_strings($collection['authors'] ?? [])),
+            'count' => $files->total,
+        ];
+        return $files;
+    }
+
+    /**
+     * Flatten a metadata value of unknown shape (string, list, list of lists) to a list of strings.
+     * Nested lists are joined, so a topic path ['Algebra', 'Fractions'] becomes one entry.
+     * @param mixed $value
+     * @param string $glue separator for nested lists
+     * @return string[]
+     */
+    public static function nrw_strings($value, string $glue = ' / '): array {
+        if (is_scalar($value)) {
+            $value = trim((string) $value);
+            return $value === '' ? [] : [$value];
+        }
+        if (!is_array($value)) {
+            return [];
+        }
+        $out = [];
+        foreach ($value as $entry) {
+            $parts = is_array($entry) ? self::nrw_strings($entry, $glue) : self::nrw_strings($entry);
+            if ($parts) {
+                $out[] = is_array($entry) ? implode($glue, $parts) : $parts[0];
+            }
+        }
+        return array_values(array_unique($out));
+    }
+
+    /**
+     * Turn the metadata of one ATLAS search hit into the object the result card template shows.
+     * @param string $id ATLAS question id
+     * @param array $data the question's `data` blob
+     * @return object
+     */
+    public static function format_nrw_result($id, array $data): object {
+        // A description is normally a list of [label, text]; some records carry one plain string.
+        $description = $data['description'] ?? null;
+        if (is_array($description)) {
+            $description = $description[0][1] ?? null;
+        }
+        // Live data carries creators as [name, role, orcid]; older records author as [name, affiliation].
+        $authors = [];
+        foreach ((array) ($data['creators'] ?? $data['author'] ?? []) as $person) {
+            $authors = array_merge($authors, self::nrw_strings(is_array($person) ? ($person[0] ?? '') : $person));
+        }
+        // Categorization is [[collection label, topic paths]]; some records carry only collection [[label, path]].
+        $collection = $data['categorization'][0][0] ?? $data['collection'][0][0] ?? null;
+        $topics = self::nrw_strings($data['categorization'][0][1] ?? [], ' › ');
+        $languages = self::nrw_strings($data['languages'] ?? []);
+        $license = implode(', ', self::nrw_strings($data['license'] ?? ''));
+        $type = implode(', ', self::nrw_strings($data['question_type'] ?? ''));
+        $subject = implode(', ', self::nrw_strings($data['subject'] ?? []));
+        $source = implode(', ', self::nrw_strings($data['source'] ?? []));
+        $origin = implode(', ', self::nrw_strings($data['origin'] ?? []));
+        $interactive = in_array('jsxgraph', (array) ($data['features'] ?? []), true);
+
+        $result = (object)[
+            'label' => implode(' ', self::nrw_strings($data['title'] ?? '')) ?: $id,
+            'description' => is_string($description) ? $description : null,
+            'license' => $license,
+            // ATLAS stores the origin as a list of strings.
+            'source' => $origin,
+            'subject' => $subject,
+            'type' => $type,
+            'interactive' => $interactive,
+            // Values of the filter groups; a value never holds the separator.
+            'facets' => [
+                'type' => self::nrw_strings($data['question_type'] ?? ''),
+                'languages' => $languages,
+                'subject' => self::nrw_strings($data['subject'] ?? []),
+                'license' => self::nrw_strings($data['license'] ?? ''),
+                'collection' => is_string($collection) && $collection !== '' ? [$collection] : [],
+                'features' => $interactive ? ['JSXGraph'] : [],
+            ],
+            'path' => $id,
+            'isdirectory' => 0,
+            'url' => '',
+            'chips' => [],
+            'meta' => [],
+        ];
+        foreach ([$type, $subject, implode(', ', $languages), $license, $interactive ? 'JSXGraph' : ''] as $chip) {
+            if ($chip !== '') {
+                $result->chips[] = ['text' => $chip];
+            }
+        }
+        $meta = [
+            'stack_library_meta_authors' => implode(', ', $authors),
+            'stack_library_subject' => $subject,
+            'stack_library_meta_collection' => is_string($collection) ? $collection : '',
+            'stack_library_meta_topics' => implode('; ', $topics),
+            'stack_library_meta_tags' => implode(', ', self::nrw_strings($data['tags'] ?? [])),
+            'stack_library_meta_type' => $type,
+            'stack_library_meta_language' => implode(', ', $languages),
+            'stack_library_license' => $license,
+            'stack_library_source' => trim($source . ($source && $origin ? ', ' : '') . $origin),
+            'stack_library_meta_summary' => implode(' ', self::nrw_strings($data['summary'] ?? '')),
+            'stack_library_meta_id' => (string) $id,
+        ];
+        foreach ($meta as $stringid => $value) {
+            if ($value !== '') {
+                $result->meta[] = ['name' => stack_string($stringid), 'value' => $value];
+            }
+        }
+        return $result;
     }
 
     /**
@@ -645,12 +843,22 @@ class stack_question_library {
         curl_setopt($ch, CURLOPT_USERAGENT, 'Moodle-STACK'); // GitHub requires a user agent.
         curl_setopt($ch, CURLOPT_HTTPHEADER, ["Authorization: Bearer {$apikey}"]);
         curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-        $apiurl = "{$apibase}{$requestedid}?fields=export_xml";
+        // A collection comes as one Moodle XML file with its categories, not wrapped in JSON.
+        $iscollection = str_starts_with($requestedid, self::NRWCOLLECTION);
+        if ($iscollection) {
+            $collectionid = rawurlencode(substr($requestedid, strlen(self::NRWCOLLECTION)));
+            $apiurl = self::NRWAPIBASE . "/collections/{$collectionid}/export";
+        } else {
+            $apiurl = "{$apibase}{$requestedid}?fields=export_xml";
+        }
         curl_setopt($ch, CURLOPT_URL, $apiurl);
         $response = static::execute_curl_request($ch);
         $httpcode = static::get_curl_info($ch, CURLINFO_HTTP_CODE);
         if ($response === false || $httpcode >= 400) {
             throw new \stack_exception('File unavailable.');
+        }
+        if ($iscollection) {
+            return $response;
         }
 
         $json = json_decode($response, true);
@@ -659,6 +867,25 @@ class stack_question_library {
         }
 
         return $json['export_xml'];
+    }
+
+    /**
+     * Fetch the screenshot of an ATLAS question.
+     *
+     * @param string $requestedid ATLAS question id
+     * @param string $apikey ATLAS API key
+     * @return string|null WebP image, or null when ATLAS has none or refuses the key
+     */
+    public static function get_nrw_screenshot($requestedid, $apikey) {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Moodle-STACK');
+        curl_setopt($ch, CURLOPT_HTTPHEADER, ["Authorization: Bearer {$apikey}"]);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+        curl_setopt($ch, CURLOPT_URL, self::NRWAPIBASE . '/questions/get/' . rawurlencode($requestedid) . '/screenshot');
+        $response = static::execute_curl_request($ch);
+        $httpcode = static::get_curl_info($ch, CURLINFO_HTTP_CODE);
+        return ($response === false || $httpcode !== 200) ? null : $response;
     }
 
     /**

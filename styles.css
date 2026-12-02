@@ -1512,11 +1512,189 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
     margin: 0;
 }
 .stack-library-file-list {
-    padding: 20px 0 20px 0;
-    height: 400px;
-    overflow-y: scroll;
-    border: 1px solid lightblue;
-    border-radius: 10px;
+    padding: 10px 0;
+    height: 65vh;
+    min-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+}
+.stack-library-sources .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid #dee2e6;
+    margin: 0 0.4rem 0.4rem 0;
+}
+.stack-library-logo {
+    height: 1.4em;
+}
+/* The ATLAS logo (signet and name) stands in place of the text of its pill. It is a mask over the
+   text colour, so it follows the pill: link colour when idle, white when active. */
+.stack-library-logo-atlas {
+    display: inline-block;
+    height: 1.4em;
+    width: 4.25em;
+    background-color: currentColor;
+    -webkit-mask: url([[pix:qtype_stack|atlas]]) center / contain no-repeat;
+    mask: url([[pix:qtype_stack|atlas]]) center / contain no-repeat;
+}
+.stack-library-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 0.75rem;
+}
+.stack-library-results > p {
+    grid-column: 1 / -1;
+}
+.stack-library-noimage {
+    color: #6c757d;
+    font-size: 0.9em;
+}
+.stack-library-noimage .fa {
+    display: block;
+    font-size: 2.2em;
+    margin-bottom: 0.3rem;
+    text-align: center;
+    opacity: 0.6;
+}
+.stack-library-result-img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 170px;
+    overflow: hidden;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    border-radius: 0.5rem 0.5rem 0 0;
+}
+/* The whole screenshot is fitted into the frame, nothing is cut off. */
+.stack-library-result-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.stack-library-view-list,
+.stack-library-view-compact {
+    grid-template-columns: 1fr;
+}
+.stack-library-view-list .stack-library-result {
+    flex-direction: row;
+}
+.stack-library-view-list .stack-library-result-img {
+    flex: 0 0 240px;
+    height: 130px;
+    border-bottom: 0;
+    border-right: 1px solid #dee2e6;
+    border-radius: 0.5rem 0 0 0.5rem;
+}
+.stack-library-view-compact {
+    gap: 0.25rem;
+}
+.stack-library-view-compact .stack-library-result-img,
+.stack-library-view-compact .stack-library-result-description {
+    display: none;
+}
+.stack-library-view-compact .card-body {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding: 0.35rem 0.9rem;
+}
+.stack-library-filter-group,
+.stack-library-collection-options {
+    margin-top: 0.75rem;
+}
+.stack-library-filter-group legend,
+.stack-library-collection-options legend {
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin-bottom: 0.2rem;
+}
+.stack-library-filter-group {
+    max-height: 13rem;
+    overflow-y: auto;
+}
+.stack-library-filter-group label,
+.stack-library-collection-options label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 0.85rem;
+}
+.stack-library-filter-value {
+    flex: 1;
+    word-break: break-word;
+}
+.stack-library-filter-zero {
+    opacity: 0.5;
+}
+.stack-library-result[hidden] {
+    display: none;
+}
+.stack-library-result:hover {
+    background-color: #f8f9fa;
+}
+.stack-library-result.active {
+    border-color: #0f6cbf;
+    box-shadow: inset 4px 0 0 #0f6cbf;
+}
+.stack-library-result .card-body {
+    padding: 0.6rem 0.9rem;
+}
+.stack-library-result .library-file-link {
+    padding: 0;
+    font-weight: bold;
+    text-align: left;
+}
+.stack-library-result-description {
+    margin: 0.2rem 0 0.4rem 0;
+    font-size: 0.9em;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.stack-library-file-list .library-file-link.active {
+    font-weight: bold;
+}
+.stack-library-meta {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.2rem 1rem;
+}
+.stack-library-meta[hidden] {
+    display: none;
+}
+.stack-library-meta dd {
+    margin: 0;
+}
+.stack_library_meta_display,
+.stack_library_description_display {
+    word-break: break-word;
+}
+/* Question text and question variables are source code: fixed pitch, line breaks as written. */
+.stack-library-source {
+    margin: 0.5rem 0 0;
+    padding: 0.5rem 0.75rem;
+    max-height: 24rem;
+    overflow: auto;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 0.375rem;
+    background-color: var(--bs-tertiary-bg, #f8f9fa);
+    color: inherit;
+    font-family: var(--bs-font-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 4;
+}
+.stack_library_display .formulation {
+    min-height: 150px;
 }
 .stack-library-import-success {
     padding: 5px 0 5px 10px;

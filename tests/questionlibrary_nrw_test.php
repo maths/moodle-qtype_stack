@@ -166,7 +166,7 @@ final class questionlibrary_nrw_test extends advanced_testcase {
 
         $this->assertCount(1, stack_question_library_nrw_testable::$requestedurls);
         $this->assertStringEndsWith(
-            '/questions/search?fields=id,data&q=partielle%20Integration%20%26%20Br%C3%BCche%20%231',
+            '/questions/search?fields=id,data&limit=200&q=partielle%20Integration%20%26%20Br%C3%BCche%20%231',
             stack_question_library_nrw_testable::$requestedurls[0]
         );
     }

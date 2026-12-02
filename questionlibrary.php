@@ -54,6 +54,9 @@ if ($cmid = optional_param('cmid', 0, PARAM_INT)) {
     $urlparams['courseid'] = $courseid;
     $returntext = get_string('stack_library_qb_return', 'qtype_stack');
 }
+if ($backurl) {
+    $urlparams['returnurl'] = $backurl;
+}
 $isrefresh = optional_param('refresh', 0, PARAM_INT) === 1 ? true : false;
 
 // Check user has add capability for the required context.
@@ -108,7 +111,9 @@ $allowedlibraries = get_config('qtype_stack', 'libraries');
 $allowedlibraries = json_decode($allowedlibraries);
 $allowedlibraries =
     ($allowedlibraries && has_capability('qtype/stack:useexternallibraries', $thiscontext)) ? $allowedlibraries : new StdClass();
-$search = optional_param('search', '', PARAM_RAW);
+$search = trim(optional_param('search', '', PARAM_RAW));
+// ATLAS is only asked once the search form was sent; an empty search lists everything.
+$searched = optional_param('search', null, PARAM_RAW) !== null;
 $apikey = optional_param('apikey', '', PARAM_RAW);
 
 if (str_starts_with($location, stack_question_library::SITELIB)) {
@@ -172,7 +177,7 @@ if ($cacheid && $cacheid != stack_question_library::NRWSEARCH) {
         $cache->set($cacheid . '_file_list', $files);
     }
 }
-if ($cacheid && $cacheid === stack_question_library::NRWSEARCH) {
+if ($cacheid && $cacheid === stack_question_library::NRWSEARCH && $searched) {
     [$files, $flatfiles] = stack_question_library::get_file_list_from_repo($externaldetail, $external);
 }
 
@@ -193,56 +198,126 @@ $outputdata->courseid = $courseid;
 $outputdata->isnrwapikey =
     (get_config('qtype_stack', 'nrwapikey') && has_capability('qtype/stack:useexternallibraries', $thiscontext)) ? true : false;
 $outputdata->search = $search;
+$isatlas = $external === stack_question_library::NRWSEARCH;
+$outputdata->isatlas = $isatlas;
 $outputdata->libraries = new StdClass();
 $outputdata->libraries->items = [];
-$outputdata->libraries->hasitems = false;
 $outputdata->libraries->current = $cacheid;
 if ($external === stack_question_library::GITHUB) {
     $outputdata->libraries->isgithub = true;
+    $refreshurl = new moodle_url($PAGE->url, ['location' => $location, 'refresh' => 1]);
+    $outputdata->libraries->refreshurl = $refreshurl->out(false);
 }
 
-$libraries = glob("{$CFG->dataroot}/stack/sitelibrary/*");
-if ($libraries) {
-    $libentry = new StdClass();
-    $libentry->name = stack_string('stack_library');
-    $urlparams['location'] = "samplequestions/stacklibrary";
-    $libentry->url = new moodle_url('/question/type/stack/questionlibrary.php', $urlparams);
-    $libentry->url = $libentry->url->out();
-    $libentry->active = ($libentry->name === $libraryname) ? true : false;
-    $outputdata->libraries->items[] = $libentry;
-    $outputdata->libraries->hasitems = true;
-}
-foreach ($libraries as $library) {
-    $libentry = new StdClass();
-    $parts = explode('/', $library);
-    $libentry->name = end($parts);
-    $urlparams['location'] = stack_question_library::SITELIB . "/{$libentry->name}";
-    $libentry->url = new moodle_url('/question/type/stack/questionlibrary.php', $urlparams);
-    $libentry->url = $libentry->url->out();
-    $libentry->active = ($libentry->name === $libraryname) ? true : false;
-    $outputdata->libraries->items[] = $libentry;
-}
-
-foreach ($allowedlibraries as $id => $lib) {
-    $libentry = new StdClass();
-    $libentry->name = $lib->name;
-    if (str_starts_with($lib->url, 'https://github.com/')) {
-        $urlparams['location'] = stack_question_library::GITHUB . "/{$id}";
-    } else {
-        $urlparams['location'] = 'invalid';
+// Sources the user can choose from: the STACK library, site libraries, GitHub libraries and ATLAS.
+$addsource = function (string $name, string $location, bool $active, string $description, array $icon) use (&$outputdata, $urlparams) {
+    $url = new moodle_url('/question/type/stack/questionlibrary.php', ['location' => $location] + $urlparams);
+    $outputdata->libraries->items[] = (object) ([
+        'name' => $name,
+        'url' => $url->out(false),
+        'active' => $active,
+        'description' => $description,
+    ] + $icon);
+    if ($active) {
+        $outputdata->libraries->activedescription = $description;
     }
-    $urlparams['name'] = $lib->name;
-    $libentry->url = new moodle_url('/question/type/stack/questionlibrary.php', $urlparams);
-    $libentry->url = $libentry->url->out();
-    $libentry->active = ($libentry->name === $libraryname) ? true : false;
-    $outputdata->libraries->items[] = $libentry;
-    $outputdata->libraries->hasitems = true;
+};
+$stacklogo = ['logo' => $OUTPUT->image_url('icon', 'qtype_stack')->out(false)];
+$addsource(
+    stack_string('stack_library'),
+    'samplequestions/stacklibrary',
+    $cacheid === stack_question_library::STACKLIB,
+    stack_string('stack_library_source_stack_desc'),
+    $stacklogo
+);
+foreach (glob("{$CFG->dataroot}/stack/sitelibrary/*") ?: [] as $library) {
+    $name = basename($library);
+    $addsource(
+        $name,
+        stack_question_library::SITELIB . "/{$name}",
+        $cacheid === stack_question_library::SITELIB . "_{$name}",
+        stack_string('stack_library_source_site_desc'),
+        ['faicon' => 'fa-folder-open']
+    );
 }
+foreach ($allowedlibraries as $id => $lib) {
+    $isgithub = str_starts_with($lib->url, 'https://github.com/');
+    $addsource(
+        $lib->name,
+        $isgithub ? stack_question_library::GITHUB . "/{$id}" : 'invalid',
+        $cacheid === stack_question_library::GITHUB . "_{$id}",
+        stack_string('stack_library_source_github_desc', $lib->url),
+        ['faicon' => 'fa-code-branch']
+    );
+}
+if ($outputdata->isnrwapikey) {
+    $addsource(
+        'ATLAS',
+        stack_question_library::NRWSEARCH,
+        $isatlas,
+        stack_string('stack_library_source_atlas_desc'),
+        // The logo carries the name, so it stands in place of the text.
+        ['wordmark' => 'stack-library-logo-atlas']
+    );
+}
+$outputdata->libraries->hasitems = count($outputdata->libraries->items) > 1;
 
-unset($urlparams['name']);
-$urlparams['location'] = stack_question_library::NRWSEARCH;
-$outputdata->searchurl = new moodle_url('/question/type/stack/questionlibrary.php', $urlparams);
-$outputdata->searchurl = $outputdata->searchurl->out();
+if ($isatlas) {
+    // The search form is sent with GET, so a search can be bookmarked and the back button works.
+    $outputdata->searchaction = (new moodle_url('/question/type/stack/questionlibrary.php'))->out(false);
+    $outputdata->searchparams = [];
+    foreach (['location' => stack_question_library::NRWSEARCH] + $urlparams as $name => $value) {
+        $outputdata->searchparams[] = ['name' => $name, 'value' => $value];
+    }
+    $outputdata->searched = $searched;
+    $outputdata->results = $outputdata->files;
+    foreach ($outputdata->results as $result) {
+        $imageurl = new moodle_url('/question/type/stack/questionlibraryimage.php', ['id' => $result->path] + $urlparams);
+        $result->imageurl = $imageurl->out(false);
+    }
+    $outputdata->files = [];
+    $outputdata->hasresults = count($outputdata->results) > 0;
+    $outputdata->shown = count($outputdata->results);
+    $outputdata->total = $files->total ?? 0;
+    $outputdata->truncated = $outputdata->total > $outputdata->shown;
+    $outputdata->autoopen = !empty($files->autoopen);
+    $outputdata->collection = $files->collection ?? null;
+    // Filter groups offer only values that occur in the loaded hits, the most frequent first.
+    // Counts and the narrowing itself are done in the browser, over the hits loaded.
+    $outputdata->filters = [];
+    $filterlabels = [
+        'type' => stack_string('stack_library_meta_type'),
+        'languages' => stack_string('stack_library_meta_language'),
+        'subject' => stack_string('stack_library_subject'),
+        'collection' => stack_string('stack_library_meta_collection'),
+        'license' => stack_string('stack_library_license'),
+        'features' => stack_string('stack_library_meta_features'),
+    ];
+    foreach ($outputdata->results as $result) {
+        $result->facetdata = [];
+        foreach ($result->facets as $key => $values) {
+            $result->facetdata[] = ['key' => $key, 'values' => implode('|', str_replace('|', '/', $values))];
+        }
+    }
+    foreach ($filterlabels as $key => $label) {
+        $values = [];
+        foreach ($outputdata->results as $result) {
+            foreach ($result->facets[$key] as $value) {
+                $value = str_replace('|', '/', $value);
+                $values[$value] = ($values[$value] ?? 0) + 1;
+            }
+        }
+        if ($values) {
+            arsort($values);
+            $options = [];
+            foreach ($values as $value => $count) {
+                $options[] = ['value' => $value, 'count' => $count];
+            }
+            $outputdata->filters[] = ['key' => $key, 'label' => $label, 'options' => $options];
+        }
+    }
+    $outputdata->hasfilters = count($outputdata->filters) > 0;
+}
 
 echo $OUTPUT->render_from_template('qtype_stack/questionlibrary', $outputdata);
 

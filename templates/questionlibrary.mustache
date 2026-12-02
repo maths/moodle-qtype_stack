@@ -62,152 +62,272 @@
 }}
 
 <div class="qtype_stack_question_library">
-  <h3>{{#str}} stack_library, qtype_stack {{/str}}</h3>
-  <p><a href="{{{returnlink}}}">{{#pix}} i/arrow-left, core {{/pix}}{{returntext}}</a></p>
-  <div class="row">
-    <div class="col-lg-6">
-      <div class="que stack stack_library_display">
-        <div class="formulation" style="height:250px">
-          <ul>
-            <li>
-              {{#str}} stack_library_instructions_one, qtype_stack {{/str}}
-            </li>
-            <li>
-              {{#str}} stack_library_instructions_two, qtype_stack {{/str}}
-            </li>
-            <li>
-              {{#str}} stack_library_instructions_three, qtype_stack {{/str}}
-            </li>
-            <li>
-              {{#str}} stack_library_instructions_four, qtype_stack {{/str}}
-            </li>
-            <li>
-              {{#str}} stack_library_instructions_five, qtype_stack {{/str}}
-            </li>
-          </ul>
-        </div>
-      </div>
-      <p class="stack-library-error alert alert-danger" hidden>
-        {{#str}} stack_library_error, qtype_stack {{/str}}
-        <span class="stack-library-error-details"></span>
-      </p>
-      {{#libraries.hasitems}}
-        <p>
-          <span>
-            {{#str}} stack_library_select, qtype_stack {{/str}}
-          </span>
-          <select onChange="document.querySelector('[data-id=\'qa-loading\']').removeAttribute('hidden');window.location.href=this.value;">
-            <option value="" disabled {{#search}} selected="selected" {{/search}}>
-            </option>
-            {{#libraries.items}}
-              <option value="{{{url}}}" {{#active}} selected="selected" {{/active}}>
-                {{name}}
-              </option>
-            {{/libraries.items}}
-          </select>
-          {{#libraries.isgithub}}
-            <button class="btn btn-primary library-cache-refresh" onClick="document.querySelector('[data-id=\'qa-loading\']').removeAttribute('hidden');window.location.href=window.location.href + '&refresh=1'"
-                type="button">
-              {{#str}} stack_library_refresh, qtype_stack {{/str}}
-            </button>
-          {{/libraries.isgithub}}
-          <span data-id='qa-loading' hidden>
-            {{#pix}}y/loading, core, {{#str}}loading, tool_lp{{/str}}{{/pix}}
-          </span>
-        </p>
-      {{/libraries.hasitems}}
-      {{#isnrwapikey}}
-      <form name='stack_lib_search' id='stack_lib_search' method='post' action='{{{searchurl}}}'>
-        <div class="mb-1" style="display:flex; flex-direction:row;">
-          <label for="stack_library_search">{{#str}} stack_library_atlas, qtype_stack {{/str}}: </label>&nbsp;
-          <input id='stack_library_search' name='search' value="{{search}}" style="flex:1" />&nbsp;
-          <input type="submit" class="btn-primary" name="submit-button" id="submit-button" value="Search" />
+  <div class="d-flex flex-wrap align-items-baseline justify-content-between">
+    <h3>{{#str}} stack_library, qtype_stack {{/str}}</h3>
+    <a href="{{{returnlink}}}">{{#pix}} i/arrow-left, core {{/pix}}{{returntext}}</a>
+  </div>
+
+  {{#libraries.hasitems}}
+    <nav aria-label="{{#str}} stack_library_select, qtype_stack {{/str}}">
+      <ul class="nav nav-pills stack-library-sources">
+        {{#libraries.items}}
+          <li class="nav-item">
+            <a class="nav-link {{#active}}active{{/active}}" href="{{{url}}}" title="{{description}}" {{#active}}aria-current="page"{{/active}}>
+              {{#logo}}<img src="{{{logo}}}" alt="" class="stack-library-logo">{{/logo}}
+              {{#faicon}}<i class="fa {{faicon}}" aria-hidden="true"></i>{{/faicon}}
+              {{#wordmark}}<span class="{{wordmark}}" role="img" aria-label="{{name}}"></span>{{/wordmark}}
+              {{^wordmark}}{{name}}{{/wordmark}}
+            </a>
+          </li>
+        {{/libraries.items}}
+      </ul>
+    </nav>
+    <p class="text-muted small mt-1">
+      {{libraries.activedescription}}
+      {{#libraries.isgithub}}
+        <a class="library-cache-refresh" href="{{{libraries.refreshurl}}}">
+          <i class="fa fa-rotate" aria-hidden="true"></i> {{#str}} stack_library_refresh, qtype_stack {{/str}}
+        </a>
+      {{/libraries.isgithub}}
+    </p>
+  {{/libraries.hasitems}}
+
+  <p class="stack-library-error alert alert-danger" hidden>
+    {{#str}} stack_library_error, qtype_stack {{/str}}
+    <span class="stack-library-error-details"></span>
+  </p>
+
+  <div class="stack-library-browse">
+    {{#isatlas}}
+      <form id="stack_lib_search" method="get" action="{{{searchaction}}}" role="search">
+        {{#searchparams}}<input type="hidden" name="{{name}}" value="{{value}}">{{/searchparams}}
+        <div class="input-group input-group-lg mb-3">
+          <input type="search" class="form-control" id="stack_library_search" name="search" value="{{search}}"
+              placeholder="{{#str}} stack_library_atlas, qtype_stack {{/str}}"
+              aria-label="{{#str}} stack_library_atlas, qtype_stack {{/str}}" autofocus>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa fa-magnifying-glass" aria-hidden="true"></i> {{#str}} search {{/str}}
+          </button>
         </div>
       </form>
-      <br>
-      {{/isnrwapikey}}
-      <div class="alert alert-secondary" style="position: relative; color: black;">
-        <div class="stack-library-category-holder">
-          {{#str}} stack_library_destination, qtype_stack {{/str}}
-          <br><br>
-          <div class="stack-library-category">
-            {{{category}}}
+    {{/isatlas}}
+    {{^isatlas}}
+      <input type="search" class="form-control form-control-lg mb-3 stack-library-tree-filter"
+          placeholder="{{#str}} stack_library_filter_tree, qtype_stack {{/str}}"
+          aria-label="{{#str}} stack_library_filter_tree, qtype_stack {{/str}}">
+    {{/isatlas}}
+
+    <div class="row">
+      <div class="col-lg-3 col-xl-2">
+        {{#hasfilters}}
+          <div class="card mb-3 stack-library-filters">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-baseline">
+                <h5 class="card-title">{{#str}} stack_library_filters, qtype_stack {{/str}}</h5>
+                <button type="button" class="btn btn-link btn-sm p-0 stack-library-filter-reset" hidden>
+                  {{#str}} reset {{/str}}
+                </button>
+              </div>
+              {{#filters}}
+                <fieldset class="stack-library-filter-group" data-key="{{key}}">
+                  <legend>{{label}}</legend>
+                  {{#options}}
+                    <label>
+                      <input type="checkbox" class="stack-library-filter" value="{{value}}">
+                      <span class="stack-library-filter-value">{{value}}</span>
+                      <span class="stack-library-filter-count badge bg-light badge-light text-dark">{{count}}</span>
+                    </label>
+                  {{/options}}
+                </fieldset>
+              {{/filters}}
+            </div>
+          </div>
+        {{/hasfilters}}
+        <div class="card mb-3">
+          <div class="card-body small">
+            <h5 class="card-title">{{#str}} help {{/str}}</h5>
+            <ul class="pl-3 ps-3 mb-0">
+              <li>{{#str}} stack_library_instructions_select, qtype_stack {{/str}}</li>
+              <li>{{#str}} stack_library_instructions_two, qtype_stack {{/str}}</li>
+              <li>{{#str}} stack_library_instructions_three, qtype_stack {{/str}}</li>
+              <li>{{#str}} stack_library_instructions_five, qtype_stack {{/str}}</li>
+            </ul>
           </div>
         </div>
-        <div class="stack-library-course" hidden>
-          {{#str}} stack_library_quiz_course, qtype_stack {{/str}} {{coursename}}.
-          <br><br>
-        </div>
-        <div class="row">
-          <div class="col-sm-6 col-lg-7">
-            <div class="stack-library-import-success" hidden>
-              <span>
-                {{#str}} stack_library_success, qtype_stack {{/str}}
-              </span>
-              <span class="stack-library-import-success-file">
-              </span>
+      </div>
+
+      <div class="col-lg-9 col-xl-10">
+        {{#isatlas}}
+          {{#collection}}
+            <div class="card mb-3 stack-library-collection" data-filepath="{{path}}">
+              <div class="card-body">
+                <div class="small text-muted">{{#str}} stack_library_meta_collection, qtype_stack {{/str}} · {{id}}</div>
+                <h4 class="card-title stack-library-collection-title">{{title}}</h4>
+                {{#authors}}<p class="mb-1 small">{{authors}}</p>{{/authors}}
+                {{#description}}<p class="stack-library-collection-description">{{description}}</p>{{/description}}
+                <button type="button" class="btn btn-primary stack-library-collection-import">
+                  <i class="fa fa-download" aria-hidden="true"></i>
+                  {{#str}} stack_library_collection_import, qtype_stack, {{count}} {{/str}}
+                </button>
+              </div>
             </div>
-            <div class="stack-library-import-failure" hidden>
+          {{/collection}}
+          {{#hasresults}}
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
               <span>
-                {{#str}} stack_library_failure, qtype_stack {{/str}}
+                <b><span class="stack-library-shown">{{shown}}</span> / {{total}}</b> {{#str}} stack_library_hits, qtype_stack {{/str}}
+                {{#truncated}}
+                  <span class="small text-muted">– {{#str}} stack_library_truncated, qtype_stack, {{shown}} {{/str}}</span>
+                {{/truncated}}
               </span>
-              <span class="stack-library-import-failure-file">
-              </span>
+              <div class="btn-group btn-group-sm stack-library-views" role="group" aria-label="{{#str}} stack_library_view, qtype_stack {{/str}}">
+                <button type="button" class="btn btn-outline-secondary" data-view="tiles" title="{{#str}} stack_library_view_tiles, qtype_stack {{/str}}">
+                  <i class="fa fa-table-cells-large" aria-hidden="true"></i>
+                  <span class="sr-only visually-hidden">{{#str}} stack_library_view_tiles, qtype_stack {{/str}}</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" data-view="list" title="{{#str}} stack_library_view_list, qtype_stack {{/str}}">
+                  <i class="fa fa-list" aria-hidden="true"></i>
+                  <span class="sr-only visually-hidden">{{#str}} stack_library_view_list, qtype_stack {{/str}}</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" data-view="compact" title="{{#str}} stack_library_view_compact, qtype_stack {{/str}}">
+                  <i class="fa fa-bars" aria-hidden="true"></i>
+                  <span class="sr-only visually-hidden">{{#str}} stack_library_view_compact, qtype_stack {{/str}}</span>
+                </button>
+              </div>
             </div>
+          {{/hasresults}}
+          <div class="stack-library-results" data-search="{{search}}" {{#autoopen}}data-autoopen="1"{{/autoopen}}>
+            {{^searched}}
+              <p class="text-muted">{{#str}} stack_library_search_prompt, qtype_stack {{/str}}</p>
+            {{/searched}}
+            {{#fileserror}}
+              <p>{{fileserror}}</p>
+            {{/fileserror}}
+            {{#results}}
+              {{>qtype_stack/questionresult}}
+            {{/results}}
+            <p class="stack-library-nomatch text-muted" hidden>{{#str}} stack_library_nothing, qtype_stack {{/str}}</p>
           </div>
-          <div class="col-sm-6 col-lg-5">
-            <div class="btn-group" role="group" style="float:right">
-              <button class="btn btn-primary library-import-link"
-                  type="button" data-filepath="{{path}}" disabled>
-                {{#str}} stack_library_import, qtype_stack {{/str}}
+          {{#hasresults}}
+            <div class="d-flex justify-content-center align-items-center mt-3 stack-library-pager" hidden>
+              <button type="button" class="btn btn-secondary btn-sm stack-library-prev">
+                <i class="fa fa-chevron-left" aria-hidden="true"></i> {{#str}} previous {{/str}}
               </button>
-              <button class="btn btn-primary library-import-link-folder"
-                  type="button" data-filepath="{{path}}" disabled>
+              <span class="mx-3 small stack-library-page"></span>
+              <button type="button" class="btn btn-secondary btn-sm stack-library-next">
+                {{#str}} next {{/str}} <i class="fa fa-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          {{/hasresults}}
+        {{/isatlas}}
+        {{^isatlas}}
+          <div class="formulation stack-library-file-list">
+            {{#fileserror}}
+              <p class="p-3">{{fileserror}}</p>
+            {{/fileserror}}
+            {{#files}}
+              {{>qtype_stack/questionfolder}}
+            {{/files}}
+          </div>
+        {{/isatlas}}
+      </div>
+    </div>
+  </div>
+
+  <div class="stack-library-detailview" hidden>
+    <p>
+      <button type="button" class="btn btn-secondary stack-library-back">
+        <i class="fa fa-arrow-left" aria-hidden="true"></i> {{#str}} stack_library_back, qtype_stack {{/str}}
+      </button>
+      <span class="loading-display ml-2 ms-2" hidden>{{#pix}} i/loading_small, core {{/pix}}</span>
+    </p>
+    <div class="row">
+      <div class="col-lg-8">
+        <h4 class="stack_library_selected_question"></h4>
+        <div class="que stack stack_library_display">
+          <div class="formulation"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card mb-3 stack-library-import-bar">
+          <div class="card-body">
+            <div class="stack-library-category-holder">
+              {{#str}} stack_library_destination, qtype_stack {{/str}}
+              <div class="stack-library-category">
+                {{{category}}}
+              </div>
+            </div>
+            <div class="stack-library-course" hidden>
+              {{#str}} stack_library_quiz_course, qtype_stack {{/str}} {{coursename}}.
+            </div>
+            {{#collection}}
+              <fieldset class="stack-library-collection-options mt-2" hidden>
+                <legend>{{#str}} stack_library_collection_how, qtype_stack {{/str}}</legend>
+                <label>
+                  <input type="radio" name="stack_library_collection_target" value="category" checked>
+                  {{#str}} stack_library_collection_category, qtype_stack {{/str}}
+                </label>
+                <label class="text-muted">
+                  <input type="radio" name="stack_library_collection_target" value="qbank" disabled>
+                  {{#str}} stack_library_collection_qbank, qtype_stack {{/str}}
+                  <span class="badge bg-secondary badge-secondary">{{#str}} stack_library_planned, qtype_stack {{/str}}</span>
+                </label>
+                <label class="text-muted">
+                  <input type="radio" name="stack_library_collection_target" value="quiz" disabled>
+                  {{#str}} stack_library_collection_quiz, qtype_stack {{/str}}
+                  <span class="badge bg-secondary badge-secondary">{{#str}} stack_library_planned, qtype_stack {{/str}}</span>
+                </label>
+              </fieldset>
+            {{/collection}}
+            <div class="btn-group mt-2" role="group">
+              <button class="btn btn-primary library-import-link" type="button" disabled>
+                <i class="fa fa-download" aria-hidden="true"></i> {{#str}} stack_library_import, qtype_stack {{/str}}
+              </button>
+              <button class="btn btn-secondary library-import-link-folder" type="button" disabled {{#isatlas}}hidden{{/isatlas}}>
                 {{#str}} stack_library_import_folder, qtype_stack {{/str}}
               </button>
             </div>
-            <span class="loading-display" style="float:right" hidden>{{#pix}} i/loading_small, core {{/pix}}</span>
+            <div class="stack-library-import-success mt-2" hidden>
+              <span>{{#str}} stack_library_success, qtype_stack {{/str}}</span>
+              <span class="stack-library-import-success-file"></span>
+            </div>
+            <div class="stack-library-import-failure mt-2" hidden>
+              <span>{{#str}} stack_library_failure, qtype_stack {{/str}}</span>
+              <span class="stack-library-import-failure-file"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-3 library-secondary-info" hidden>
+          <div class="card-body">
+            <div class="stack_library_meta_display"></div>
+            <div class="stack-library-detail">
+              <b>{{#str}} questiondescription, qtype_stack {{/str}}</b>
+              <div class="stack_library_description_display"></div>
+            </div>
+            <details class="mt-2">
+              <summary>{{#str}} questiontext, qtype_stack {{/str}}</summary>
+              <pre class="stack_library_raw_display stack-library-source"></pre>
+            </details>
+            <details class="mt-2">
+              <summary>{{#str}} questionvariables, qtype_stack {{/str}}</summary>
+              <pre class="stack_library_variables_display stack-library-source"></pre>
+            </details>
           </div>
         </div>
       </div>
-      <div class="formulation stack-library-file-list">
-        {{#fileserror}}
-          <div style="margin-left: 30px">
-            {{fileserror}}
-          </div>
-        {{/fileserror}}
-        {{#files}}
-          {{>qtype_stack/questionfolder}}
-        {{/files}}
-      </div>
     </div>
-    <div class="col-lg-3">
-      <div class="alert alert-secondary library-secondary-info" hidden>
-        <b>{{#str}} stack_library_selected, qtype_stack {{/str}}</b>
-        <div class="stack_library_selected_question"></div>
-      </div>
-      <div class="alert alert-secondary library-secondary-info" hidden>
-        <b>{{#str}} questiondescription, qtype_stack {{/str}}:</b>
-        <div class="stack_library_description_display" style="word-break: break-word"></div>
-      </div>
-      <div class="alert alert-secondary library-secondary-info" hidden>
-        <b>{{#str}} questiontext, qtype_stack {{/str}}:</b>
-        <div class="stack_library_raw_display" style="word-break: break-word"></div>
-      </div>
-      <div class="alert alert-secondary library-secondary-info" hidden>
-        <b>{{#str}} questionvariables, qtype_stack {{/str}}:</b>
-        <div class="stack_library_variables_display" style="word-break: break-word"></div>
-      </div>
-      <div class="stack-library-imported-list alert alert-dismissable">
-        <b>{{#str}} stack_library_importlist, qtype_stack {{/str}}</b>
-      </div>
-      <div id="dashboard-link-holder" hidden>
-        {{{dashboardlink}}}
-      </div>
-      <div id="quiz-link-holder" hidden>
-        {{{quizlink}}}
-      </div>
-    </div>
+  </div>
+
+  <div class="stack-library-imported-list alert alert-secondary mt-3" hidden>
+    <b>{{#str}} stack_library_importlist, qtype_stack {{/str}}</b>
+  </div>
+  <div id="dashboard-link-holder" hidden>
+    {{{dashboardlink}}}
+  </div>
+  <div id="quiz-link-holder" hidden>
+    {{{quizlink}}}
   </div>
   <div data-id="stack_library_course_id" data-value="{{courseid}}" hidden>
   </div>

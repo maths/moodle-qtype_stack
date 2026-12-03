@@ -35,11 +35,11 @@ If you find yourself manipulating tables, the above function provides a starting
 The TeX output of a table is controlled by the `table_tex` command.  You can re-write this in an individual question.  For example, if you only want a vertical bar after the first row use this version.
 
 `````
-table_tex(ex):= block([ret, astart],
+table_tex(ex):= block([ret, astart, res],
     astart: ev(makelist("c", k, length(first(ex))-1), simp),
     astart: sconcat("\\begin{array}{c|", simplode(astart), "} "),
     ret: maplist(lambda([ex2], simplode(map(lambda([ex3],stack_disp(ex3, "")), ex2), " & ")), args(ex)),
-    rest:sconcat(astart, first(ret), "\\\\ \\hline ", simplode(rest(ret), " \\\\ "), "\\end{array} ")
+    res:sconcat(astart, first(ret), "\\\\ \\hline ", simplode(rest(ret), " \\\\ "), "\\end{array} ")
 );
 `````
 
@@ -79,11 +79,11 @@ This example redefines the TeX output of the table and creates the group table o
 
 `````
 /* Change the display of tables.                          */
-table_tex(ex):= block([ret, astart],
+table_tex(ex):= block([ret, astart, res],
     astart: ev(makelist("c", k, length(first(ex))-1), simp),
     astart: sconcat("\\begin{array}{c|", simplode(astart), "} "),
     ret: maplist(lambda([ex2], simplode(map(lambda([ex3],stack_disp(ex3, "")), ex2), " & ")), args(ex)),
-    rest:sconcat(astart, first(ret), "\\\\ \\hline ", simplode(rest(ret), " \\\\ "), "\\end{array} ")
+    res:sconcat(astart, first(ret), "\\\\ \\hline ", simplode(rest(ret), " \\\\ "), "\\end{array} ")
 );
 
 /* Create a matrix of the entries.                        */

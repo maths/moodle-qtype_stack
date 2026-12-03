@@ -34,7 +34,7 @@
 <p>By solving the quadratic we find: \(y = e^x = \dfrac{{@f12@} \pm \sqrt{({@f12@})^2-4}}{2} = {@f1@} \pm \sqrt{{@f1@}^2-1}.\)</p>
 <p>We accept both roots since both are positive. </p>
 <p>Finally we have \(x={@tf1@}\) or \(x={@tf2@}.\)</p>
-</li></lo>]]></text>
+</li></ol>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

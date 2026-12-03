@@ -22,7 +22,7 @@
 
 <li><p>We have \(\displaystyle f(x) = {@cubic@}\). Differentiating once we obtain: \[\frac{\mathrm{d}f}{\mathrm{d}x}={@ta1@}.\]</p></li>
 <li><p>To find the stationary points we solve \(\displaystyle \frac{\mathrm{d}f}{\mathrm{d}x}=0\) as suggested. We obtain, \[\begin{align}{@ta1@}=0\\\Rightarrow\; x={@points_x[1]@} \;\mbox{ or }\; x= {@points_x[2]@} \end{align}\]</p>
-<p>When \(x={@points_x[1]@}\), \(\displaystyle f(x) = {@points[1][2]@}\) and when \(x= {@points_x[2]@}\), \(\displaystyle f(x) = {@points[2][2]@}\), so the stationary points are \( \left({@points[1][1]@},{@points[1][2]@}\right) \) and \(\left({@points[2][1]@},{@points[2][2]@}\right)\).</p><p>You can confirm your deductions by sketching the curve.</p></li>
+<p>When \(x={@points_x[1]@}\), \(\displaystyle f(x) = {@points0[1][2]@}\) and when \(x= {@points_x[2]@}\), \(\displaystyle f(x) = {@points0[2][2]@}\), so the stationary points are \( \left({@points0[1][1]@},{@points0[1][2]@}\right) \) and \(\left({@points0[2][1]@},{@points0[2][2]@}\right)\).</p><p>You can confirm your deductions by sketching the curve.</p></li>
 </ol>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
@@ -43,11 +43,11 @@ sys: [subst(x=points_x[1],df=0),subst(x=points_x[2],df=0)];
 consts: solve(sys,[a1,a2]);
 /*[a1,a2]: [rhs(consts[1][1]),rhs(consts[1][2])];*/
 cubic: integrate(subst(consts[1],df),x)+y_intercept;
-points: makelist([i,subst(x=i,cubic)],i,points_x);
+points0: makelist([i,subst(x=i,cubic)],i,points_x);
 
 /*Answers*/
 ta1: subst(consts[1],df);
-ta2: setify(points);</text>
+ta2: setify(points0);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
@@ -222,7 +222,7 @@ ta2: setify(points);</text>
       </testinput>
       <testinput>
         <name>ans2</name>
-        <value>points</value>
+        <value>points0</value>
       </testinput>
       <expected>
         <name>prt1</name>

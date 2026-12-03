@@ -290,6 +290,38 @@
             "version": "dev"
         },
         {
+            "id": "html-tag-check",
+            "type": "feature",
+            "description": "The question warnings include a minimal check that the HTML tags balance in the question text, general feedback, specific feedback, question description and PRT feedback: a tag not closed, a closing tag with no opening tag, misnested tags, and the branches of an `[[if]]` block leaving different tags open. STACK blocks, injected CAS, inputs, LaTeX and elements whose end tag may be left out (`<p>`, `<li>`, `<td>`) are not checked. Like every question warning it shows on the editing form, the bulk tester lists the question as failing validation, and the API's test route runs none of its tests.",
+            "workaround": "",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "readable-variables-option-exempt",
+            "type": "fix",
+            "description": "The warning for question variables students may type (`student-readable-variables-warning`) also reported Maxima's option variables, such as `radexpand`, `simpsum` and `logexpand`, which question code sets on purpose, so the API's test route ran no tests for such a question. Option variables are now exempt.",
+            "workaround": "On the editing form the warning can be ignored for an option variable.",
+            "issue": 1970,
+            "version": "dev"
+        },
+        {
+            "id": "bulktest-library",
+            "type": "feature",
+            "description": "The command-line bulk tester can test STACK's question library before a release. `php cli/bulktestall.php --library-php` imports each file in `samplequestions/stacklibrary` as a temporary question, runs the PHP validation and the upgrade checks, and deletes it; `--library` also runs every question test on every deployed seed; `--path=dir` tests part of the library.",
+            "workaround": "",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "bulktest-json-report",
+            "type": "feature",
+            "description": "`php cli/bulktestall.php --json` prints a report on each question as JSON for scripts to read: its name, id or library file, import and upgrade errors, validation warnings as plain text, `[[todo]]` blocks, and every test case in full. `--dir=folder` tests a folder of question files, for tools which check questions before they reach a site, and `--exitcode` makes any failure give a non-zero exit status. `cli/bulktest-output.php` prunes the report to the problems, or with `--summary` summarises them, and needs no Moodle site. See [the JSON report](https://docs.stack-assessment.org/en/STACK_question_admin/Bulk_testing/#the-json-report).",
+            "workaround": "",
+            "issue": null,
+            "version": "dev"
+        },
+        {
             "id": "bracket-before-castext-block",
             "type": "fix",
             "description": "A `[` immediately before a CASText block stops the block being recognised: `\\[[[if ...]]` fails to parse, and `\\[[[input:ans1]]\\]` parses as raw text, so the input silently disappears. The same holds for every block with a closing tag.",

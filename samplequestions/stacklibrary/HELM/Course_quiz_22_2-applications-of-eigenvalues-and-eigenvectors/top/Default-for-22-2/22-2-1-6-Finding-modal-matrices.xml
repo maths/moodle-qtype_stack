@@ -20,7 +20,7 @@ The eigenvalues of \(A={@matA@}\) are \({@eval1@}\) and \({@eval2@}\), with corr
 <br>hence \({@p1@}\) is a modal matrix of \(A\).
 </li><li> For \(A={@matB@}\) we find eigenvalues \({@eval3@},{@eval4@}\), and \({@eval5@}\) with corresponding eigenvectors \({@evec3@},{@evec4@}\), and \({@evec5@}\). Hence a modal matrix is \(P={@p2@}\). <br>We can confirm that 
 <br>\(\qquad P^{-1}AP={@invert(p2)@}{@matB@}{@p2@}={@matD2@},\)
-<br>hence \({@p2@}\) is a modal matrix of \(A\).</li>]]></text>
+<br>hence \({@p2@}\) is a modal matrix of \(A\).</li></ol>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

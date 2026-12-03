@@ -5,10 +5,10 @@
       <text>10.2.5 (ODE)</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>Find \(a,b,c\) such that \(f(x)=ax^2 + bx + c\) satisfies \[ {@alpha@} x^2f''(x) + {@beta@} xf'(x) + {@gamma@} f(x) = {@p@}\] for all \(x\).<br></p><ul><li>\( a = \) [[input:ans1]] [[validation:ans1]] [[feedback:prt1]]</li><li>\( b = \) [[input:ans2]] [[validation:ans2]] [[feedback:prt2]]</li><li>\( c = \) [[input:ans3]] [[validation:ans3]] [[feedback:prt3]]<br></li></ul><p><br></p><p><br></p>]]></text>
+      <text><![CDATA[<p>Find \(a,b,c\) such that \(f(x)=ax^2 + bx + c\) satisfies \[ {@alpha0@} x^2f''(x) + {@beta0@} xf'(x) + {@gamma0@} f(x) = {@p@}\] for all \(x\).<br></p><ul><li>\( a = \) [[input:ans1]] [[validation:ans1]] [[feedback:prt1]]</li><li>\( b = \) [[input:ans2]] [[validation:ans2]] [[feedback:prt2]]</li><li>\( c = \) [[input:ans3]] [[validation:ans3]] [[feedback:prt3]]<br></li></ul><p><br></p><p><br></p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>If \(f(x) = ax^2 + bx + x\), then \[f'(x) = 2ax + b \quad \text{and} \quad f''(x) = 2a.\] Therefore \begin{align*}<br>{@alpha@} x^2f''(x) + {@beta@} xf'(x) + {@gamma@} f(x) &amp;= {@alpha@} x^2 (2a) + {@beta@} x (2ax + b) + {@gamma@} (ax^2 + bx + c) \\<br>&amp;=({@2*alpha@}a + {@2*beta@}a + {@gamma@} a)x^2 + ({@beta@}b + {@gamma@}b ) x + {@gamma@}c.\end{align*}Setting this equal to \({@p@}\) and equating coefficients we see that: </p><p>\begin{align*}<br>({@2*alpha@}+ {@2*beta@} + {@gamma@}) a &amp;= {@A@},\\<br>({@beta@} + {@gamma@})b &amp;= {@B@},\\<br>{@gamma@}c &amp; = {@C@}.\end{align*}</p><p>Therefore the solutions are \begin{align*}<br> a &amp;=\frac{@A@}{@2*alpha + 2*beta +gamma@} = {@ta1@}, \\<br> b &amp;=\frac{@B@}{@beta + gamma@} = {@ta2@},\ \text{and} \\<br> c &amp; = \frac{@C@}{@gamma@} = {@ta3@}.\end{align*}</p>]]></text>
+      <text><![CDATA[<p>If \(f(x) = ax^2 + bx + x\), then \[f'(x) = 2ax + b \quad \text{and} \quad f''(x) = 2a.\] Therefore \begin{align*}<br>{@alpha0@} x^2f''(x) + {@beta0@} xf'(x) + {@gamma0@} f(x) &amp;= {@alpha0@} x^2 (2a) + {@beta0@} x (2ax + b) + {@gamma0@} (ax^2 + bx + c) \\<br>&amp;=({@2*alpha0@}a + {@2*beta0@}a + {@gamma0@} a)x^2 + ({@beta0@}b + {@gamma0@}b ) x + {@gamma0@}c.\end{align*}Setting this equal to \({@p@}\) and equating coefficients we see that: </p><p>\begin{align*}<br>({@2*alpha0@}+ {@2*beta0@} + {@gamma0@}) a &amp;= {@A@},\\<br>({@beta0@} + {@gamma0@})b &amp;= {@B@},\\<br>{@gamma0@}c &amp; = {@C@}.\end{align*}</p><p>Therefore the solutions are \begin{align*}<br> a &amp;=\frac{@A@}{@2*alpha0 + 2*beta0 +gamma0@} = {@ta1@}, \\<br> b &amp;=\frac{@B@}{@beta0 + gamma0@} = {@ta2@},\ \text{and} \\<br> c &amp; = \frac{@C@}{@gamma0@} = {@ta3@}.\end{align*}</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -21,12 +21,12 @@
       <text>a: rand_with_prohib(-3,3,[0])
 b: rand(3)+1
 c: rand_with_prohib(1,5,[b]);
-alpha: rand_with_prohib(-5,5,[0])
-beta: rand_with_prohib(2,5,[0,-a])
-gamma: rand_with_prohib(2,4,[0,-beta, -2*(a+b)])
-A: a*(2*alpha+2*beta+gamma)
-B: b*(beta+gamma)
-C: c*gamma
+alpha0: rand_with_prohib(-5,5,[0])
+beta0: rand_with_prohib(2,5,[0,-a])
+gamma0: rand_with_prohib(2,4,[0,-beta0, -2*(a+b)])
+A: a*(2*alpha0+2*beta0+gamma0)
+B: b*(beta0+gamma0)
+C: c*gamma0
 
 f: a*x^2+b*x+c
 df: diff(f,x)
@@ -41,7 +41,7 @@ ta3: c;</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\( {@alpha@} x^2f''(x) + {@beta@} xf'(x) + {@gamma@} f(x) = {@p@}\) so a = {@ta1@}, b= {@ta2@}, c = {@ta3@}</text>
+      <text>\( {@alpha0@} x^2f''(x) + {@beta0@} xf'(x) + {@gamma0@} f(x) = {@p@}\) so a = {@ta1@}, b= {@ta2@}, c = {@ta3@}</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

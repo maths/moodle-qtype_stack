@@ -566,6 +566,7 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $importer = new qformat_xml();
         // This test inspects returned diagnostics, not progress output from an upload.
         $importer->displayprogress = false;
+        $this->expectOutputString('');
         $q = $importer->try_importing_using_qtypes(
             $xmldata['question'],
             null,
@@ -853,6 +854,7 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         // Each kind of placeholder is reported, once, in a field which must not hold it.
         $importer = new qformat_xml();
         $importer->displayprogress = false;
+        $this->expectOutputString('');
         $import = function (array $fields) use ($importer) {
             $fields += [
                 'specificfeedback' => '',

@@ -5,10 +5,10 @@
       <text>3.2.4.2 Using the Quadratic Formula</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p class="HELM_exercise">Exercise</p><p>Solve the equation \({@exp@}=0\) using the quadratic formula. Give your answer in the form of a set.<br></p><p>[[input:ans1]] [[validation:ans1]]</p><p><br></p>]]></text>
+      <text><![CDATA[<p class="HELM_exercise">Exercise</p><p>Solve the equation \({@exp0@}=0\) using the quadratic formula. Give your answer in the form of a set.<br></p><p>[[input:ans1]] [[validation:ans1]]</p><p><br></p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We are given the equation&nbsp;the equation \({@exp@}=0.\)</p><p>First identify \(a\), \(b\) and \(c\):</p><p>\(a={@aa@}\), \(b={@bb@}\), \(c={@cc@}\).</p><p>Substitute these values into the formula and simplify:</p><p>\[x = \frac{-b\pm \sqrt{b^2-4ac}}{2a} = \dfrac{-({@bb@})\pm\sqrt{{@bb@}^2-(4)({@aa@})({@cc@})}}{(2)({@aa@})}.\]</p><p>Hence \({@ta@}\), though the answer is fine without the "\(x=\)".</p>]]></text>
+      <text><![CDATA[<p>We are given the equation&nbsp;the equation \({@exp0@}=0.\)</p><p>First identify \(a\), \(b\) and \(c\):</p><p>\(a={@aa@}\), \(b={@bb@}\), \(c={@cc@}\).</p><p>Substitute these values into the formula and simplify:</p><p>\[x = \frac{-b\pm \sqrt{b^2-4ac}}{2a} = \dfrac{-({@bb@})\pm\sqrt{{@bb@}^2-(4)({@aa@})({@cc@})}}{(2)({@aa@})}.\]</p><p>Hence \({@ta@}\), though the answer is fine without the "\(x=\)".</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -21,8 +21,8 @@
       <text>aa: rand(5)+2;
 r1:1/aa;
 r2: rand_with_prohib(0,8,[r1]);
-exp:expand(aa*(x-r1)*(x-r2));
-ta:setify(solve(exp,x));
+exp0:expand(aa*(x-r1)*(x-r2));
+ta:setify(solve(exp0,x));
 bb: -aa*(r1+r2);
 cc:aa*r1*r2;</text>
     </questionvariables>
@@ -30,7 +30,7 @@ cc:aa*r1*r2;</text>
       <text><![CDATA[<p>[[feedback:prt1]]<br></p>]]></text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\({@exp@}=0, x {@ta@} \)</text>
+      <text>\({@exp0@}=0, x {@ta@} \)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

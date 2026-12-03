@@ -63,10 +63,10 @@ z: ((z1)^(n1)*(z2)^(n2))/((z3)^(n3));     /* find z */
 z: rectform(z)
 a: realpart(z)
 b: imagpart(z)
-theta: decimalplaces(float(atan2(b,a)),3);    /* Arg of z */
+theta0: decimalplaces(float(atan2(b,a)),3);    /* Arg of z */
 
 ta1: r;
-ta2: dispdp(theta,3);</text>
+ta2: dispdp(theta0,3);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
@@ -176,7 +176,7 @@ ta2: dispdp(theta,3);</text>
         <description/>
         <answertest>NumDecPlaces</answertest>
         <sans>ans2</sans>
-        <tans>theta</tans>
+        <tans>theta0</tans>
         <testoptions>3</testoptions>
         <quiet>0</quiet>
         <truescoremode>=</truescoremode>
@@ -201,7 +201,7 @@ ta2: dispdp(theta,3);</text>
         <description/>
         <answertest>NumAbsolute</answertest>
         <sans>ans2</sans>
-        <tans>theta</tans>
+        <tans>theta0</tans>
         <testoptions>0.005</testoptions>
         <quiet>0</quiet>
         <truescoremode>+</truescoremode>
@@ -265,7 +265,7 @@ ta2: dispdp(theta,3);</text>
       </testinput>
       <testinput>
         <name>ans2</name>
-        <value>ev(theta+0.01,simp)</value>
+        <value>ev(theta0+0.01,simp)</value>
       </testinput>
       <expected>
         <name>prt1</name>

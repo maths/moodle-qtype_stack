@@ -6,7 +6,7 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>Given that \(f(x) = {@exp@}\), identify the stationary point for this function.</p>
+<p>Given that \(f(x) = {@exp0@}\), identify the stationary point for this function.</p>
 <p> Classify the stationary point as either a local minimum, local maximum or a saddle point.
 </p>
 
@@ -16,7 +16,7 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p></p>
-<p>We are asked to find the stationary points of the function \( f(x,y) = {@exp@}.\)</p>
+<p>We are asked to find the stationary points of the function \( f(x,y) = {@exp0@}.\)</p>
 <p>First, find the partial derivatives of \(f(x,y):\)</p>\(f_x={@partialx@} \\ f_y={@partialy@}\)
 <p></p>
 <p>Now we solve the equations \(f_x = 0\) and \(f_y= 0:\)</p>
@@ -39,9 +39,9 @@
       <text>2021120900</text>
     </stackversion>
     <questionvariables>
-      <text><![CDATA[exp: 2*x^2+y^2+3*x*y-3*y-5*x+8;
-partialx: diff(exp, x);
-partialy: diff(exp, y);
+      <text><![CDATA[exp0: 2*x^2+y^2+3*x*y-3*y-5*x+8;
+partialx: diff(exp0, x);
+partialy: diff(exp0, y);
 a:solve(partialx = 0, x);
 b:solve(partialy = 0, y);
 tacoords1:matrix([-1, 3]); 

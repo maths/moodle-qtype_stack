@@ -30,7 +30,7 @@ hit})\times\text{P}(\text{target is hit})\\
 \\
 &amp;=\dfrac{{@ai@}}{{@at@}}.\dfrac{1}{2}={@ei@}\end{aligned}\]
 
-\[\therefore \qquad \text{E}(X)={@op@}\times{@eo@}+{@mp@}\times{@em@}+{@ip@}\times{@ei@} = {@ta1@}\]
+\[\therefore \qquad \text{E}(X)={@op0@}\times{@eo@}+{@mp@}\times{@em@}+{@ip@}\times{@ei@} = {@ta1@}\]
 </p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
@@ -46,7 +46,7 @@ mc : ic + 1 + rand(3);
 oc : mc + 1 + rand(3);
 ip : 10;
 mp : 5;
-op : 3; 
+op0 : 3; 
 /*areas*/
 ai : (ic^2)*pi;
 am : (mc^2 - ic^2)*pi;
@@ -56,7 +56,7 @@ at : oc^2*pi;
 ei : (ic/oc)^2/2;
 em : ((mc/oc)^2-(ic/oc)^2)/2;
 eo : ((oc/oc)^2-(mc/oc)^2)/2;
-ta1 : ip*ei + mp*em + op*eo;</text>
+ta1 : ip*ei + mp*em + op0*eo;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>

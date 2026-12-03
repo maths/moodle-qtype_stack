@@ -12,7 +12,7 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<h4 class="HELM_solution">Solution</h4>
-<ol class="HELM_parts_inline">The average arrival rate of {@a1@} vehicles per hour is equivalent to {@a1/360@} vehicles per second. So, in {@a2@}<b>&nbsp;seconds</b> we expect {@lambda@} vehicles to arrive at the traffic lights. This means that the random variable for the number of vehicles arriving at the traffic lights in {@2@} seconds is \(X \sim \text{Poisson}(\lambda = {@lambda@})\).<p></p><p>
+<ol class="HELM_parts_inline">The average arrival rate of {@a1@} vehicles per hour is equivalent to {@a1/360@} vehicles per second. So, in {@a2@}<b>&nbsp;seconds</b> we expect {@lambda0@} vehicles to arrive at the traffic lights. This means that the random variable for the number of vehicles arriving at the traffic lights in {@2@} seconds is \(X \sim \text{Poisson}(\lambda = {@lambda0@})\).<p></p><p>
 </p><li>&nbsp;\(\text{P}(X=5) = \dfrac{\lambda^5 e^{-\lambda}}{5!} = {@displaydp(Peq5,4)@}...\) Hence <span style="font-size: 0.9375rem;">exactly 5 vehicles arrive at the lights&nbsp;</span>{@ta1@}% of cycles to the nearest whole percent.</li><p></p>
 <li>\[\begin{align*} \text{P}(X&lt;5) &amp;= \text{P}(X \leq 4)\\ &amp;= \sum_{x=0}^{4} \dfrac{\lambda^x e^{-\lambda}}{x!}\\ &amp; = e^{-\lambda} \left[1 + \lambda + \dfrac{\lambda^2}{2} + \dfrac{\lambda^3}{6} + \dfrac{\lambda^4}{24}\right]\\&amp; = {@displaydp(Pleq4,4)@}...\end{align*}\]<span style="font-size: 0.9375rem;">&nbsp;Hence <span style="font-size: 0.9375rem;">less than 5 vehicles arrive at the lights&nbsp;</span>{@ta2@}% of cycles to the nearest percent.</span><br></li><p></p>
 <li> Vehicles will not be cleared if more than 5 are waiting: \[\begin{align*}\text{P}(X&gt;5) &amp; = 1 - \text{P}(X=5) - \text{P}(X&lt;5)\\ &amp; = 1 - {@displaydp(Peq5,4)@}... -&nbsp; {@displaydp(Pleq4,4)@}...\\ &amp; = {@displaydp(1-Peq5-Pleq4,4)@}...\end{align*}\]<span style="font-size: 0.9375rem;">&nbsp;Hence the traffic will not be cleared on {@ta3@}% of cycles.</span></li></ol>]]></text>
@@ -27,9 +27,9 @@
     <questionvariables>
       <text>a1:360*(1+rand(3));
 a2:10*(1+rand(3));
-lambda:(a1/360)*(a2/10);
-Peq5: float(pdf_poisson(5,lambda));
-Pleq4: float(cdf_poisson(4,lambda));
+lambda0:(a1/360)*(a2/10);
+Peq5: float(pdf_poisson(5,lambda0));
+Pleq4: float(cdf_poisson(4,lambda0));
 ta1: round(100*Peq5);
 ta2: round(100*Pleq4);
 ta3: round(100*(1-Peq5-Pleq4));
@@ -43,7 +43,7 @@ ta3:decimalplaces(1 - exp(-lambda)*(1 + lambda + (lambda^2)/2 + (lambda^3)/6 + (
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text><![CDATA[rate: {@a1@}/hr; duration: {@a2@}sec; \(\lambda\)={@lambda@}; 
+      <text><![CDATA[rate: {@a1@}/hr; duration: {@a2@}sec; \(\lambda\)={@lambda0@}; 
 answers: \(\text{P}(X=5)={@ta1@}, \text{P}(X<5)={@ta2@}, \text{P}(X>5)={@ta3@}\)
 Bad rounding: ans3=\({@100-ta1-ta2@}\)]]></text>
     </questionnote>

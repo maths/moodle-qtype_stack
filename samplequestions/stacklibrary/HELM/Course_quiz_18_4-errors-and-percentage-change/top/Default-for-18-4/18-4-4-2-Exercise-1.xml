@@ -27,9 +27,9 @@
     <questionvariables>
       <text><![CDATA[/* Randomisation needs rethinking. Ideally we want max error<1 and keep 1 s.f */
 
-exp: x*y/2;
-f_x: diff(exp,x);
-f_y: diff(exp,y);
+exp0: x*y/2;
+f_x: diff(exp0,x);
+f_y: diff(exp0,y);
 side_1: rand([2,3,4,5]);
 side_2: rand_with_prohib(2,7,[side_1]);
 max_error: rand([0.1,0.2]);

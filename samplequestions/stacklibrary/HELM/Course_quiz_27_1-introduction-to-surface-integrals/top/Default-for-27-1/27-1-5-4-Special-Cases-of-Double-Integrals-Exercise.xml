@@ -104,8 +104,8 @@ xmax: bb + 1;
 xmin: aa - 1;
 ymax: dd + 1;
 ymin: cc - 1;
-exp: y^2;
-inn: int(exp, y, cc, dd);
+exp0: y^2;
+inn: int(exp0, y, cc, dd);
 ta1: int(inn, x, aa, bb);</text>
     </questionvariables>
     <specificfeedback format="html">

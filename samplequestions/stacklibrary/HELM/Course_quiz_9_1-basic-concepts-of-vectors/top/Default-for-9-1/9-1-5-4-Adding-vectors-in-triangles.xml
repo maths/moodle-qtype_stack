@@ -38,8 +38,8 @@
 ob:b;
 ab: ob-oa;
 ap: ab*(m/(m+n));
-op: oa+ap;
-ta: op;</text>
+op0: oa+ap;
+ta: op0;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>

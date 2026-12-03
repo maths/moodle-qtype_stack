@@ -325,6 +325,88 @@ final class question_test extends qtype_stack_testcase {
         $this->assertStringNotContainsString('students are permitted to type', $warnings);
     }
 
+    public function test_validate_warnings_option_variables(): void {
+        // Setting Maxima's option variables is deliberate, so it is not reported. Other names still are.
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questionvariables = "stack_reset_vars(true);\nradexpand:false;\nsimpsum:true;\npowerdisp:true;\ni:2;";
+        $expected = stack_string_error('studentreadablevariables', ['names' => 'i']);
+
+        $this->assertContains($expected, $q->validate_warnings());
+    }
+
+    public function test_validate_warnings_html_tags(): void {
+
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questiontext = '<div>What is {@a@}? <b>Answer:</b> [[input:ans1]] [[validation:ans1]]';
+        $expected = stack_string_error(
+            'htmltagproblems',
+            ['field' => stack_string('questiontext'), 'problems' => stack_string('htmltagunclosed', 'div')]
+        );
+
+        $this->assertContains($expected, $q->validate_warnings());
+    }
+
+    public function test_validate_warnings_html_tags_prt_feedback(): void {
+
+        $q = test_question_maker::make_question('stack', 'test0');
+        $nodes = $q->prts['firsttree']->get_nodes();
+        $node = reset($nodes);
+        $node->truefeedback = '<b><i>Well done</b></i>';
+        $node->truefeedbackformat = FORMAT_HTML;
+        $warnings = implode(' ', $q->validate_warnings());
+
+        $this->assertStringContainsString(stack_string('htmltagmisnested', ['open' => 'i', 'close' => 'b']), $warnings);
+    }
+
+    public function test_validate_warnings_html_tags_none(): void {
+
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questiontext = '<p>What is \(a<b\)? [[if test="true"]]<ol>[[else]]<ol>[[/if]]<li>[[input:ans1]]</ol> ' .
+            '[[validation:ans1]]';
+        $warnings = implode(' ', $q->validate_warnings());
+
+        $this->assertStringNotContainsString('may not match', $warnings);
+    }
+
+    public function test_validate_warnings_html_tags_no_format(): void {
+
+        // A field with no format is treated as HTML, and checked.
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questiontext = '<div>What is {@a@}? [[input:ans1]] [[validation:ans1]]';
+        $q->questiontextformat = null;
+        $nodes = $q->prts['firsttree']->get_nodes();
+        $node = reset($nodes);
+        $node->truefeedback = '<b><i>Well done</b></i>';
+        $node->truefeedbackformat = null;
+        $warnings = $q->validate_warnings();
+
+        $this->assertContains(stack_string_error(
+            'htmltagproblems',
+            ['field' => stack_string('questiontext'), 'problems' => stack_string('htmltagunclosed', 'div')]
+        ), $warnings);
+        $this->assertStringContainsString(
+            stack_string('htmltagmisnested', ['open' => 'i', 'close' => 'b']),
+            implode(' ', $warnings)
+        );
+    }
+
+    public function test_validate_warnings_html_tags_not_html(): void {
+
+        // Only fields in HTML format are checked: not Moodle auto-format, plain text or Markdown.
+        foreach ([FORMAT_MOODLE, FORMAT_PLAIN, FORMAT_MARKDOWN] as $format) {
+            $q = test_question_maker::make_question('stack', 'test0');
+            $q->questiontext = '<div>What is {@a@}? [[input:ans1]] [[validation:ans1]]';
+            $q->questiontextformat = $format;
+            $nodes = $q->prts['firsttree']->get_nodes();
+            $node = reset($nodes);
+            $node->truefeedback = '<b><i>Well done</b></i>';
+            $node->truefeedbackformat = $format;
+            $warnings = implode(' ', $q->validate_warnings());
+
+            $this->assertStringNotContainsString('may not match', $warnings, 'Format ' . $format);
+        }
+    }
+
     public function test_validate_warnings_block_local_student_readable_variables(): void {
 
         // A block local, with or without an initial value, is not visible to students.
@@ -545,6 +627,26 @@ final class question_test extends qtype_stack_testcase {
 
         $q->stackversion = get_config('qtype_stack', 'version');
         $this->assertEquals('', $q->validate_stackversion_newer());
+    }
+
+    public function test_validate_for_bulk_list(): void {
+        $q = test_question_maker::make_question('stack', 'test2');
+        $q->questiondescription = '[[todo]]Finish this.[[/todo]]';
+        $q->questiondescriptionformat = FORMAT_HTML;
+        $list = $q->validate_for_bulk_list(context_system::instance());
+        $this->assertContains(stack_string_error('todowarning', ['field' => stack_string('questiondescription')]), $list);
+        // The string version is the same warnings, joined.
+        $this->assertEquals(implode(' ', $list), $q->validate_for_bulk(context_system::instance()));
+    }
+
+    public function test_string_error_escapes_attributes(): void {
+        // The field name is in quotes, which must not end the title and aria-label attributes.
+        $message = stack_string('todowarning', ['field' => 'Question description']);
+        $this->assertStringContainsString('&quot;Question description&quot;', s($message));
+        $html = stack_string_error('todowarning', ['field' => 'Question description']);
+        $this->assertStringContainsString('title="' . s($message) . '"', $html);
+        $this->assertStringContainsString('aria-label="' . s($message) . '"', $html);
+        $this->assertStringEndsWith('</i>' . $message, $html);
     }
 
     public function test_random_variants_check(): void {

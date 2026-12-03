@@ -22,11 +22,11 @@
 b:rand([-1,1]);
 c:rand(8)+1;
 d:rand([-1,1]);
-e:rand(8)+1;
+e0:rand(8)+1;
 f:rand([-1,1]);
 k1:a*b;
 cf1:c*d;
-cf2:e*f;
+cf2:e0*f;
 ta:expand(x*y*(k1+cf1*x+cf2*y));</text>
     </questionvariables>
     <specificfeedback format="html">

@@ -6,7 +6,7 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>Which of the following is a differential equation satisfied by \(y = {@exp@}\), where \(A\) and \(B\) are arbitrary constants.</p>
+<p>Which of the following is a differential equation satisfied by \(y = {@exp0@}\), where \(A\) and \(B\) are arbitrary constants.</p>
 <p>\(\displaystyle \frac{\mathrm{d}^2y}{\mathrm{d}x^2} =\)</p>
 <p>[[input:ans1]] [[validation:ans1]] [[feedback:prt1]]</p>]]></text>
     </questiontext>
@@ -15,7 +15,7 @@
 \[ \frac{\mathrm{d}y}{\mathrm{d}x} = {@dy@} \]
 <p>Differentiating a second time, we obtain:</p>
 \[ \frac{\mathrm{d}^2y}{\mathrm{d}x^2} = {@d2y@} \]
-<p>Substituting using the original formula \(y = {@exp@}\), we get the differential equation:</p>
+<p>Substituting using the original formula \(y = {@exp0@}\), we get the differential equation:</p>
 \[ \frac{\mathrm{d}^2y}{\mathrm{d}x^2} = {@factor(d2y)@} = {@ra@} \]]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
@@ -27,8 +27,8 @@
     </stackversion>
     <questionvariables>
       <text>n: 2 + rand(5);
-exp: A * cosh(n * x) + B * sinh(n * x);
-dy: diff(exp, x);
+exp0: A * cosh(n * x) + B * sinh(n * x);
+dy: diff(exp0, x);
 d2y: diff(dy, x);
 ra: n^2 * y;
 wa1: n * y;
@@ -41,7 +41,7 @@ ta: random_permutation(ta);</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text><![CDATA[\(y = {@exp@}\) &emsp; Right answer: \(\frac{d^2 y}{dx^2} = {@ra@}\)]]></text>
+      <text><![CDATA[\(y = {@exp0@}\) &emsp; Right answer: \(\frac{d^2 y}{dx^2} = {@ra@}\)]]></text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

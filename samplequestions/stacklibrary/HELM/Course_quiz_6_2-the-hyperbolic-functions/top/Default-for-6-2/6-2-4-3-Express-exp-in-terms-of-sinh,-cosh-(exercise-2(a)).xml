@@ -28,13 +28,13 @@
 uu: rand(6)+2;
 vv: rand_with_prohib(2,8,[uu]);
 xx: rand([x,y,z,t]);
-exp: cosh(aa*xx) + sinh(aa*xx);
+exp0: cosh(aa*xx) + sinh(aa*xx);
 exp1: cosh(-aa*xx) + sinh(aa*xx);
 expn: cosh(aa*xx) - sinh(aa*xx);
 expn1: cosh(-aa*xx) - sinh(aa*xx);
-sum: uu*exp-vv*expn;
+sum0: uu*exp0-vv*expn;
 sum1:uu*exp1-vv*expn1;
-ta: expand(sum);
+ta: expand(sum0);
 ta1: expand(sum1);
 
 pl:uu+vv;

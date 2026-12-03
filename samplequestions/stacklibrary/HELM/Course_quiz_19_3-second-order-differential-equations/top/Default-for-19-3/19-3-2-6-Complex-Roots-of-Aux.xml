@@ -59,10 +59,10 @@ ta1: k^2 + bb*k + cc;
 ta2: -bb/2;
 ta3: (root(bb^2-4*cc))/2;
 
-beta: ta3/(%i);
+beta0: ta3/(%i);
 ta4: %e^(ta2);
-ta5: cos(beta);
-ta6: sin(beta);</text>
+ta5: cos(beta0);
+ta6: sin(beta0);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>

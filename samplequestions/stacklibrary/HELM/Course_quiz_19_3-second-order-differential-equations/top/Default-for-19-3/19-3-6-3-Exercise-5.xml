@@ -18,7 +18,7 @@
       <text><![CDATA[<p>We are asked to find the general solution of the second order, constant coefficients, inhomogeneous differential equation</p>
 \[{@deq@}.\]
 <p>First we find the complementary function. Suppose \(y = e^{kx}\) is a solution of the corresponding homogeneous equation. This gives the auxiliary equation \({@auxeq@}\), which has roots \(k = {@a1@}\) and \(k = {@a2@}\). Therefore, the complementary function is given by</p>
-\[y_\text{cf}(x) = {@cf@}.\]
+\[y_\text{cf}(x) = {@cf0@}.\]
 <p>Next, we find a particular integral. Since the righ-hand side of the differential equation involves a cosine, we try a particular integral of the form \(y_\text{p}(x) = {@pitest@}\). This gives the derivatives</p>
 \[\begin{aligned}
 \frac{\mathrm{d}y_\text{p}}{\mathrm{d}x} &amp;= {@dpitest@}, \\
@@ -72,7 +72,7 @@ deq: 'diff(y, x, 2) + bb * 'diff(y, x) + cc * y = ll * cos(kk * x);
 auxeq: k^2 + bb * k + cc = 0;
 cf1: %e^(a1 * x);
 cf2: %e^(a2 * x);
-cf: A * cf1 + B * cf2;
+cf0: A * cf1 + B * cf2;
 pitest: a * cos(kk * x) + b * sin(kk * x);
 dpitest: diff(pitest, x);
 ddpitest: diff(dpitest, x);
@@ -87,7 +87,7 @@ bval: rhs(pieqsol[2]);
 pi1:  aval * cos(kk * x) + bval * sin(kk * x);
 /*pi1: ev(pitest, a=aval, b=bval);*/   /* the ev() funtion break the question and the whole quiz doesn't preview. It happens when I use in the ev() that values I found from solve(). Don't know why, but I substitute the values manually and it works... */
 
-gsol: cf + pi1;
+gsol: cf0 + pi1;
 dgsol: diff(gsol, x);
 psoleq1: ev(gsol, x=0) = y0;
 psoleq2: ev(dgsol, x=0) = dy0;

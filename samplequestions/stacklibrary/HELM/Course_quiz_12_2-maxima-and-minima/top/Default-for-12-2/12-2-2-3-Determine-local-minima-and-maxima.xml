@@ -25,11 +25,11 @@
 
 <li><p>For \(f(x)=\displaystyle {@f@}\) we have \[\frac{\mathrm{d}f}{\mathrm{d}x}={@df@}={@factor(df)@}.\] </p></li>
 
-<li><p>Hence stationary points are located at \(x=\displaystyle {@points[1]@}\) and \(x=\displaystyle {@points[2]@}\).</p></li>
+<li><p>Hence stationary points are located at \(x=\displaystyle {@points0[1]@}\) and \(x=\displaystyle {@points0[2]@}\).</p></li>
 
-<li><p>For the second derivative we have \[\frac{\mathrm{d}^2f}{\mathrm{d}x^2} = {@d2f@}\]so, we have \[\begin{align} &amp;\frac{\mathrm{d}^2f}{\mathrm{d}x^2}\Bigr|_{x={@points[1]@}} &amp;=&amp; {@ta3[1]@}\\ &amp;\frac{\mathrm{d}^2f}{\mathrm{d}x^2}\Bigr|_{x={@points[2]@}} &amp;=&amp; {@ta3[2]@} \end{align}\]</p>
+<li><p>For the second derivative we have \[\frac{\mathrm{d}^2f}{\mathrm{d}x^2} = {@d2f@}\]so, we have \[\begin{align} &amp;\frac{\mathrm{d}^2f}{\mathrm{d}x^2}\Bigr|_{x={@points0[1]@}} &amp;=&amp; {@ta3[1]@}\\ &amp;\frac{\mathrm{d}^2f}{\mathrm{d}x^2}\Bigr|_{x={@points0[2]@}} &amp;=&amp; {@ta3[2]@} \end{align}\]</p>
 
-<p>Hence, for \(x= \displaystyle {@points[1]@}\) the value is inconclusive but \(x=\displaystyle {@points[2]@}\) is a local minimum.</p></li>
+<p>Hence, for \(x= \displaystyle {@points0[1]@}\) the value is inconclusive but \(x=\displaystyle {@points0[2]@}\) is a local minimum.</p></li>
 </ol>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
@@ -47,11 +47,11 @@ const: 3*(rand(4)+1);
 f: x^4-1/const*x^3;
 df: diff(f,x);
 d2f: diff(f,x,2);
-points: sort(map(rhs, solve(df,x)));
+points0: sort(map(rhs, solve(df,x)));
 
 /*Answers*/
 ta1: df;
-ta2: points;
+ta2: points0;
 ta3: makelist(subst(i,x,d2f),i,ta2);
 ta4: [
 [[null,false,"(not answered)"],[1,true,"inconclusive"],[2,false,"local minimum"],[3,false,"local maximum"]],
@@ -304,7 +304,7 @@ ta4: [
         <text>sa1: [ans3,ans4,ans5];
 sa2: [ans6,ans7,ans8];
 
-indices: [sublist_indices(points, lambda([x1], x1 = sa1[1])), sublist_indices(points, lambda([x1], x1 = sa2[1]))];</text>
+indices: [sublist_indices(points0, lambda([x1], x1 = sa1[1])), sublist_indices(points0, lambda([x1], x1 = sa2[1]))];</text>
       </feedbackvariables>
       <node>
         <name>0</name>
@@ -335,7 +335,7 @@ indices: [sublist_indices(points, lambda([x1], x1 = sa1[1])), sublist_indices(po
         <name>1</name>
         <description/>
         <answertest>AlgEquiv</answertest>
-        <sans>member(sa1[1],points)</sans>
+        <sans>member(sa1[1],points0)</sans>
         <tans>true</tans>
         <testoptions/>
         <quiet>0</quiet>
@@ -460,7 +460,7 @@ indices: [sublist_indices(points, lambda([x1], x1 = sa1[1])), sublist_indices(po
         <name>6</name>
         <description/>
         <answertest>AlgEquiv</answertest>
-        <sans>member(sa2[1],points)</sans>
+        <sans>member(sa2[1],points0)</sans>
         <tans>true</tans>
         <testoptions/>
         <quiet>0</quiet>

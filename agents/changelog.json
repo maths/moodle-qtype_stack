@@ -250,6 +250,38 @@
             "version": "master"
         },
         {
+            "id": "vector-operator-upgrade-check",
+            "type": "feature",
+            "description": "In questions last edited before STACK 4.15.0 (2026111800) which use the linear algebra functions, the question dashboard and the bulk tester report code which tests for the vector operators `c` or `r` (`vectors-evaluate-to-vector-ops`).",
+            "workaround": "",
+            "issue": 1917,
+            "version": "dev"
+        },
+        {
+            "id": "linear-algebra-validators",
+            "type": "feature",
+            "description": "The contributed validators include [validators for linear algebra](https://docs.stack-assessment.org/en/CAS/Validator/#linear-algebra), which reject a parameter, or a complex number in a real question, before marking: matrices, sets and lists of numbers, sets and lists of column vectors, expressions in given variables, and polynomials, each with a `_c` version that allows complex numbers.",
+            "workaround": "Write the validator in the question variables.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "include-block-locals",
+            "type": "fix",
+            "description": "STACK counted the block locals and loop variables of code brought in by `stack_include` as names the question assigns, so every question including `matrix.mac` (which has a local `scalarmatrixp`) was warned that students may type a variable the question uses.",
+            "workaround": "The warning is harmless for `scalarmatrixp` and can be ignored.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "ntrig-constantp",
+            "type": "fix",
+            "description": "The trigonometric rules loaded since 2026111800 made Maxima stop treating `sin`, `cos`, `tan`, `cot`, `sec` and `csc` as mathematical functions, so `constantp(cos(2))` was false, and `polynomialp` rejected a polynomial whose coefficients contain trigonometric values of constants.",
+            "workaround": "Give `polynomialp` its own coefficient test: `polynomialp(p, [z], lambda([t], freeof(z, t)))`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
             "id": "bracket-before-castext-block",
             "type": "fix",
             "description": "A `[` immediately before a CASText block stops the block being recognised: `\\[[[if ...]]` fails to parse, and `\\[[[input:ans1]]\\]` parses as raw text, so the input silently disappears. The same holds for every block with a closing tag.",

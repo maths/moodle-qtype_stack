@@ -10,6 +10,8 @@ Users interact with the strings, dragging them into a tree structure.  Note, a l
 
 ## Basic usage
 
+In a standard proof, drag a step from the available list into the proof. To remove it, drag it back to the available list. Double-clicking a step also moves it between the two lists.
+
 Here is a basic example of use:
 
 #### Question variables

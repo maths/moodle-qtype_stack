@@ -777,6 +777,7 @@ $string['importwillfail'] = 'This question cannot be saved or imported in its cu
 $string['noroots'] = 'The graph of this PRT has no roots. Does it have nodes?';
 $string['structuralproblem'] = 'The PRT structure is malformed.';
 $string['missingnextnode'] = 'The PRT structure is malformed. {$a->type} next node for PRT {$a->prt} node {$a->node} is invalid. It has been set to stop.';
+$string['api_prt_root_order'] = 'PRT {$a->prt} root node {$a->root} is not the first node ({$a->first}) in the XML. Moodle and the API test route use the root; other API routes use the first XML node, so their behaviour may differ.';
 $string['missingprtnodename'] = 'Missing PRT node name in the XML.';
 $string['prtnodenameinteger'] = 'The PRT node name \'{$a}\' must be an integer.';
 $string['multipleinputs'] = 'Multiple inputs have the same name: {$a}.';

@@ -1214,14 +1214,30 @@ XML;
         StackQuestionLoader::loadXML($xml, true);
     }
 
-    public function test_question_loader_test_route_rejects_missing_prt_node(): void {
+    public function test_question_loader_test_route_repairs_missing_prt_node(): void {
         $xml = $this->get_minimal_question_xml(
             '<prt><name>prt1</name><node><name>0</name><truenextnode>1</truenextnode></node></prt>'
         );
 
-        $this->expectException(\stack_exception::class);
-        $this->expectExceptionMessage('True next node for PRT prt1 node 0 is invalid');
-        StackQuestionLoader::loadXML($xml, true);
+        $loaded = StackQuestionLoader::loadXML($xml, true);
+
+        $this->assertStringContainsString('True next node for PRT prt1 node 0 is invalid', $loaded['warnings'][0]);
+        $this->assertSame('-1', $loaded['question']->prts['prt1']->get_nodes_summary()[0]->truenextnode);
+    }
+
+    public function test_question_loader_test_route_warns_when_xml_does_not_start_at_prt_root(): void {
+        $xml = $this->get_minimal_question_xml(
+            '<prt><name>prt1</name>' .
+            '<node><name>1</name><trueanswernote>prt1-2-T</trueanswernote>' .
+            '<falseanswernote>prt1-2-F</falseanswernote></node>' .
+            '<node><name>0</name><truenextnode>1</truenextnode><trueanswernote>prt1-1-T</trueanswernote>' .
+            '<falseanswernote>prt1-1-F</falseanswernote></node>' .
+            '</prt>'
+        );
+
+        $loaded = StackQuestionLoader::loadXML($xml, true);
+
+        $this->assertStringContainsString('root node 0 is not the first node (1) in the XML', $loaded['warnings'][0]);
     }
 
     public function test_question_loader_test_route_requires_prt_node_name(): void {
@@ -1276,7 +1292,6 @@ XML;
         $this->expectExceptionMessage('graph of this PRT has no roots');
         StackQuestionLoader::loadXML($xml, true);
     }
-
 
     public function test_question_loader_test_route_rejects_long_syntax_hints(): void {
         $xml = $this->get_minimal_question_xml(

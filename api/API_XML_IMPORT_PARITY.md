@@ -69,7 +69,13 @@ reject existing permissive input.
 - Validate CASText in question text, feedback, notes, descriptions, hints,
   syntax hints, and PRT-node feedback; also check placeholders which cannot
   work in their field.
-- Check PRT graph links, roots, cycles and disconnected nodes.
+- Check PRT graph links, roots, cycles and disconnected nodes. A link to an
+  absent node is reported as a warning and changed to `-1` (stop), as Moodle's
+  XML importer does, so tests run against the repaired graph. The route also
+  warns when the graph root is not the first `<node>` in XML order, and tests
+  from the computed root. Moodle does the same, but other API routes retain
+  their existing first-XML-node behaviour, so they may produce a different
+  result for such a definition.
 - Check duplicate test-case numbers.
 
 ### Strict Moodle compatibility mode

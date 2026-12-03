@@ -607,6 +607,22 @@ final class api_controller_test extends qtype_stack_testcase {
         $this->assertEquals(1, $results->results->noseed->passes);
     }
 
+    public function test_test_controller_repairs_missing_prt_next_node_and_runs_tests(): void {
+        $this->requestdata['questionDefinition'] = str_replace(
+            '<truenextnode>-1</truenextnode>',
+            '<truenextnode>99</truenextnode>',
+            str_replace('<tans>wrong</tans>', '<tans>ta</tans>', stack_api_test_data::get_question_string('test3'))
+        );
+        $tc = new TestController();
+        $tc->__invoke($this->request, $this->response, []);
+
+        $results = $this->output;
+        $this->assertFalse($results->isupgradeerror);
+        $this->assertStringContainsString('True next node for PRT prt1 node 0 is invalid', $results->warnings);
+        $this->assertSame(1, $results->results->noseed->passes);
+        $this->assertSame(0, $results->results->noseed->fails);
+    }
+
     public function test_diff(): void {
         if (!defined('Symfony\Component\Yaml\Yaml::DUMP_COMPACT_NESTED_MAPPING')) {
             $this->markTestSkipped('Symfony YAML extension is not available.');

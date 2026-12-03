@@ -53,7 +53,7 @@ class TestController {
             FILTER_VALIDATE_BOOLEAN
         );
 
-        ['question' => $question, 'testcases' => $testcases] = StackQuestionLoader::loadxml(
+        ['question' => $question, 'testcases' => $testcases, 'warnings' => $loaderwarnings] = StackQuestionLoader::loadxml(
             $data["questionDefinition"],
             true,
             $strictmoodlecompatibility
@@ -62,6 +62,7 @@ class TestController {
 
         $testresponse = new StackTestResponse();
         $testresponse->name = $question->name;
+        $testresponse->warnings = implode(' ', $loaderwarnings);
 
         // We want to flag if the question is missing general feedback, has deployed seeds,
         // has random variants and/or has tests. It's up to the front end to decide what to do with that info.
@@ -111,7 +112,10 @@ class TestController {
             return $response->withHeader('Content-Type', 'application/json');
         }
         // A newer stamp is only a warning: the tests still run.
-        $testresponse->warnings = $question->validate_stackversion_newer();
+        $testresponse->warnings = trim(implode(' ', array_filter([
+            $testresponse->warnings,
+            $question->validate_stackversion_newer(),
+        ])));
 
         // Create test results for each deployed seed. If no random variants, then use 'noseed' as
         // array index.

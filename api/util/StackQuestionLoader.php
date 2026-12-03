@@ -104,7 +104,7 @@ class StackQuestionLoader {
      * @param string $xml XML or YAML question definition.
      * @param bool $includetests Whether to load question tests and validate executable question content.
      * @param bool $strictmoodlecompatibility Whether to apply Moodle XML import checks when tests are included.
-     * @return array Loaded question and, optionally, test cases.
+     * @return array Loaded question, optionally test cases, and test-route warnings.
      */
     public static function loadxml($xml, $includetests = false, $strictmoodlecompatibility = false) {
         try {
@@ -118,6 +118,7 @@ class StackQuestionLoader {
             throw new \stack_exception(\get_string('api_invalid_xml', 'qtype_stack'));
         }
         $question = new \qtype_stack_question();
+        $warnings = [];
 
         // Throw error if more then one question element is contained in the xml.
         if (count($xmldata->question) != 1) {
@@ -769,7 +770,7 @@ class StackQuestionLoader {
                 $data->nodes[(int) $node->name] = $newnode;
             }
             if ($includetests) {
-                self::assert_valid_prt_graph($data);
+                $warnings = array_merge($warnings, self::normalise_and_validate_prt_graph($data));
             }
 
             $question->prts[(string) $prtdata->name] = new \stack_potentialresponse_tree_lite(
@@ -849,7 +850,7 @@ class StackQuestionLoader {
             }
         }
 
-        return ['question' => $question, 'testcases' => $testcases];
+        return ['question' => $question, 'testcases' => $testcases, 'warnings' => $warnings];
     }
 
     /**
@@ -1448,16 +1449,19 @@ class StackQuestionLoader {
     }
 
     /**
-     * Reject PRT graph structures which cannot be tested reliably.
+     * Normalise and validate PRT graph structures before testing.
      *
-     * Moodle imports these questions as broken, or repairs a missing next node
-     * to stop. The API test route reports them rather than testing a silently
-     * altered or disconnected tree; other routes preserve their permissive
-     * behaviour.
+     * Moodle changes a link to a missing node to stop during import. The API
+     * test route does the same, reports the repair as a warning, and then runs
+     * the tests against that repaired graph. It also uses the graph root rather
+     * than XML node order, reporting when those differ. Other routes retain
+     * their permissive loading behaviour.
      *
      * @param \stdClass $prtdata PRT data assembled by the loader.
+     * @return array Warnings raised while normalising the graph.
      */
-    private static function assert_valid_prt_graph(\stdClass $prtdata): void {
+    private static function normalise_and_validate_prt_graph(\stdClass $prtdata): array {
+        $warnings = [];
         $graph = new \stack_abstract_graph();
         foreach ($prtdata->nodes as $node) {
             foreach ([
@@ -1465,11 +1469,12 @@ class StackQuestionLoader {
                 'false' => $node->falsenextnode,
             ] as $branch => $nextnode) {
                 if ($nextnode != -1 && !array_key_exists((int) $nextnode, $prtdata->nodes)) {
-                    throw new \stack_exception(\stack_string('missingnextnode', [
+                    $warnings[] = \stack_string('missingnextnode', [
                         'type' => ucfirst($branch),
                         'prt' => $prtdata->name,
                         'node' => $node->nodename,
-                    ]));
+                    ]);
+                    $node->{$branch . 'nextnode'} = '-1';
                 }
             }
             $graph->add_prt_node(
@@ -1491,6 +1496,19 @@ class StackQuestionLoader {
         if ($graph->get_broken_cycles()) {
             throw new \stack_exception(\stack_string('nodeloopdetected'));
         }
+
+        $root = (int) array_key_first($roots) - 1;
+        $firstxmlnode = array_key_first($prtdata->nodes);
+        if ($root !== $firstxmlnode) {
+            $warnings[] = \stack_string('api_prt_root_order', [
+                'prt' => $prtdata->name,
+                'root' => $root,
+                'first' => $firstxmlnode,
+            ]);
+        }
+        $prtdata->firstnodename = (string) $root;
+
+        return $warnings;
     }
 
     /**

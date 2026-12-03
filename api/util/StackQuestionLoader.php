@@ -424,7 +424,7 @@ class StackQuestionLoader {
             $allparameters = [
                 'boxWidth'        => (array) $inputdata->boxsize ?
                     (int) $inputdata->boxsize :
-                    self::get_default('input', 'boxsize', get_config('qtype_stack', 'inputboxsize')),
+                    (int) self::get_default('input', 'boxsize', get_config('qtype_stack', 'inputboxsize')),
                 'insertStars'     => (array) $inputdata->insertstars ?
                     (int) $inputdata->insertstars :
                     self::get_default('input', 'insertstars', get_config('qtype_stack', 'inputinsertstars')),
@@ -492,7 +492,8 @@ class StackQuestionLoader {
                 (string) $name,
                 $teacheranswer,
                 $question->options,
-                $parameters
+                $parameters,
+                false
             );
             if ($includetests) {
                 foreach ($parameters as $parameter => $value) {
@@ -940,12 +941,17 @@ class StackQuestionLoader {
      * @return string Cleaned question name.
      */
     private static function clean_moodle_question_name(string $name): string {
-        $name = \clean_param($name, PARAM_TEXT);
-        $name = trim($name);
-        $trimlength = 251;
-        while (\core_text::strlen($name) > 255 && $trimlength > 0) {
-            $name = \shorten_text($name, $trimlength);
-            $trimlength -= 10;
+        $name = trim(strip_tags($name));
+        if (mb_strlen($name, 'UTF-8') > 255) {
+            $name = mb_substr($name, 0, 248, 'UTF-8');
+            $lastbreak = max(
+                mb_strrpos($name, ' ', 0, 'UTF-8'),
+                mb_strrpos($name, '.', 0, 'UTF-8')
+            );
+            if ($lastbreak > 0) {
+                $name = mb_substr($name, 0, $lastbreak + 1, 'UTF-8');
+            }
+            $name .= '...';
         }
         return $name;
     }
@@ -1142,6 +1148,24 @@ class StackQuestionLoader {
      * @param string $questiontext Question text to inspect.
      */
     private static function assert_validation_placeholders(string $questiontext): void {
+        $multilang = new \stack_multilang();
+        $languages = $multilang->languages_used($questiontext);
+        if ($languages) {
+            foreach ($languages as $language) {
+                self::assert_validation_placeholders_in_text($multilang->filter($questiontext, $language));
+            }
+            return;
+        }
+
+        self::assert_validation_placeholders_in_text($questiontext);
+    }
+
+    /**
+     * Require one input and validation placeholder for each input in one language's text.
+     *
+     * @param string $questiontext Question text to inspect.
+     */
+    private static function assert_validation_placeholders_in_text(string $questiontext): void {
         $inputs = array_count_values(\stack_utils::extract_placeholders($questiontext, 'input'));
         $validations = array_count_values(\stack_utils::extract_placeholders($questiontext, 'validation'));
         $inputnames = array_unique(array_merge(array_keys($inputs), array_keys($validations)));

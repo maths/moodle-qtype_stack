@@ -906,6 +906,28 @@ XML;
         $this->assertStringStartsWith('a', $strictquestion->name);
     }
 
+    public function test_question_loader_defers_choice_input_model_answers_until_runtime(): void {
+        $xml = $this->get_minimal_question_xml(
+            '<questionvariables><text>ta1: [[1, true], [2, false]];</text></questionvariables>' .
+            '<questiontext><text>[[input:ans1]] [[validation:ans1]]</text></questiontext>' .
+            '<input><name>ans1</name><type>dropdown</type><tans>ta1</tans></input>'
+        );
+
+        $question = StackQuestionLoader::loadXML($xml, true)['question'];
+
+        $this->assertSame('ta1', $question->inputs['ans1']->get_teacher_answer());
+    }
+
+    public function test_question_loader_casts_api_default_box_width_to_int(): void {
+        set_config('stackapi', true, 'qtype_stack');
+        try {
+            $question = StackQuestionLoader::loadXML($this->get_minimal_question_xml())['question'];
+            $this->assertSame(15, $question->inputs['ans1']->get_parameter('boxWidth'));
+        } finally {
+            set_config('stackapi', false, 'qtype_stack');
+        }
+    }
+
     public function test_question_loader_strict_moodle_compatibility_normalises_legacy_penalties(): void {
         $xml = $this->get_minimal_question_xml(
             '<penalty>0.334</penalty>' .
@@ -1447,6 +1469,20 @@ XML;
         $this->expectException(\stack_exception::class);
         $this->expectExceptionMessage('inconsistencies in the input and validation tags between languages');
         StackQuestionLoader::loadXML($xml, true, true);
+    }
+
+    public function test_question_loader_allows_repeated_inputs_in_each_lang_block(): void {
+        $questiontext = '[[lang code="en"]][[input:ans1]] [[validation:ans1]][[/lang]]' .
+            '[[lang code="fi"]][[input:ans1]] [[validation:ans1]][[/lang]]';
+        $xml = $this->get_minimal_question_xml(
+            '<questiontext><text><![CDATA[' . $questiontext . ']]></text></questiontext>' .
+            '<specificfeedback><text></text></specificfeedback>' .
+            '<input><name>ans1</name><tans>ta1</tans></input>'
+        );
+
+        $question = StackQuestionLoader::loadXML($xml, true, true)['question'];
+
+        $this->assertArrayHasKey('ans1', $question->inputs);
     }
 
     public function test_question_loader_test_route_rejects_multilang_feedback_placeholder_mismatches(): void {

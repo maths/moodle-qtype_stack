@@ -542,6 +542,19 @@ the question variables, so it follows the random values. It is evaluated with
 simplify it. A variable named in a test must be defined in the question
 variables; feedback variables are not in scope.
 
+STACK then submits the value as written, as though a student had typed it, and
+validates it as a student's answer (`compute_response()` in
+`stack/questiontest.php`). Arithmetic on numbers, surds and question variables
+is fine: `sqrt(val2)/sqrt(n)` and `(1+2*%i)*ta1` stay unsimplified, as a
+student might type them. A value a student could not type is invalid, the PRT
+does not run, and the test comes back with no score. The usual cases are a sum
+or product of matrices (`ident(3) - P`), a call to a function the question
+defines (`ip(u, v)`), and a call that stays unevaluated, such as a contrib
+function whose library the question does not include. Compute such a value in
+the question variables, give its name the suffix `_test`, as in
+`IminusP_test: ident(3) - P;`, and put that name in the test input. The suffix
+tells a reader that the variable exists only for the tests.
+
 - Build wrong answers from the teacher's answer, such as `ta1 + 1`, not from
   independent values, which on some seed may equal the right answer.
 - Check that every wrong answer is wrong, and every diagnostic is reachable, on
@@ -617,6 +630,11 @@ PRTs and tests. Write one statement per line, each ending with `;`.
   `error`, `delay` and `font` (`stack/cas/security-map.json`). Assigning one
   stops the whole block with "The expression tab is forbidden.", so no
   variant runs. Choose descriptive names that are not Maxima's.
+- Many more names, such as `rk`, `af` and `av`, are forbidden only as
+  functions. One of these is harmless as a variable (`rk: 3` is valid), but
+  defining it as a function (`rk(x) := ...`) stops the whole block with
+  "Forbidden function: rk.". Give a function you define a descriptive name
+  too.
 - A name assigned here cannot be typed by a student, unless the input lists
   it in `<allowwords>` (`is_allowed_to_read()` in
   `stack/cas/cassecurity.class.php`). So do not use a name the student needs,

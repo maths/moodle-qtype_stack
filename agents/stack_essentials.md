@@ -644,8 +644,11 @@ PRTs and tests. Write one statement per line, each ending with `;`.
   `is_allowed_to_call()` accept it before checking the question's names, so
   **students can type the name and read the teacher's value.** After
   `nu: rand([2,3,5]); ta1: 3*nu;` a student who types `nu` sees its value at
-  validation, and `3*nu` is marked correct on every seed. There is no warning
-  on the edit form. Short names are the usual cases: `mu`, `nu`, `xi`, `phi`,
+  validation, and `3*nu` is marked correct on every seed. From STACK
+  2026111800 (issue #1970) the editing form and the question dashboard warn
+  of such names, and the bulk tester and the API's test route report the
+  warning as an upgrade error and run none of the question's tests; before
+  that there was no warning. Short names are the usual cases: `mu`, `nu`, `xi`, `phi`,
   `tr`, `np`, `nm`, `fb`, `deg`, `cf`, `sgn`, `ev`. Check each name against the
   map and rename any with an `s` entry (`nu1`, `muv`).
 - With `<questionsimplify>` 0 the question variables are not simplified (see

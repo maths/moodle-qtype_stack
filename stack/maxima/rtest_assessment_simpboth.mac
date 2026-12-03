@@ -426,3 +426,18 @@ all_listp(simp_complex_number_p,[3,sqrt(2),%i,1+%i,(1+2*%i)/3,2*(3-%i),(1+%i)^2,
 true$
 any_listp(simp_complex_number_p,[x,x+%i,[1,%i],matrix([1]),"one",undefinedfn(1),inf]);
 false$
+/* The ntrigloc rules on sin, cos, ... must not stop them being constant operators. */
+constantp(cos(2));
+true$
+constantp(sin(%pi/7));
+true$
+constantp(tan(sqrt(2))+sec(1)+csc(1)+cot(1));
+true$
+constantp(cos(x));
+false$
+polynomialp(z^2-2*cos(2)*z+1, [z]);
+true$
+polynomialp(z^2-2*cos(z)*z+1, [z]);
+false$
+errcatch(cos(x) := 1);
+[]$

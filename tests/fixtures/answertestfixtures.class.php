@@ -687,6 +687,26 @@ class stack_answertest_test_data {
         ['AlgEquiv', '', 'sqrt((38-sqrt(1440))/2)', '(2*sqrt(5)-3*sqrt(2))/sqrt(2)', 1, '', ''],
         ['AlgEquiv', '', 'sqrt((24-sqrt(512))/2)', '-((2^(3/2)-4)/sqrt(2))', 1, '', ''],
         ['AlgEquiv', '', 'sqrt((28-sqrt(208))/2)', 'sqrt(13)-1', 1, '', ''],
+        [
+            'AlgEquiv', '', 'sqrt(-(2*sqrt(10)*sqrt(6*sqrt(10)+19))+6*sqrt(10)+29)', '3', 1, '',
+            'Radicals nested three deep (issue 1966)',
+        ],
+        ['AlgEquiv', '', 'sqrt(11+6*sqrt(2+sqrt(19+6*sqrt(10))-sqrt(10)-3))', '3+sqrt(2)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt(2+4*sqrt(19+6*sqrt(10)))', '2+sqrt(10)', -3, '', ''],
+        ['AlgEquiv', '', 'sqrt(2+4*sqrt(19+6*sqrt(10)))-sqrt(10)', '2', -3, '', ''],
+        [
+            'AlgEquiv', '',
+            'sqrt(-(2*sqrt(10)*sqrt(6*sqrt(10)+19))+2^(3/2)*sqrt(6*sqrt(10)+19)-2^(3/2)*sqrt(10)+6*sqrt(10)+31)-sqrt(2)',
+            '3', -3, '', 'sqrtdenest(expand(radcan(sqrtdenest(a)))) gives 3.',
+        ],
+        [
+            'AlgEquiv', '',
+            'sqrtdenest(expand(radcan(sqrtdenest(' .
+                'sqrt(-(2*sqrt(10)*sqrt(6*sqrt(10)+19))+2^(3/2)*sqrt(6*sqrt(10)+19)-2^(3/2)*sqrt(10)+6*sqrt(10)+31)-sqrt(2)' .
+                '))))',
+            '3', 1, '', '',
+        ],
+        ['AlgEquiv', '', 'sqrt(2+4*sqrt(19+6*sqrt(10)))', '3+sqrt(10)', 0, '', ''],
         ['AlgEquiv', '', '(sqrt(5)+1)/4', 'cos(%pi/5)', 1, '', 'Exact values of trig functions (issue 1966, ntrig)'],
         ['AlgEquiv', '', '(sqrt(5)-1)/4', 'sin(%pi/10)', 1, '', ''],
         ['AlgEquiv', '', '(sqrt(5)-1)/4', 'cos(2*%pi/5)', 1, '', ''],

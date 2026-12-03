@@ -63,7 +63,7 @@ final class api_stackquestionloader_test extends qtype_stack_testcase {
         $nodesummary = $question->prts['prt1']->get_nodes_summary()[0];
         $this->assertEquals('-1', $nodesummary->truenextnode);
         $this->assertEquals('1-0-T ', $nodesummary->trueanswernote);
-        $this->assertEquals(10, $nodesummary->truescore);
+        $this->assertEquals(1, $nodesummary->truescore);
         $this->assertEquals('=', $nodesummary->truescoremode);
         $this->assertEquals('1', $nodesummary->falsenextnode);
         $this->assertEquals('1-0-F', $nodesummary->falseanswernote);
@@ -495,7 +495,7 @@ final class api_stackquestionloader_test extends qtype_stack_testcase {
         $expected = [
             'name' => 'Test question',
             'questiontext' => "<p>Question</p><p>[[input:ans1]] [[validation:ans1]]</p>\n    " .
-            "<p>[[input:ans2]] [[validation:ans2]]</p>\n",
+            "<p>[[input:ans2]] [[validation:ans2]]</p>",
             'stackversion' => '2025042500',
             'questionvariables' => 'ta1:1;ta2:2;',
             'questionsimplify' => '1',
@@ -593,7 +593,7 @@ final class api_stackquestionloader_test extends qtype_stack_testcase {
                 ],
             ],
         ];
-        $expectedstring = "name: 'Test question'\nquestiontext: |\n  <p>Question</p><p>[[input:ans1]] [[validation:ans1]]</p>" .
+        $expectedstring = "name: 'Test question'\nquestiontext: |-\n  <p>Question</p><p>[[input:ans1]] [[validation:ans1]]</p>" .
             "\n      <p>[[input:ans2]] [[validation:ans2]]</p>\nstackversion: '2025042500'\nquestionvariables: 'ta1:1;ta2:2;'" .
             "\nquestionsimplify: '1'\nprtcorrect: '<p>" .
             "<i class=\"fa fa-check\"></i> Correct answer*, well done.</p>'\nmultiplicationsign: cross\ninput:\n  - " .
@@ -932,6 +932,7 @@ XML;
         $xml = $this->get_minimal_question_xml(
             '<penalty>0.334</penalty>' .
             '<questiontext><text>[[input:ans1]] [[validation:ans1]] [[feedback:prt1]]</text></questiontext>' .
+            '<specificfeedback><text></text></specificfeedback>' .
             '<input><name>ans1</name><tans>ta1</tans></input>' .
             '<prt><name>prt1</name><node><name>0</name><sans>ans1</sans><tans>ta1</tans>' .
             '<truescore>0.334</truescore><truepenalty>0.334</truepenalty>' .
@@ -1004,6 +1005,8 @@ XML;
     public function test_question_loader_accepts_cdata_html_in_text_field(): void {
         $xml = $this->get_minimal_question_xml(
             '    <prt><name>prt1</name><node><name>0</name>' .
+            '<trueanswernote>prt1-1-T</trueanswernote>' .
+            '<falseanswernote>prt1-1-F</falseanswernote>' .
             '<truefeedback><text><![CDATA[<p>Correct.</p>]]></text></truefeedback>' .
             '</node></prt>'
         );
@@ -1057,7 +1060,7 @@ XML;
         );
 
         $this->expectException(\stack_exception::class);
-        $this->expectExceptionMessage('Input is no longer referred to in the question text');
+        $this->expectExceptionMessage('This input is no longer referred to in the question text');
         StackQuestionLoader::loadXML($xml, true, true);
     }
 
@@ -1216,7 +1219,9 @@ XML;
 
     public function test_question_loader_test_route_repairs_missing_prt_node(): void {
         $xml = $this->get_minimal_question_xml(
-            '<prt><name>prt1</name><node><name>0</name><truenextnode>1</truenextnode></node></prt>'
+            '<prt><name>prt1</name><node><name>0</name><truenextnode>1</truenextnode>' .
+            '<trueanswernote>prt1-1-T</trueanswernote><falseanswernote>prt1-1-F</falseanswernote>' .
+            '</node></prt>'
         );
 
         $loaded = StackQuestionLoader::loadXML($xml, true);
@@ -1242,6 +1247,8 @@ XML;
 
     public function test_question_loader_test_route_requires_prt_node_name(): void {
         $xml = $this->get_minimal_question_xml(
+            '<questiontext><text>[[input:ans1]] [[validation:ans1]]</text></questiontext>' .
+            '<input><name>ans1</name><tans>ta1</tans></input>' .
             '<specificfeedback><text>[[feedback:prt1]]</text></specificfeedback>' .
             '<prt><name>prt1</name><node><sans>ans1</sans><tans>ta1</tans></node></prt>'
         );
@@ -1253,6 +1260,8 @@ XML;
 
     public function test_question_loader_test_route_requires_integer_prt_node_names(): void {
         $xml = $this->get_minimal_question_xml(
+            '<questiontext><text>[[input:ans1]] [[validation:ans1]]</text></questiontext>' .
+            '<input><name>ans1</name><tans>ta1</tans></input>' .
             '<specificfeedback><text>[[feedback:prt1]]</text></specificfeedback>' .
             '<prt><name>prt1</name><node><name>root</name></node></prt>'
         );
@@ -1265,8 +1274,10 @@ XML;
     public function test_question_loader_test_route_rejects_prt_cycle(): void {
         $xml = $this->get_minimal_question_xml(
             '<prt><name>prt1</name>' .
-            '<node><name>0</name><truenextnode>1</truenextnode></node>' .
-            '<node><name>1</name><truenextnode>1</truenextnode></node>' .
+            '<node><name>0</name><truenextnode>1</truenextnode>' .
+            '<trueanswernote>prt1-1-T</trueanswernote><falseanswernote>prt1-1-F</falseanswernote></node>' .
+            '<node><name>1</name><truenextnode>1</truenextnode>' .
+            '<trueanswernote>prt1-2-T</trueanswernote><falseanswernote>prt1-2-F</falseanswernote></node>' .
             '</prt>'
         );
 
@@ -1277,7 +1288,10 @@ XML;
 
     public function test_question_loader_test_route_rejects_disconnected_prt_node(): void {
         $xml = $this->get_minimal_question_xml(
-            '<prt><name>prt1</name><node><name>0</name></node><node><name>1</name></node></prt>'
+            '<prt><name>prt1</name><node><name>0</name>' .
+            '<trueanswernote>prt1-1-T</trueanswernote><falseanswernote>prt1-1-F</falseanswernote></node>' .
+            '<node><name>1</name><trueanswernote>prt1-2-T</trueanswernote>' .
+            '<falseanswernote>prt1-2-F</falseanswernote></node></prt>'
         );
 
         $this->expectException(\stack_exception::class);
@@ -1855,7 +1869,9 @@ XML;
     }
 
     public function test_question_loader_test_route_requires_testcase_number(): void {
-        $xml = $this->get_minimal_question_xml('<qtest><description>A test</description></qtest>');
+        $xml = $this->get_minimal_question_xml(
+            '<questiontext><text>Question</text></questiontext><qtest><description>A test</description></qtest>'
+        );
 
         $this->expectException(\stack_exception::class);
         $this->expectExceptionMessage('Missing testcase number in the XML');
@@ -1896,7 +1912,10 @@ XML;
     public function test_question_loader_test_route_rejects_duplicate_node_definitions(): void {
         $xml = $this->get_minimal_question_xml(
             '<prt><name>prt1</name>' .
-            '<node><name>0</name></node><node><name>0</name></node>' .
+            '<node><name>0</name><trueanswernote>prt1-1-T</trueanswernote>' .
+            '<falseanswernote>prt1-1-F</falseanswernote></node>' .
+            '<node><name>0</name><trueanswernote>prt1-2-T</trueanswernote>' .
+            '<falseanswernote>prt1-2-F</falseanswernote></node>' .
             '</prt>'
         );
 

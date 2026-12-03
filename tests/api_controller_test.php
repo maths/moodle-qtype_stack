@@ -679,6 +679,6 @@ XML;
         $this->assertEquals('ta1', $useddefaults->prt[0]->node[0]->tans);
         $this->assertFalse(property_exists($useddefaults->qtest[0], 'testcase'));
         $this->assertEquals('', $useddefaults->qtest[0]->testinput[0]->value);
-        $this->assertEquals('1-0-T', $useddefaults->qtest[0]->expected[0]->expectedanswernote);
+        $this->assertEquals('', $useddefaults->qtest[0]->expected[0]->expectedanswernote);
     }
 }

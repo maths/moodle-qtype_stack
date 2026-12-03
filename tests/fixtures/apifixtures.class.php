@@ -662,7 +662,7 @@ class stack_api_test_data {
                         <testoptions/>
                         <quiet>1</quiet>
                         <truescoremode>=</truescoremode>
-                        <truescore>10.0000000</truescore>
+                        <truescore>1.0000000</truescore>
                         <truepenalty/>
                         <truenextnode>-1</truenextnode>
                         <trueanswernote>1-0-T </trueanswernote>

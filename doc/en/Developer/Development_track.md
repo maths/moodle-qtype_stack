@@ -9,8 +9,11 @@ We use the [GitHub issue tracker](https://github.com/maths/moodle-qtype_stack/is
 
 Issues with [GitHub milestone 4.16.0](https://github.com/maths/moodle-qtype_stack/issues?q=is%3Aissue+milestone%3A4.16.0).
 
-1. Upgrade check for vectors.  In questions last edited before STACK 4.15.0 (2026111800) which use the linear algebra functions, the question dashboard and the bulk tester report code which tests for the vector operators `c` or `r`, such as `safe_op(v) = "c"`.  Since 4.15.0 those functions make `c(...)` and `r(...)` evaluate to `column_vector(...)` and `row_vector(...)`, so such a test is always false.  Test for `"column_vector"` or `"row_vector"` instead, and save the question.
-2. The copy of the docs inside Moodle now displays [admonitions](Documentation.md) (`!!! warning` and so on) as styled boxes, as the docs site does, rather than as code.
+From 4.16.0 the changes in each release are recorded in `agents/changelog.json`, not listed here: record each significant change there in the same pull request as the change.  To see the changes not yet released, as release notes:
+
+    php cli/changelog.php
+
+See [Releasing](Releasing.md#the-change-log).
 
 ## Better testing
 

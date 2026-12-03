@@ -243,6 +243,19 @@ evaluated for each variant.
   or the PRT's `<autosimplify>` in PRT feedback. To show an expression
   unsimplified in a simplified question, write `{@ev(1+1, simp=false)@}`, which
   gives `1+1`.
+- **Surds print as fractional powers.** Under simplification Maxima writes
+  `sqrt(8)` and `2*sqrt(2)` as `2^(3/2)`, and the page shows \(2^{3/2}\). The
+  option "Surd for square root" (`sqrtdispflag`) rescues only the exponent
+  1/2 (`doc/en/Authoring/Question_options.md`). Build each displayed value
+  from a square-free radicand, such as `sqrt(6)*c/2`, or write `\sqrt{@n@}`
+  with `n` an integer. Worked solutions and feedback are where this hides.
+- **Never insert a raw list.** `{@[a, b]@}` prints Maxima's list,
+  \(\left[a, b\right]\). Use `ntuple(a, b)` for a tuple, or
+  `matrix([a], [b])` for a column vector.
+- **Order of terms.** Maxima prints a sum in several variables in reverse
+  alphabetical order: `-2*x+3*y-3*z` is shown as \(-3z+3y-2x\). Call
+  `ordergreat(x, y, z)` once, near the top of the question variables, naming
+  every variable the question displays.
 - **Variables.** Every CASText field can use the question variables. PRT node
   feedback can also use the PRT's feedback variables, and so the student's
   answer. The specific feedback, general feedback and question note cannot use
@@ -402,6 +415,12 @@ message for invalid.
   it in `<allowwords>`, so an allowed variable name should not also be a
   question variable.
 - An error inside the validator makes the answer invalid.
+- Name validator and feedback functions in lower case only:
+  `validate_numeric_c`, not `validate_numeric_C`. Before STACK 4.13.1
+  (2026080600, issue #1792) the whole extra-options string was put into lower
+  case, so `validator:validate_numeric_C` called `validate_numeric_c`, which
+  does not exist, and every answer was invalid with "The optional validator
+  threw internal Maxima errors." Lower-case names work on every version.
 - STACK supplies `stack_multi_validator`, `stack_seq_validator` and
   `validate_nofunctions` (`stack/maxima/validator.mac`).
 
@@ -651,6 +670,13 @@ PRTs and tests. Write one statement per line, each ending with `;`.
   the usual cases: `mu`, `nu`, `xi`, `phi`,
   `tr`, `np`, `nm`, `fb`, `deg`, `cf`, `sgn`, `ev`. Check each name against the
   map and rename any with an `s` entry (`nu1`, `muv`).
+- When the question variables, feedback variables or test inputs call a
+  contrib function, include its library in the question variables:
+  `stack_include_contrib("vectorspaces.mac")` or
+  `stack_include("contribl://vectorspaces.mac")` for `projection_matrix`
+  (`doc/en/Authoring/Inclusions.md`). Without it the call stays unevaluated,
+  so a value is wrong, a PRT test fails or a test input is refused, with no
+  error naming the library.
 - With `<questionsimplify>` 0 the question variables are not simplified (see
   "Simplification" below).
 - Maxima's `addrow(M, r)` appends a row to a matrix; STACK's row operation

@@ -125,8 +125,8 @@ float_aa: float(aa)
 bb: rand(3) + 1;
 tmax: float(aa + 2);
 ymax: bb + 1;
-exp: t*y*sin(t);
-inn: int(exp, y, 0, bb);
+exp0: t*y*sin(t);
+inn: int(exp0, y, 0, bb);
 ta1: int(inn, t, 0, aa);</text>
     </questionvariables>
     <specificfeedback format="html">

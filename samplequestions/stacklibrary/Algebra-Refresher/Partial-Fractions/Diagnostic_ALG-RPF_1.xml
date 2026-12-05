@@ -14,7 +14,7 @@
       <text><![CDATA[<p>Below are the rules of partial fractions.[[facts:alg_partial_fractions]]</p>
 <p>As a sum of partial fractions</p>
 <p>\[ {@f@}=\frac{A}{x}+\frac{B}{@lin@}+\frac{C}{@lin2@},\]</p>
-<p>and multiplying both sides through by {@denom@} we find</p>
+<p>and multiplying both sides through by {@denom0@} we find</p>
 <p>\[\begin{array}{rcl}\displaystyle {@numerat@}&amp;\displaystyle =&amp;\displaystyle {@Alin2@} + {@Bxlin@} + {@Cx@},\\ &amp;\displaystyle =&amp;\displaystyle {@Ax2@} + {@double_cAx@} + {@c2*A@} + {@Bx2@} + {@cBx@} + {@Cx@},\\ &amp;\displaystyle =&amp;\displaystyle {@ApBx2@} + {@xterm@} + {@c2*A@}. \end{array}\] Matching coefficients \[\begin{array}{rcl}\displaystyle A + B&amp;\displaystyle =&amp;\displaystyle {@a@}\,\\ {@double_cA + cB@} + C&amp;\displaystyle =&amp;\displaystyle 0,\\ {@Ac2@}&amp;\displaystyle =&amp;\displaystyle {@b@}. \end{array}\] So, \[\begin{array}{rcl}\displaystyle A&amp;\displaystyle =&amp;\displaystyle {@Aval@},\\ B&amp;\displaystyle =&amp;\displaystyle {@a@} - A = {@a@} - {@Aval@},\\ &amp;\displaystyle =&amp;\displaystyle {@Bval@},\\ C&amp;\displaystyle =&amp;\displaystyle {@negdouble_cA - cB@} = {@negdouble_cAval@} - {@cBval@},\\ &amp;\displaystyle =&amp;\displaystyle {@Cval@}. \end{array}\] Therefore, \[{@f@}={@answer@}.\]</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
@@ -48,8 +48,8 @@ Ax2:A * x^2;
 Bxlin:B*x*lin;
 Bx2:B * x^2;
 Aval:b/c2;
-denom:x*lin2;
-f:numerat/denom;
+denom0:x*lin2;
+f:numerat/denom0;
 Bval:a-Aval;
 double_cA:double_c*A;
 double_cAx:double_cA*x;

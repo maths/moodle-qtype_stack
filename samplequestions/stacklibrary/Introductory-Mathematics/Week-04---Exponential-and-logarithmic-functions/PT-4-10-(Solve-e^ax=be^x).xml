@@ -5,13 +5,13 @@
       <text>PT.4.10 (Solve e^ax=be^x)</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>Solve the equation \({@exp@}={@n1@}e^x\). Give the exact answer<br></p><p>[[input:ans1]] [[validation:ans1]]</p>]]></text>
+      <text><![CDATA[<p>Solve the equation \({@exp0@}={@n1@}e^x\). Give the exact answer<br></p><p>[[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
       <text>We have that 
-\[{@exp@}={@n1@}e^x \text{ implies } \frac{{@exp@}}{e^x} = {@n1@}.\]
+\[{@exp0@}={@n1@}e^x \text{ implies } \frac{{@exp0@}}{e^x} = {@n1@}.\]
 Hence 
-\[\frac{{@exp@}}{e^x} = e^{2x-x} = e^x = {@n1@}\]
+\[\frac{{@exp0@}}{e^x} = e^{2x-x} = e^x = {@n1@}\]
 and so, by taking logarithms of both sides
 \[x = \ln({@n1@}).\]</text>
     </generalfeedback>
@@ -25,13 +25,13 @@ and so, by taking logarithms of both sides
     <questionvariables>
       <text>n1:10+rand(40);
 ta: ln(n1);
-exp: e^(2*x);</text>
+exp0: e^(2*x);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:Result]]</text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\[ {@exp@} = {@ta@}.\]</text>
+      <text>\[ {@exp0@} = {@ta@}.\]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

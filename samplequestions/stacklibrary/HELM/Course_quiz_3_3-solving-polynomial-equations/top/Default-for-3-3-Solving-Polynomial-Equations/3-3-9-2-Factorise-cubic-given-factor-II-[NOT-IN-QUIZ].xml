@@ -9,12 +9,12 @@
 <p>Check for yourself that \(x={@aa@}\) is a root of {@eqn@} and locate the other roots algebraically. Hence record all solutions:</p><p></p>\( x = \)&nbsp;[[input:ans1]] [[validation:ans1]] (give your answer as a set of numbers).&nbsp;[[feedback:prt1]]<p></p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We are given the expression \({@eqn@}\) for which we know \(x = {@aa@}\) is a root. Therefore \({@factor@}\) is a factor. Then we have \({@eqn@} = ({@factor@})(ax^2 + bx + c)\).</p>
+      <text><![CDATA[<p>We are given the expression \({@eqn@}\) for which we know \(x = {@aa@}\) is a root. Therefore \({@factor0@}\) is a factor. Then we have \({@eqn@} = ({@factor0@})(ax^2 + bx + c)\).</p>
 
 <p>Expanding the brackets we obtain \[\begin{aligned} {@eqn@} &amp;= {@a*x^3 + b*x^2 + c*x - aa*a*x^2 - aa*b*x - aa*c@}, \\ &amp;= {@a*x^3 + (b - aa*a )*x^2 + (c - aa*b )*x - aa*c@}. \end{aligned}\]</p>
 
 <p>Comparing coefficients we obtain \(a = 1\), \(b = {@- bb - cc @}\), and \(c = {@ bb*cc@}\).</p>
-<p>Therefore we have \({@eqn@} = ({@factor@})({@quad@})\). Factorising, we obtain \[{@eqn@} = {@%eqn@}.\]</p>
+<p>Therefore we have \({@eqn@} = ({@factor0@})({@quad@})\). Factorising, we obtain \[{@eqn@} = {@%eqn@}.\]</p>
 
 <p>Therefore the solutions are \(x - \{ {@aa@}, {@bb@}, {@cc@} \} \).</p>]]></text>
     </generalfeedback>
@@ -32,7 +32,7 @@ cc: rand(3)-9;
 ta: setify([aa,bb,cc]);
 
 simp:true;
-factor: x - aa;
+factor0: x - aa;
 quad: x^2 + (- bb - cc)*x + bb*cc;
 %eqn: (x - cc)*(x - bb)*(x - aa);
 eqn: x^3 - (aa + bb + cc)*x^2 + (aa*bb + bb*cc + cc*aa)*x - aa*bb*cc;</text>
@@ -110,7 +110,7 @@ eqn: x^3 - (aa + bb + cc)*x^2 + (aa*bb + bb*cc + cc*aa)*x - aa*bb*cc;</text>
         <falsenextnode>-1</falsenextnode>
         <falseanswernote>prt1-1-F</falseanswernote>
         <falsefeedback format="html">
-          <text><![CDATA[<p>Try taking the factor of \( ({@factor@}) \) out of {@eqn@} in order to be left with a quadratic function which you can factorise yourself or solve using the quadratic formula.<br></p>]]></text>
+          <text><![CDATA[<p>Try taking the factor of \( ({@factor0@}) \) out of {@eqn@} in order to be left with a quadratic function which you can factorise yourself or solve using the quadratic formula.<br></p>]]></text>
         </falsefeedback>
       </node>
     </prt>

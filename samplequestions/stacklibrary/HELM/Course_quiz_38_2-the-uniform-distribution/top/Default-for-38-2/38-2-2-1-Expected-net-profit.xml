@@ -5,12 +5,12 @@
       <text>38.2.2.1 Expected net profit</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p class="HELM_exercise">Exercise</p><p>In the manufacture of petroleum the distilling temperature (\(T^\circ\)C) is crucial in determining the quality of the final product.&nbsp; \(T\) can be considered as a random variable uniformly distributed over \({@na@}^\circ\)C to \({@nb@}^\circ\)C.&nbsp; It costs&nbsp; £\( A\) to produce 1 gallon of petroleum. If the oil distils at temperatures less than or equal to&nbsp;<span style="font-size: 0.9375rem;">\({@nm@}^\circ\)C the product sells for&nbsp; £\(B\) per gallon.&nbsp; If it distils at a temperature greater than \({@nm@}^\circ\)C it sells for&nbsp; £\(D\) per gallon.&nbsp; Find the formula for the expected net profit per gallon.</span></p><p><br></p><p>Expected net profit per gallon = [[input:ans1]] [[validation:ans1]]&nbsp;[[feedback:prt1]]</p>]]></text>
+      <text><![CDATA[<p class="HELM_exercise">Exercise</p><p>In the manufacture of petroleum the distilling temperature (\(T^\circ\)C) is crucial in determining the quality of the final product.&nbsp; \(T\) can be considered as a random variable uniformly distributed over \({@na@}^\circ\)C to \({@nb@}^\circ\)C.&nbsp; It costs&nbsp; £\( A\) to produce 1 gallon of petroleum. If the oil distils at temperatures less than or equal to&nbsp;<span style="font-size: 0.9375rem;">\({@nm0@}^\circ\)C the product sells for&nbsp; £\(B\) per gallon.&nbsp; If it distils at a temperature greater than \({@nm0@}^\circ\)C it sells for&nbsp; £\(D\) per gallon.&nbsp; Find the formula for the expected net profit per gallon.</span></p><p><br></p><p>Expected net profit per gallon = [[input:ans1]] [[validation:ans1]]&nbsp;[[feedback:prt1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p style="text-align: left;">The distribution for the distilling temperature is \(T \sim \text{Uniform}({@na@}, {@nb@})\). The probability the distilling temperature is less than or equal to \({@nm@}^\circ\)C is:</p><p style="text-align: left;">\[ \text{P}(T\leq{@nm@}) = \dfrac{{@nm@} - {@na@}}{{@nb@} - {@na@}} = {@nr1@}.\]</p><p style="text-align: left;">By the complement rule, the probability that the distilling temperature exceeds&nbsp;\({@nm@}^\circ\)C is:</p><p style="text-align: left;">\[\text{P}(T &gt; {@nm@}) = 1 - \text{P}(T \leq {@nm@}) = 1 - {@nr1@} = {@1 - nr1@}.\]</p><p style="text-align: left;"><span style="font-size: 0.9375rem;">The net profit (sell price - cost price) per gallon under these two scenarios are presented in the table below:</span><br></p><p></p><center><table frame="void" rules="all" border="1"><thead><tr class="header"><th style="text-align: center;">Scenario</th>
-<th style="text-align: center;">\(T \leq {@nm@}\)<br></th>
-<th style="text-align: center;">\(T &gt; {@nm@}\)</th>
+      <text><![CDATA[<p style="text-align: left;">The distribution for the distilling temperature is \(T \sim \text{Uniform}({@na@}, {@nb@})\). The probability the distilling temperature is less than or equal to \({@nm0@}^\circ\)C is:</p><p style="text-align: left;">\[ \text{P}(T\leq{@nm0@}) = \dfrac{{@nm0@} - {@na@}}{{@nb@} - {@na@}} = {@nr1@}.\]</p><p style="text-align: left;">By the complement rule, the probability that the distilling temperature exceeds&nbsp;\({@nm0@}^\circ\)C is:</p><p style="text-align: left;">\[\text{P}(T &gt; {@nm0@}) = 1 - \text{P}(T \leq {@nm0@}) = 1 - {@nr1@} = {@1 - nr1@}.\]</p><p style="text-align: left;"><span style="font-size: 0.9375rem;">The net profit (sell price - cost price) per gallon under these two scenarios are presented in the table below:</span><br></p><p></p><center><table frame="void" rules="all" border="1"><thead><tr class="header"><th style="text-align: center;">Scenario</th>
+<th style="text-align: center;">\(T \leq {@nm0@}\)<br></th>
+<th style="text-align: center;">\(T &gt; {@nm0@}\)</th>
 </tr>
 </thead>
 <tbody>
@@ -39,7 +39,7 @@
 nl: 10*(rand(10)+11);
 nb: na+nl;
 nml: 10*rand(7)+10;
-nm: na+ nml;
+nm0: na+ nml;
 nr1: nml/nl;
 ta: ratsimp(nr1*(B-A)+(1-nr1)*(D-A));</text>
     </questionvariables>
@@ -47,7 +47,7 @@ ta: ratsimp(nr1*(B-A)+(1-nr1)*(D-A));</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>low: {@na@}, upper: {@nb@}, threshold: {@nm@}, formula:\({@ta@}\)</text>
+      <text>low: {@na@}, upper: {@nb@}, threshold: {@nm0@}, formula:\({@ta@}\)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

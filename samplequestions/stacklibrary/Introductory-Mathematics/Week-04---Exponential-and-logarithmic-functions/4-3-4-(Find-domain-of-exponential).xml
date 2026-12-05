@@ -5,7 +5,7 @@
       <text>4.3.4 (Find domain of exponential)</text>
     </name>
     <questiontext format="moodle_auto_format">
-      <text><![CDATA[<p>Consider the function {@exp@} what is the domain of the function? </p>
+      <text><![CDATA[<p>Consider the function {@exp0@} what is the domain of the function? </p>
 <ul style="list-style: none;">
 <li>Domain: \(\{x: \)[[input:ans1]] [[validation:ans1]]\(\}\)</li>
 </ul>]]></text>
@@ -25,7 +25,7 @@
 bb:1+rand(10);
 cc: 1+rand(5);
 
-exp: cc*aa^x + bb
+exp0: cc*aa^x + bb
 
 
 tac1:[[A, false, "A. x is an integer"], [B, false, "B. x is rational"], [C, true, "C. x is real"], [D, false, "D. x is positive"], [E, false, "E. x is negative"], [F, false, "F. y is positive"]];
@@ -35,7 +35,7 @@ taa1:dropdown_correct(tac1);]]></text>
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>{@exp@}</text>
+      <text>{@exp0@}</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

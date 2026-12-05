@@ -32,10 +32,10 @@
       <text>2021072200</text>
     </stackversion>
     <questionvariables>
-      <text>num: rand([1,2,3,4,6,7,8,9]);
-pca: 10 * num;
+      <text>num0: rand([1,2,3,4,6,7,8,9]);
+pca: 10 * num0;
 pcb: 100 - pca;
-pa: num / 10;
+pa: num0 / 10;
 pb: 1 - pa;
 dfa: rand([3/100,4/100,5/100]);
 dfb: rand([3/100,4/100,5/100]);

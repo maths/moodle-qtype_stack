@@ -22,9 +22,9 @@
 b: rand_with_step(2,10,1);
 c: rand_with_prohib(5,15,[a]);
 d: -(rand_with_prohib(2,10,[b]));
-e: rand_with_prohib(-20,20,[0,a,b,c,d]);
+e0: rand_with_prohib(-20,20,[0,a,b,c,d]);
 simp: false;
-f: a*x^2+b*cos(x)+c*x+d*sin(x)+e
+f: a*x^2+b*cos(x)+c*x+d*sin(x)+e0
 ta1: ev(diff(f,x),simp);
 
 d1: ev(diff(a*x^2, x),simp);       /* for the worked solution, to print things in the order I want */

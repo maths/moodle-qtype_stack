@@ -23,10 +23,10 @@
 gg: (1+rand(4))/(1+rand(4));
 ff: (1+rand(4))/(1+rand(4));
 
-lhs: expand((x+gg)^2 + (y+ff)^2);
-rhs: rr^2;
-eqn: lhs = rhs;
-eqna: lhs-rhs = 0;
+lhs0: expand((x+gg)^2 + (y+ff)^2);
+rhs0: rr^2;
+eqn: lhs0 = rhs0;
+eqna: lhs0-rhs0 = 0;
 
 
 ta1:(x+gg)^2 + (y+ff)^2 =  rr^2;</text>

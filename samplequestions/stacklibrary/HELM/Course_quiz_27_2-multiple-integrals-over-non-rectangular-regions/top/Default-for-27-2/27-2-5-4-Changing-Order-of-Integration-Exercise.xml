@@ -6,11 +6,11 @@
     </name>
     <questiontext format="moodle_auto_format">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>By reversing the order of the two integrals, evaluate the integral \(\displaystyle\int_{y=0}^{@bb@} \int_{x=y^{1/2}}^{@aa@} {@exp@} \; \mathrm{d}x \, \mathrm{d}y\). Leave your answer in terms of trigonometric functions. </p>
+<p>By reversing the order of the two integrals, evaluate the integral \(\displaystyle\int_{y=0}^{@bb@} \int_{x=y^{1/2}}^{@aa@} {@exp0@} \; \mathrm{d}x \, \mathrm{d}y\). Leave your answer in terms of trigonometric functions. </p>
 <p>\(I = \) [[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="moodle_auto_format">
-      <text><![CDATA[<p>We are asked to evaluate the integral \(\displaystyle\int_{y=0}^{@bb@} \int_{x=y^{1/2}}^{@aa@} {@exp@} \; \mathrm{d}x \, \mathrm{d}y\) by reversing the order of the two integrals; leaving our answer in terms of trigonometric functions. </p>
+      <text><![CDATA[<p>We are asked to evaluate the integral \(\displaystyle\int_{y=0}^{@bb@} \int_{x=y^{1/2}}^{@aa@} {@exp0@} \; \mathrm{d}x \, \mathrm{d}y\) by reversing the order of the two integrals; leaving our answer in terms of trigonometric functions. </p>
 <p> It is generally a good idea to first sketch the region of integration. Here it looks as below:</p>
 [[jsxgraph]]
         var board = JXG.JSXGraph.initBoard(divid, { // STACK: when moving to STACK change 'jxgboard' for divid
@@ -53,9 +53,9 @@ board.create('segment', [line_middle,  hline_left], {
 <p> To reverse the order of integration, we need \(y\) as the inner variable, and therefore we need to have \(y\) in terms of \(x\). </p>
 <p> The integral is taken over the region which can be thought of as being bounded to the left by the curve \(x=\sqrt{y}\). Expressed as a function of \(x\), this curve is\(y=x^2\). Now consider this curve as bounding the region from above, then the line \(x=0\) bounds the region below. These therefore are our bounds in \(y\), and we can see that our bounds in \(x\) are \(0\) and \({@aa@}\) </p>
 <p> So our integral becomes </p>
-<p> \(\qquad \displaystyle I = \int_{0}^{@aa@}\int_{0}^{x^2} {@exp@} \, \mathrm{d}y \, \mathrm{d}x \) </p>
+<p> \(\qquad \displaystyle I = \int_{0}^{@aa@}\int_{0}^{x^2} {@exp0@} \, \mathrm{d}y \, \mathrm{d}x \) </p>
 
-<p> Since \({@exp@}\) is a constant with respect to \(y\), the inner integral is</p>
+<p> Since \({@exp0@}\) is a constant with respect to \(y\), the inner integral is</p>
 <p> \(\qquad \displaystyle \text{Inner} \hspace{0.1cm} \text{Integral} = {@exp2@} \) </p>
 <p> And so </p>
 <p> \(\begin{align} 
@@ -85,7 +85,7 @@ board.create('segment', [line_middle,  hline_left], {
 bb: aa^2;
 cc: rand(4) + 1;
 dd: aa^3;
-exp: ev(cc*sin(x^3),simp);
+exp0: ev(cc*sin(x^3),simp);
 exp2: ev(cc*x^2*sin(x^3),simp);
 ta1: (cc/3)*(1-cos(dd));</text>
     </questionvariables>
@@ -93,7 +93,7 @@ ta1: (cc/3)*(1-cos(dd));</text>
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="html">
-      <text>\(I = \displaystyle\int_{y=0}^{@bb@} \int_{x=y^{1/2}}^{@aa@} {@exp@}  \; \mathrm{d}x \, \mathrm{d}y = {@ta1@}\)</text>
+      <text>\(I = \displaystyle\int_{y=0}^{@bb@} \int_{x=y^{1/2}}^{@aa@} {@exp0@}  \; \mathrm{d}x \, \mathrm{d}y = {@ta1@}\)</text>
     </questionnote>
     <questiondescription format="html">
       <text/>

@@ -5,7 +5,7 @@
       <text>AlgMap-5.1</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>Express the following as a single fraction: \[\frac{{@a/b@}+{@c/d@}}{{@e/f@}+{@g/h@}}\] = [[input:ans]] <br /> <br /> [[validation:ans]] Be sure to leave your answer as a single fraction in it's simplest form.</p>]]></text>
+      <text><![CDATA[<p>Express the following as a single fraction: \[\frac{{@a/b@}+{@c/d@}}{{@e0/f@}+{@g/h@}}\] = [[input:ans]] <br /> <br /> [[validation:ans]] Be sure to leave your answer as a single fraction in it's simplest form.</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>This question asks for multiple operations on fractions.  Just concentrate on one at a time.</p>]]></text>
@@ -23,18 +23,18 @@ a:rand(5)+1;
 b:a+rand(4)+1;
 c:rand(5)+1;
 d:c+rand(4)+1;
-e:rand(5)+1;
-f:e+rand(4)+1;
+e0:rand(5)+1;
+f:e0+rand(4)+1;
 g:rand(5)+1;
 h:g+rand(4)+1;
-ta:((a/b)+(c/d))/((e/f)+(g/h));
+ta:((a/b)+(c/d))/((e0/f)+(g/h));
 simp:false;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text><![CDATA[<p>[[feedback:prt1]]</p>]]></text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\[\frac{{@a/b@}+{@c/d@}}{{@e/f@}+{@g/h@}} = {@ta@}.\]</text>
+      <text>\[\frac{{@a/b@}+{@c/d@}}{{@e0/f@}+{@g/h@}} = {@ta@}.\]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>
@@ -136,7 +136,7 @@ simp:false;</text>
       <description/>
       <testinput>
         <name>ans</name>
-        <value>(ev(a/b,simp)+ev(c/d,simp))/(ev(e/f,simp)+ev(g/h,simp))</value>
+        <value>(ev(a/b,simp)+ev(c/d,simp))/(ev(e0/f,simp)+ev(g/h,simp))</value>
       </testinput>
       <expected>
         <name>prt1</name>

@@ -7,7 +7,7 @@
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
 <p>Find the second partial derivatives of the function</p>
-\[f(x,y) = {@exp@}.\]
+\[f(x,y) = {@exp0@}.\]
 <p>\(\displaystyle \frac{\partial^2 f}{\partial x^2} = \) [[input:ans1]] [[validation:ans1]] \(\qquad \displaystyle \frac{\partial^2 f}{\partial y^2} = \) [[input:ans2]] [[validation:ans2]]</p>
 <p>[[feedback:prt1]] [[feedback:prt2]]</p>
 
@@ -21,7 +21,7 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>We are asked to find the second partial derivatives of the function</p>
-\[f(x,y) = {@exp@}.\]
+\[f(x,y) = {@exp0@}.\]
 <p>First, we find the first partial derivatives:</p>
 \[\frac{\partial f}{\partial x} = {@f_x@} \quad \text{and} \quad \frac{\partial f}{\partial y} = {@f_y@}\]
 <p>We can then find the second derivatives:</p>
@@ -43,10 +43,10 @@ f_{xy}({@x3@}, {@y3@}) &amp;= {@val3@} \\
     <questionvariables>
       <text>ordergreat(x, y);
 a: rand([2, 4, 6]); 
-exp: x^a + y^a;
+exp0: x^a + y^a;
 
-f_x: diff(exp, x);
-f_y: diff(exp, y);
+f_x: diff(exp0, x);
+f_y: diff(exp0, y);
 
 f_xx: diff(f_x, x);
 f_yy: diff(f_y, y);
@@ -72,7 +72,7 @@ val3: ev(f_xy, x=x3, y=y3);</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\[ f(x,y)={@exp@} \]
+      <text>\[ f(x,y)={@exp0@} \]
 \[ f_{xx}({@x1@}, {@y1@}) = {@val1@}, \quad f_{yy}({@x2@}, {@y2@}) = {@val2@}, \quad f_{xy}({@x3@}, {@y3@}) = {@val3@}\]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">

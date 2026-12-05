@@ -7,10 +7,10 @@
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
 <p>Simplify (just simplify - don't compute using a calculator) the following.&nbsp;</p><p>Syntax hint: Enter ln for natural logs (base \(e\)), e.g. enter ln(2) for \(\log_e2\). </p>
-<p> \({@sum@} = \) [[input:ans1]] [[validation:ans1]] </p>]]></text>
+<p> \({@sum0@} = \) [[input:ans1]] [[validation:ans1]] </p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>\(\begin{align} {@sum@} &amp; = {@cc@} \ln (10^{@aa@}) \cdot \frac{\ln {@bb@}}{\ln 10} - {@dd@} \ln {@bb@} \\ &amp;= {@aa@} \cdot {@cc@} \ln 10 \cdot \frac{\ln {@bb@}}{\ln 10} - {@dd@} \ln {@bb@} \\ &amp; = {@ta@}\end{align}. \)</p>]]></text>
+      <text><![CDATA[<p>\(\begin{align} {@sum0@} &amp; = {@cc@} \ln (10^{@aa@}) \cdot \frac{\ln {@bb@}}{\ln 10} - {@dd@} \ln {@bb@} \\ &amp;= {@aa@} \cdot {@cc@} \ln 10 \cdot \frac{\ln {@bb@}}{\ln 10} - {@dd@} \ln {@bb@} \\ &amp; = {@ta@}\end{align}. \)</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0</penalty>
@@ -27,13 +27,13 @@ cc: rand(8)+2;
 dd: rand(5)+10;
 ta: (cc*aa-dd)*ln(bb);
 simp:false;
-sum: cc*ln(aaa)*lg(bb)-dd*ln(bb);</text>
+sum0: cc*ln(aaa)*lg(bb)-dd*ln(bb);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\( {@sum@} = {@ta@} \)</text>
+      <text>\( {@sum0@} = {@ta@} \)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

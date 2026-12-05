@@ -62,7 +62,7 @@
     <generalfeedback format="html">
       <text><![CDATA[<ol class="HELM_parts">
     <li>
-        <p>\( \bar{x} = \dfrac{{@sum@}}{{@l@}} = {@m@}... = {@ta1@}\) to 3 d.p.</p>
+        <p>\( \bar{x} = \dfrac{{@sum0@}}{{@l@}} = {@m@}... = {@ta1@}\) to 3 d.p.</p>
     </li>
 
     <li>
@@ -87,7 +87,7 @@
     <questionvariables>
       <text>L:[155.3,177.3,146.2+rand(2),163.1,161.8,146.3+rand(2),167.9,165.4,172.3,188.2,178.8,151.1+rand(2),189.4,164.9,174.8,160.2,187.1,163.2,147.1+rand(2),182.2,178.2,172.8,164.4,177.8,154.6,154.9,176.3,148.5+rand(2),161.8,178.4];
 l:length(L);
-sum:decimalplaces(float(lsum(i,i,L)),1);
+sum0:decimalplaces(float(lsum(i,i,L)),1);
 sum2:lsum(i^2,i,L);
 m: mean(L);
 sqdev: sum2 - l*m^2;

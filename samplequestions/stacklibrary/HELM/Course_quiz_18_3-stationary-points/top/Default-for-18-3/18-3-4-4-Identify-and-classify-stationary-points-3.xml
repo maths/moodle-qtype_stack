@@ -6,7 +6,7 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>\(f(x,y) = {@exp@}\), identify the stationary point for this function.</p>
+<p>\(f(x,y) = {@exp0@}\), identify the stationary point for this function.</p>
 <p> Classify the stationary point as either a local minimum, a local maximum or a saddle point.
 </p>
 
@@ -16,7 +16,7 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p></p>
-<p>We are asked to find the stationary points of the function \( f(x,y) = {@exp@}.\)</p>
+<p>We are asked to find the stationary points of the function \( f(x,y) = {@exp0@}.\)</p>
 <p>First, find the partial derivatives of \(f(x,y):\)</p>\(f_x={@partialx@} \\ f_y={@partialy@}\)
 <p></p>
 <p>Now we solve the equations \(f_x = 0\) and \(f_y= 0:\)</p>
@@ -45,10 +45,10 @@ ordergreat(C,x,y)
 a1: rand([3,4,5]);     /*only these values for D>0*/
 C: rand([4,9,16, 25]);
 
-exp: -x^2-a1*x*y-y^2+C;
+exp0: -x^2-a1*x*y-y^2+C;
 
-partialx: diff(exp, x);
-partialy: diff(exp, y);
+partialx: diff(exp0, x);
+partialy: diff(exp0, y);
 a:solve(partialx = 0, x);
 b:solve(partialy = 0, y);
 tacoords1:matrix([0, 0]);
@@ -64,7 +64,7 @@ D: f_xx*f_yy-(f_xy)^2;]]></text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\(f= {@exp@} \) so {{@tacoords1@} is local max, D={@D@}</text>
+      <text>\(f= {@exp0@} \) so {{@tacoords1@} is local max, D={@D@}</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

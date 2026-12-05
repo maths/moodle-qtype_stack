@@ -5,13 +5,13 @@
       <text>28.2.2.9 divergence of vector field</text>
     </name>
     <questiontext format="moodle_auto_format">
-      <text><![CDATA[<p>Find the divergence of the following vector field, in general terms and at the point \(({@alpha@}, {@beta@}, {@gamma@})\). <br> \(\underline{F}_1 = x^{@aa@}\underline{i} + y^{@bb@} \underline{j} + z^{@cc@} \underline{k}\)</p> <br>
+      <text><![CDATA[<p>Find the divergence of the following vector field, in general terms and at the point \(({@alpha0@}, {@beta0@}, {@gamma0@})\). <br> \(\underline{F}_1 = x^{@aa@}\underline{i} + y^{@bb@} \underline{j} + z^{@cc@} \underline{k}\)</p> <br>
 <p> In terms of \(x, y,\) and \(z\): [[input:ans1]] [[validation:ans1]]</p>
-<p> At the point  \(({@alpha@}, {@beta@}, {@gamma@})\): [[input:ans2]] [[validation:ans2]]</p>]]></text>
+<p> At the point  \(({@alpha0@}, {@beta0@}, {@gamma0@})\): [[input:ans2]] [[validation:ans2]]</p>]]></text>
     </questiontext>
     <generalfeedback format="moodle_auto_format">
       <text><![CDATA[<p>For \(\underline{F}_1 =  x^{@aa@}\underline{i} + y^{@bb@} \underline{j} + z^{@cc@} \underline{k}\), we have that div \(\underline{F}_1 = \dfrac{\partial  x^{@aa@}}{\partial x} + \dfrac{\partial  y^{@bb@}}{\partial y} + \dfrac{\partial  z^{@cc@}}{\partial z} = {@ta1@}\).</p> <br>
-<p>To find the value at the point, we can substitute \(({@alpha@}, {@beta@}, {@gamma@})\) into the above equation: \( {@(aa*alpha^(ev(aa-1,simp))+bb*beta^(ev(bb-1,simp))+cc*gamma^(ev(cc-1, simp))), simp=false@} = {@ta2@}\)</p>]]></text>
+<p>To find the value at the point, we can substitute \(({@alpha0@}, {@beta0@}, {@gamma0@})\) into the above equation: \( {@(aa*alpha0^(ev(aa-1,simp))+bb*beta0^(ev(bb-1,simp))+cc*gamma0^(ev(cc-1, simp))), simp=false@} = {@ta2@}\)</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -26,20 +26,20 @@ aa:rand(4)+2;
 bb:rand(4)+2;
 cc:rand(4)+2;
 
-alpha:rand(4)+2;
-beta:rand(4)+2;
-gamma:rand(4)+2;
+alpha0:rand(4)+2;
+beta0:rand(4)+2;
+gamma0:rand(4)+2;
 ta1:aa*x^(aa-1)+bb*y^(bb-1)+cc*z^(cc-1);
 simp:false;
 subs(x,y,z):=aa*x^(aa-1)+bb*y^(bb-1)+cc*z^(cc-1);
 simp:true;
-ta2:aa*alpha^(aa-1)+bb*beta^(bb-1)+cc*gamma^(cc-1);</text>
+ta2:aa*alpha0^(aa-1)+bb*beta0^(bb-1)+cc*gamma0^(cc-1);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="html">
-      <text>\(\underline{F}_1 = x^{@aa@}\underline{i} + y^{@bb@} \underline{j} + z^{@cc@} \underline{k}\), point \(({@alpha@}, {@beta@}, {@gamma@})\)</text>
+      <text>\(\underline{F}_1 = x^{@aa@}\underline{i} + y^{@bb@} \underline{j} + z^{@cc@} \underline{k}\), point \(({@alpha0@}, {@beta0@}, {@gamma0@})\)</text>
     </questionnote>
     <questiondescription format="html">
       <text/>

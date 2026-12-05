@@ -5,12 +5,12 @@
       <text>4.2.12 (Log laws MNS L3.3 Q3 edited)</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>Given that \(p={@logx@}\) and \(q={@logy@}\) give \({@logxmy@}\) as a function of \(p\) and \(q\).</p>
+      <text><![CDATA[<p>Given that \(p={@logx0@}\) and \(q={@logy0@}\) give \({@logxmy@}\) as a function of \(p\) and \(q\).</p>
  <p>\({@logxmy@} = \)[[input:ans1]].</p>
  <p>[[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>By the laws of logarithms, given that \(p={@logx@}\) and \(q={@logy@}\), we have \[{@logxmy@} = \ln \left({@xm@}\right)+{@logy@} = {@mlogxpluslogy@} = {@mpplusq@}.\]</p>]]></text>
+      <text><![CDATA[<p>By the laws of logarithms, given that \(p={@logx0@}\) and \(q={@logy0@}\), we have \[{@logxmy@} = \ln \left({@xm@}\right)+{@logy0@} = {@mlogxpluslogy@} = {@mpplusq@}.\]</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -24,12 +24,12 @@
  xm:x^m;
  xmy:xm * y;
  mpplusq:m * p + q;
- logx:log(x);
- logy:log(y);
+ logx0:log(x);
+ logy0:log(y);
  logxm:log(xm);
  logxmy:log(xmy);
  mlogx:m*log(x);
- mlogxpluslogy:mlogx + logy;</text>
+ mlogxpluslogy:mlogx + logy0;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text><![CDATA[<p>[[feedback:Result]]</p>]]></text>

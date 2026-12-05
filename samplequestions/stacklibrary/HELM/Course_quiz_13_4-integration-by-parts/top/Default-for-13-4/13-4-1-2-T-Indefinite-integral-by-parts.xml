@@ -6,20 +6,20 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>Find \(\displaystyle \int {@exp@} \, \mathrm{d}x\).</p>
+<p>Find \(\displaystyle \int {@exp0@} \, \mathrm{d}x\).</p>
 <p>Let \(f = {@f@}\) and \(g = {@g@}\). Now calculate \(\displaystyle \frac{df}{dx}\) and \(\displaystyle \int g \, \mathrm{d}x\). You do not need to add the constant of integration in the second case.</p>
 <p>\(\displaystyle \frac{df}{dx} = \) [[input:ans1]] [[validation:ans1]] [[feedback:prt1]]</p>
 <p>\(\displaystyle \int g \, \mathrm{d}x = \) [[input:ans2]] [[validation:ans2]] [[feedback:prt2]]</p>
 <p>Substitute these results into the formula for integration by parts and complete the question. Make sure to include the constant of integration in your final answer.</p>
-<p>\(\displaystyle \int {@exp@} \, \mathrm{d}x = \) [[input:ans3]] [[validation:ans3]] [[feedback:prt3]]</p>]]></text>
+<p>\(\displaystyle \int {@exp0@} \, \mathrm{d}x = \) [[input:ans3]] [[validation:ans3]] [[feedback:prt3]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We are asked to find \(\displaystyle \int {@exp@} \, \mathrm{d}x\). In order to do this, we will use integration by parts.</p>
+      <text><![CDATA[<p>We are asked to find \(\displaystyle \int {@exp0@} \, \mathrm{d}x\). In order to do this, we will use integration by parts.</p>
 <p>Here \(f = {@f@}\) and \(g = {@g@}\). First we find \(\displaystyle \frac{df}{dx}\) and \(\displaystyle \int g \, \mathrm{d}x\). \[\begin{aligned} \frac{df}{dx} &amp;= {@ta1@} \\ \int g \, \mathrm{d}x &amp;= {@ta2@} \end{aligned}\]
 </p>
 <p>Now we use the formula for integration by parts: \[\int f \cdot g \, \mathrm{d}x = f \cdot \int g \, \mathrm{d}x - \int \left(\dfrac{df}{dx} \int g \, \mathrm{d}x \right) \, \mathrm{d}x\]
 </p>
-<p>This gives \[\begin{aligned} \int {@exp@} \, \mathrm{d}x &amp;= \left({@f@}\right) \cdot \left({@ta2@}\right) - \int \left({@ta1@}\right) \cdot \left({@ta2@}\right) \, \mathrm{d}x \\ &amp;= {@f * ta2@} - \int {@ta1 * ta2@} \, \mathrm{d}x \\ &amp;= {@f
+<p>This gives \[\begin{aligned} \int {@exp0@} \, \mathrm{d}x &amp;= \left({@f@}\right) \cdot \left({@ta2@}\right) - \int \left({@ta1@}\right) \cdot \left({@ta2@}\right) \, \mathrm{d}x \\ &amp;= {@f * ta2@} - \int {@ta1 * ta2@} \, \mathrm{d}x \\ &amp;= {@f
     * ta2@} - \left({@int(ta1 * ta2, x)@}\right) \\ &amp;= {@ta3@}. \end{aligned}\]
 </p>]]></text>
     </generalfeedback>
@@ -36,18 +36,18 @@ b: 1 + rand(5);
 k: 2 + rand(3);
 f: a*x + b;
 g: cos(k*x);
-exp: f * g;
+exp0: f * g;
 
 /* Teacher's asnwers */
 ta1: diff(f, x);
 ta2: int(g, x);
-ta3: ratsimp(int(exp, x)) + c;</text>
+ta3: ratsimp(int(exp0, x)) + c;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\(\displaystyle \int {@exp@} \, \mathrm{d}x = {@ta3@}\)</text>
+      <text>\(\displaystyle \int {@exp0@} \, \mathrm{d}x = {@ta3@}\)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

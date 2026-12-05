@@ -56,9 +56,9 @@ x}\)</span>, impose this condition to determine the arbitrary function
       <text>2023010400</text>
     </stackversion>
     <questionvariables>
-      <text>exp:sin(x)*cos(y);
-ta1: int(exp,y)+f(x);
-ta2: int(exp,y) + 2*x-sin(x);
+      <text>exp0:sin(x)*cos(y);
+ta1: int(exp0,y)+f(x);
+ta2: int(exp0,y) + 2*x-sin(x);
 ta3: int(ta2,x)+ g(y);
 ta4: sin(y) + 1 - pi^2;
 ta5: x^2 + cos(x)*(1 - sin(y)) + sin(y) + 1 - pi^2</text>
@@ -411,7 +411,7 @@ ta5: x^2 + cos(x)*(1 - sin(y)) + sin(y) + 1 - pi^2</text>
       </testinput>
       <testinput>
         <name>ans2</name>
-        <value>int(exp,y)+f(x)</value>
+        <value>int(exp0,y)+f(x)</value>
       </testinput>
       <testinput>
         <name>ans3</name>

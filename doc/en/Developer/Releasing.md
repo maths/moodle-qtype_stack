@@ -25,6 +25,7 @@ Unless you want to discuss something confidential with the developers, please do
 * Readme.md
 * Check docs 
   - [development history](Development_history.md) and [development track](Development_track.md) `history/track`.
+  - Write the release notes from the change log: see [the change log](#the-change-log) below.
   - Execute `php cli/answertests_docs.php` to update the static docs about answertests.
   - Execute `doc/maintenance.php` to search for broken links etc.
 * Run `php cli/stacklibrarycheck.php` to check filenames in the stacklibrary do not have special characters, particularly `'` (which breaks the .zip download in the plugin directory!)
@@ -59,7 +60,7 @@ Every question in the STACK question library (`samplequestions/stacklibrary`) sh
 * `--library-php` imports each file as a temporary question, runs the PHP validation and the upgrade checks, and deletes the question again.  It does not use the question tests, so it is quick: run it first and fix what it finds.
 * `--library` does the same, and then runs all the question tests on all deployed seeds of each question.  This is slow on the whole library.
 * `--path=dir` tests only the files below `dir` in the library, e.g. `--path=Topics/Calculus`, to re-check a part after fixing it.
-* `--json` prints a report on every question as JSON instead.  Save it from the last release and from this one, and compare them, to see which questions have changed.
+* `--json` prints a report on every question as JSON instead.  Save it from the last release and from this one, and compare them, to see which questions have changed.  The report on the whole library is about 250MB: `php cli/bulktest-output.php --input=library.json --summary` summarises only the problems, and without `--summary` it writes a JSON report pruned to the problems.  See [the JSON report](../STACK_question_admin/Bulk_testing.md#the-json-report).
 
 The results are those you would get by importing the whole library into a question bank and running the bulk tester on it, but nothing is left behind: the temporary questions and their category are deleted.  (On Moodle 5.0 and later, the first run creates the site's default question bank if it does not exist yet.)
 
@@ -95,6 +96,17 @@ The summary at the end lists files which failed to import, questions which faile
  * Check both the Moodle versions, and the required number. (https://moodledev.io/general/releases)  Update `Installation/index.md`
 
 Commit all changes to git, e.g. "Update version number for the 4.6.0 release."
+
+### The change log
+
+Since 4.16.0 every significant change in functionality is recorded in `agents/changelog.json`, a file designed for AI agents, and the release notes in [development history](Development_history.md) are generated from it.  Each entry records the nature of the change, a workaround for earlier versions where there is one, the GitHub issue, and the version of the first release with the change, and empty for a known defect not yet fixed.  Before the release the version is `"dev"` for a change on `dev` only, and `"master"` for a change committed directly to `master` (documentation, the question library, contributed Maxima code, agents).  A change to contributed Maxima code or CASText templates on `master` is available between releases, to questions that load it with `stack_include_contrib` or `template://`, and `"master"` records that.  A change on `master` must never depend on a core change that is only on `dev`: it has to work on the current release.  Merging `master` into `dev` brings those entries with it, unchanged.  A change made on `dev` and then also committed to `master` changes from `"dev"` to `"master"`.  The format is described in the file's `about` field.
+
+The steps below are run on `dev`, before it is merged into `master` for the release.
+
+1. Run `php cli/changelog.php --check`.  The unit test `tests/changelog_test.php` runs the same checks.
+2. Run `php cli/changelog.php --heading="Version 4.16.0 (2026120100)"`, with the new release name and `$plugin->version`, and put the output at the top of [development history](Development_history.md), adding any introduction by hand.  Edit the wording in `agents/changelog.json`, not in the history, and run it again.
+3. Once `version.php` has the new number, run `php cli/changelog.php --release=2026120100`, with the same number.  This gives every `"master"` and `"dev"` entry that version.
+4. Commit the change log with the version numbers.
 
 ## 2. Create new tag with version name
 

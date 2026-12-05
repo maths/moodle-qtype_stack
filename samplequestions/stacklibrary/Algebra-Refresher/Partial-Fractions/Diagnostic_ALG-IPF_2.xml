@@ -8,7 +8,7 @@
       <text><![CDATA[<p>Express \[{@f@}\] as a sum of a linear function and a rational function with a linear numerator and denominator {@den@}. [[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>Below are the rules of partial fractions.[[facts:alg_partial_fractions]]<br></p><p><br></p><p>We note that the numerator {@num@} is cubic and that the denominator {@den@} is quadratic. Dividing {@num@} by {@den@} we obtain a quotient with a linear numerator of the form {@p@} and a linear term of the form {@q@}, that is \[{@f@}=\frac{@p@}{@den@}+{@q@}.\] Multiplying through by {@den@} \[{@num@} = ({@den@})({@q@})+{@p@}.\] Expanding out the brackets we find \[{@num@} = {@denq@}+{@p@}.\] Matching coefficients in \(x^3\) we see \(m={@mval@}\). Matching coefficients in lower order terms and substituting we find that \(n={@nval@}\), \(g={@gval@}\) and \(h={@hval@}\). Therefore \[{@f@}={@answer@}.\]</p>]]></text>
+      <text><![CDATA[<p>Below are the rules of partial fractions.[[facts:alg_partial_fractions]]<br></p><p><br></p><p>We note that the numerator {@num0@} is cubic and that the denominator {@den@} is quadratic. Dividing {@num0@} by {@den@} we obtain a quotient with a linear numerator of the form {@p@} and a linear term of the form {@q@}, that is \[{@f@}=\frac{@p@}{@den@}+{@q@}.\] Multiplying through by {@den@} \[{@num0@} = ({@den@})({@q@})+{@p@}.\] Expanding out the brackets we find \[{@num0@} = {@denq@}+{@p@}.\] Matching coefficients in \(x^3\) we see \(m={@mval@}\). Matching coefficients in lower order terms and substituting we find that \(n={@nval@}\), \(g={@gval@}\) and \(h={@hval@}\). Therefore \[{@f@}={@answer@}.\]</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -33,8 +33,8 @@ mag_n:rand(4)+2;
 sign_n:2*rand(2)-1;
 nval:mag_n*sign_n;
 den:aval * x^2 + bval * x + cval;
-num:expand(den * (gval*x + hval)) + mval*x + nval;
-f:num/den;
+num0:expand(den * (gval*x + hval)) + mval*x + nval;
+f:num0/den;
 p:g*x+h;
 q:m*x+n;
 denq:expand(den*q);

@@ -8,7 +8,7 @@
       <text><![CDATA[<p class="HELM_exercise">Exercise</p><p>Solve the equation \(x^2-{@aa@}x+{@bb@}=0\) by completing the square.</p><p>\(x =\) [[input:ans1]] [[validation:ans1]] or \(x =\) [[input:ans2]] [[validation:ans2]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>First examine the two left-most terms in the equation: \(x^2-{@aa@}x\). Complete the square for these terms:</p><p>\[x^2-{@aa@}x = \left(x-\frac{{@aa@}}{2}\right)^2- \left(\frac{{@aa@}}{2}\right)^2\]</p><p>Use the above result to rewrite the equation \(x^2-{@aa@}x+{@bb@}=0\) in the form \((x+d)^2+e=0\):</p><p>\[x^2-{@aa@}x+{@bb@}= \left(x-\frac{{@aa@}}{2}\right)^2-\frac{{@aa@}^2}{4}+{@bb@} = {@exp@}=0.\]</p><p>From this now obtain the roots:</p><p>\[{@exp@}=0, \text{ so }\ x= {@ta1@} \text{ or }&nbsp; x= {@ta2@}.\]</p>]]></text>
+      <text><![CDATA[<p>First examine the two left-most terms in the equation: \(x^2-{@aa@}x\). Complete the square for these terms:</p><p>\[x^2-{@aa@}x = \left(x-\frac{{@aa@}}{2}\right)^2- \left(\frac{{@aa@}}{2}\right)^2\]</p><p>Use the above result to rewrite the equation \(x^2-{@aa@}x+{@bb@}=0\) in the form \((x+d)^2+e=0\):</p><p>\[x^2-{@aa@}x+{@bb@}= \left(x-\frac{{@aa@}}{2}\right)^2-\frac{{@aa@}^2}{4}+{@bb@} = {@exp0@}=0.\]</p><p>From this now obtain the roots:</p><p>\[{@exp0@}=0, \text{ so }\ x= {@ta1@} \text{ or }&nbsp; x= {@ta2@}.\]</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -22,7 +22,7 @@
 bb: 1+rand(3)
 ta1: aa/2+sqrt(aa^2/4-bb)
 ta2: aa/2-sqrt(aa^2/4-bb)
-exp: (x-aa/2)^2-aa^2/4+bb</text>
+exp0: (x-aa/2)^2-aa^2/4+bb</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>

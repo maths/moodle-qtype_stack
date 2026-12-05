@@ -195,6 +195,23 @@ final class bulktester_library_test extends qtype_stack_testcase {
         $this->assertCount(1, $failing['failingimport']);
     }
 
+    public function test_library_stack_validation_error(): void {
+        $this->setAdminUser();
+        $dir = make_request_directory();
+        $xml = file_get_contents($this->library() . '/' . self::FOLDER . '/CR-Diff-01-basic-1-b.xml');
+        $this->assertNotFalse($xml);
+        file_put_contents($dir . '/invalid-stack.xml', str_replace('[[validation:R]]', '', $xml));
+
+        $bulktester = new stack_bulk_tester();
+        [$allpassed, $failing] = $bulktester->run_all_tests_for_library($dir, '', 'json', false);
+        $reports = $bulktester->get_reports();
+
+        $this->assertFalse($allpassed);
+        $this->assertCount(1, $reports);
+        $this->assertStringStartsWith('invalid-stack.xml:', $failing['failingimport'][0]);
+        $this->assertStringContainsString('[[validation:R]]', implode("\n", $reports[0]['importerrors']));
+    }
+
     public function test_library_not_stack(): void {
         $this->setAdminUser();
         $dir = make_request_directory();

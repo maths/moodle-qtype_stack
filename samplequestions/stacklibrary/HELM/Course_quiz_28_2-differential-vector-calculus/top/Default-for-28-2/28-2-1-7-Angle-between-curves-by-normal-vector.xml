@@ -14,9 +14,9 @@
 <p>We have \(\underline{\nabla} \phi_1 = -2x\underline{i} + \underline{j}\) and \(\underline{\nabla} \phi_2 = \underline{i} + \underline{j}\), which are both vectors normal to their respective scalar fields.</p>
 <p>The point of intersection between the two curves in the question can be found via a simple substitution of \(y = {@aa@} -x\) into \(y = x^2\), which gives \[{@aa@} - x = x^2 \implies x^2 + x - {@aa@} = 0.\]</p>
 <p>Using the quadratic formula, and only considering the positive root as we are looking for the intersection in the first quadrant:
-\[x = \dfrac{-1 + \sqrt{(-1)^2 - 4(1)( -{@aa@} ) }}{2(1)} = {@intersection@}.\]</p>
+\[x = \dfrac{-1 + \sqrt{(-1)^2 - 4(1)( -{@aa@} ) }}{2(1)} = {@intersection0@}.\]</p>
 
-<p>Now consider the contour lines when \(\phi_1 = \phi_2 = 0\), then we have contour lines \(y=x^2\) and \(y={@aa@} - x\), and so for \(x = {@intersection@}\), we have perpendicular vectors \(\underline{u}_1 = {@(intersection)*(-2)@}\underline{i} + \underline{j}\) and \(\underline{u}_2 = \underline{i} + \underline{j}.\)</p>
+<p>Now consider the contour lines when \(\phi_1 = \phi_2 = 0\), then we have contour lines \(y=x^2\) and \(y={@aa@} - x\), and so for \(x = {@intersection0@}\), we have perpendicular vectors \(\underline{u}_1 = {@(intersection0)*(-2)@}\underline{i} + \underline{j}\) and \(\underline{u}_2 = \underline{i} + \underline{j}.\)</p>
 <p>We know that the angle between the two curves is equal to the angle between their perpendicular vectors, which we can find by using the the dot product:
 \[\dfrac{\underline{u}_1 \cdot \underline{u}_2}{|\underline{u}_1||\underline{u}_2|} = {@dot_prod/(abs_u_1*abs_u_2)@} = \cos(\theta)\]
 where \(\theta\) is the angle between the two vectors.</p>
@@ -31,14 +31,14 @@ where \(\theta\) is the angle between the two vectors.</p>
     </stackversion>
     <questionvariables>
       <text>aa:rand(4)+1;
-intersection:(-1+sqrt(1+4*aa))/2;
-dot_prod:(-2*intersection)+1;
-abs_u_1:sqrt(intersection^2+1);
+intersection0:(-1+sqrt(1+4*aa))/2;
+dot_prod:(-2*intersection0)+1;
+abs_u_1:sqrt(intersection0^2+1);
 abs_u_2:sqrt(2);
 cos_theta: dot_prod/(abs_u_1*abs_u_2);
 
-ta1:ev(acos(((intersection)*(-2)+1)/(sqrt(((intersection)*(-2))^2+1)*sqrt(2))) *180/%pi, simp);
-ta2:ev(180 - acos(((intersection)*(-2)+1)/(sqrt(((intersection)*(-2))^2+1)*sqrt(2))) *180/%pi, simp);
+ta1:ev(acos(((intersection0)*(-2)+1)/(sqrt(((intersection0)*(-2))^2+1)*sqrt(2))) *180/%pi, simp);
+ta2:ev(180 - acos(((intersection0)*(-2)+1)/(sqrt(((intersection0)*(-2))^2+1)*sqrt(2))) *180/%pi, simp);
 
 /*here is how you calculate the floating point number, and display it (dispsd) to 3 SFs. */
 taf1:dispsf(float(ta1),3);

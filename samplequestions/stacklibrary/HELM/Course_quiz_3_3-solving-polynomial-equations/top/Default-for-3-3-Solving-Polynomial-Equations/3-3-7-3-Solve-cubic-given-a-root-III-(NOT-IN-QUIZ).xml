@@ -34,7 +34,7 @@ x3: -bb-sqrt(cc);
 x4: dd;
 ta: setify([x1,x2,x3,x4]);
 
-simplify:true;
+simplify0:true;
 eqn: x^4 - aa*x^3 + 2*bb*x^3 - dd*x^3 - 2*aa*bb*x^2 + aa*dd*x^2 + bb^2*x^2 - 2*bb*dd*x^2 - cc*x^2 - aa*bb^2*x + 2*aa*bb*dd*x + aa*cc*x - bb^2*dd*x + cc*dd*x + aa*bb^2*dd - aa*cc*dd;
 eqnattempt: (x - dd)*(x^3 + (2*bb - aa)*x^2 - (2*aa*bb - bb^2 + cc)*x - aa*bb^2 + aa*cc);</text>
     </questionvariables>

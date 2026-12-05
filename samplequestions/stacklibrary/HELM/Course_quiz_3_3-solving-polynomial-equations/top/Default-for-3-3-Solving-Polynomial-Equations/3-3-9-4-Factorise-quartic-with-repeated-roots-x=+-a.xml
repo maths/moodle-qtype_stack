@@ -30,7 +30,7 @@
 ta: setify([aa,-aa]);
 
 simp:true;
-factor: x + aa;
+factor0: x + aa;
 %eqn: (x + aa)^2*(x - aa)^2;
 eqn: x^4 - 2*aa^2*x^2 + aa^4 = 0;</text>
     </questionvariables>

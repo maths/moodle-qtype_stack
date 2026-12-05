@@ -36,6 +36,24 @@ Each input may have a number of options and this is a potentially complex area w
 
 The basic idea is to reject things as "invalid" to stop students being penalised on a technicality.  This might be requiring an equation, or making floating-point numbers within an expression forbidden.
 
+## Accessible input labels
+
+Use an `inputlabel` block to give an input an accessible name:
+
+    [[inputlabel input="ans1"]]Derivative[[/inputlabel]]
+    [[input:ans1]]
+    [[validation:ans1]]
+
+The label is visible by default. Add `hidden="true"` when the surrounding question already provides the visible instruction and a separate visible label would repeat it. The hidden label remains available to assistive technology.
+
+Labels belong in question text and must target a supported input: algebraic, numerical, string, units, dropdown, boolean, textarea, notes, equiv, matrix or varmatrix. A fixed-size matrix uses the label together with each cell's row and column. Radio and checkbox groups and widget-only inputs are not supported.
+
+Use inline text, inline mathematics and phrasing HTML in the label body. Keep input controls and block-level HTML outside it. Conditional and translated labels must leave at most one label for each rendered input. Renaming an input through STACK also updates its label target.
+
+A formula can lose mathematical structure when converted to an accessible name. In a browser check, a label containing \(x^2\) produced “𝑥 2”, without the exponent relationship. Include important structure in words, such as “x squared”, and check the question with the assistive technology your students use.
+
+The API binds labels when `renderInputs` is enabled. Clients that construct their own inputs must bind their own accessible names; with `renderInputs=false`, label text is returned without STACK's internal label-id placeholder.
+
 ## Student's Answer Key ##  {#Answer_Key}
 
 Every input must have a unique answer key.  This is set in the Question text using the following tag, where `ans1` is the variable name to which the student's answer is assigned.

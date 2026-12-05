@@ -243,6 +243,7 @@ class stack_question_library {
         foreach ($question->inputs as $name => $input) {
             $tavalue = $question->get_ta_for_input($name);
             $fieldname = 'stack_temp_' . $name;
+            $input->bind_input_label($questiontext, $name, $fieldname);
             $state = $question->get_input_state($name, []);
             // ISS1436 - As far as I can tell, only equiv input is using $tavalue
             // and that's expecting a string not an array.

@@ -65,6 +65,7 @@ class stack_units_input extends stack_input {
             'spellcheck'     => 'false',
             'class'     => 'algebraic-units',
         ];
+        $attributes += $this->input_label_attributes();
         if ($this->extraoptions['align'] === 'right') {
             $attributes['class'] = 'algebraic-units-right';
         }

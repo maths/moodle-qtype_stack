@@ -123,6 +123,7 @@ class stack_varmatrix_input extends stack_input {
             'size'           => $this->parameters['boxWidth'] * 1.1,
             'style'          => 'width: ' . $size . 'em',
         ];
+        $attributes += $this->input_label_attributes();
 
         if ($this->extraoptions['monospace']) {
             $attributes['class'] .= ' input-monospace';

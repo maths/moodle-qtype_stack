@@ -1092,6 +1092,17 @@ class qtype_stack extends question_type {
             ["[[input:{$to}]]", "[[validation:{$to}]]"],
             $questiontext
         );
+        if (strpos($questiontext, '[[inputlabel') !== false) {
+            $ast = castext2_parser_utils::parse($questiontext);
+            $ast->callbackRecurse(static function ($node) use ($from, $to) {
+                if ($node instanceof CTP_Block && $node->name === 'inputlabel'
+                        && isset($node->parameters['input']) && $node->parameters['input']->value === $from) {
+                    $node->parameters['input']->value = $to;
+                }
+                return true;
+            });
+            $questiontext = $ast->toString();
+        }
         $DB->set_field('question', 'questiontext', $questiontext, ['id' => $questionid]);
 
         // Input names in question test data.
@@ -2264,7 +2275,12 @@ class qtype_stack extends question_type {
 
         // Question text.
         $errors['questiontext'] = [];
-        $errors = $this->validate_cas_text($errors, $fromform['questiontext']['text'], 'questiontext', $fixingdollars);
+        $labeltypes = [];
+        foreach (stack_utils::extract_placeholders($fromform['questiontext']['text'], 'input') as $name) {
+            $labeltypes[$name] = $fromform[$name . 'type'] ?? '';
+        }
+        $errors = $this->validate_cas_text($errors, $fromform['questiontext']['text'], 'questiontext',
+            $fixingdollars, null, ['input-label-types' => $labeltypes]);
 
         // Check multi-language versions all have the same feedback tags.
         $ml = new stack_multilang();
@@ -2564,7 +2580,8 @@ class qtype_stack extends question_type {
 
         // If everything else is OK, try executing the CAS code to check for errors.
         if (empty($errors)) {
-            $errors = $this->validate_question_cas_code($errors, $fromform, $fixingdollars);
+            $errors = $this->validate_question_cas_code($errors, $fromform, $fixingdollars,
+                ['input-label-types' => $labeltypes]);
         }
 
         // Convert the $errors array from our array of arrays format to the
@@ -2633,10 +2650,12 @@ class qtype_stack extends question_type {
      * @param array $errors the errors array that validation is assembling.
      * @param string $value the submitted value validate.
      * @param string $fieldname the name of the field add any errors to.
-     * @param string $savesession the array key to save the session to in $this->validationcasstrings.
+     * @param bool $fixingdollars Whether dollar delimiters are being repaired.
+     * @param stack_cas_session2|null $session CAS session.
+     * @param array $ctoptions CASText validation context.
      * @return array updated $errors array.
      */
-    protected function validate_cas_text($errors, $value, $fieldname, $fixingdollars, $session = null) {
+    protected function validate_cas_text($errors, $value, $fieldname, $fixingdollars, $session = null, $ctoptions = []) {
         if (!$fixingdollars && $value && strpos($value, '$$') !== false) {
             $errors[$fieldname][] = stack_string('forbiddendoubledollars');
         }
@@ -2645,7 +2664,7 @@ class qtype_stack extends question_type {
         // Could ask the utils class directly for the internal casstrings,
         // but why when the evaluatable-class already does that?
         $castext = castext2_evaluatable::make_from_source($value, 'validation-' . $fieldname);
-        if (!$castext->get_valid()) {
+        if (!$castext->get_valid(null, $ctoptions)) {
             $errors[$fieldname][] = $castext->get_errors();
             return $errors;
         }
@@ -2701,9 +2720,11 @@ class qtype_stack extends question_type {
      *
      * @param array $errors the errors array that validation is assembling.
      * @param array $fromform the submitted data to validate.
+     * @param bool $fixingdollars Whether dollar delimiters are being repaired.
+     * @param array $qtoptions Question-text CASText validation context.
      * @return array updated $errors array.
      */
-    protected function validate_question_cas_code($errors, $fromform, $fixingdollars) {
+    protected function validate_question_cas_code($errors, $fromform, $fixingdollars, $qtoptions = []) {
 
         $keyval = new stack_cas_keyval($fromform['questionvariables'], $this->options, $this->seed);
         if ($keyval->get_valid()) {
@@ -2722,7 +2743,8 @@ class qtype_stack extends question_type {
         // Instantiate all text fields and look for errors.
         $castextfields = ['questiontext', 'specificfeedback', 'generalfeedback', 'questiondescription', 'questionnote'];
         foreach ($castextfields as $field) {
-            $errors = $this->validate_cas_text($errors, $fromform[$field]['text'], $field, $fixingdollars, clone $session);
+            $errors = $this->validate_cas_text($errors, $fromform[$field]['text'], $field, $fixingdollars, clone $session,
+                $field === 'questiontext' ? $qtoptions : []);
         }
 
         // Make a list of all inputs, instantiate it and then look for errors.

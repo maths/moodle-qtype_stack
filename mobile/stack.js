@@ -157,6 +157,9 @@ var result = {
             const template = document.createElement('div');
             template.innerHTML = replacement;
             let nativeSelectElement = template.querySelector('ion-select');
+            if (dropdown.hasAttribute('aria-labelledby')) {
+                nativeSelectElement.setAttribute('aria-labelledby', dropdown.getAttribute('aria-labelledby'));
+            }
             dropdown.replaceWith(nativeSelectElement);
         });
 

@@ -1634,6 +1634,49 @@ abstract class stack_input {
      */
     abstract public function render(stack_input_state $state, $fieldname, $readonly, $tavalue);
 
+    /** @var string|null Accessible label for the current rendering only. */
+    protected $inputlabelid = null;
+
+    /**
+     * Bind a rendered label to this input before rendering its controls.
+     * @param string $text Rendered question text, updated with the field-specific id
+     * @param string $name Input name
+     * @param string|null $fieldname Actual form field, null for custom API rendering
+     */
+    public function bind_input_label(string &$text, string $name, ?string $fieldname): void {
+        $this->inputlabelid = null;
+        $tag = '[[inputlabelid:' . $name . ']]';
+        $count = substr_count($text, $tag);
+        if ($count > 1 || ($count && substr_count($text, '[[input:' . $name . ']]') !== 1)) {
+            throw new stack_exception('Each rendered input label must name exactly one rendered input.');
+        }
+        if ($count && $fieldname !== null) {
+            $this->inputlabelid = $fieldname . '_label';
+            $text = str_replace($tag, htmlspecialchars($this->inputlabelid, ENT_QUOTES), $text);
+        } else if ($count) {
+            $text = str_replace(' id="' . $tag . '"', '', $text);
+        }
+    }
+
+    /**
+     * Attributes for a labelled control, with coordinates for a matrix cell.
+     * @param string|null $cellid Matrix cell id
+     * @param int $row One-based row
+     * @param int $column One-based column
+     * @return array HTML attributes
+     */
+    protected function input_label_attributes(?string $cellid = null, int $row = 0, int $column = 0): array {
+        if ($this->inputlabelid === null) {
+            return [];
+        }
+        if ($cellid === null) {
+            return ['aria-labelledby' => $this->inputlabelid];
+        }
+        return ['aria-labelledby' => $this->inputlabelid . ' ' . $cellid,
+            'aria-label' => stack_string('inputlabelmatrixcell', (object)['row' => $row, 'column' => $column])];
+    }
+
+
     /**
      * Render any error messages.
      */

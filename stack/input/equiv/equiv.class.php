@@ -114,6 +114,7 @@ class stack_equiv_input extends stack_input {
             'autocapitalize' => 'none',
             'spellcheck'     => 'false',
         ];
+        $attributes += $this->input_label_attributes();
         if ($this->extraoptions['align'] === 'right') {
             $attributes['class'] .= ' algebraic-right';
         }

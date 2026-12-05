@@ -46,6 +46,7 @@ class stack_notes_input extends stack_input {
             'name' => $fieldname,
             'id'   => $fieldname,
         ];
+        $attributes += $this->input_label_attributes();
 
         if ($this->is_blank_response($state->contents)) {
             $current = $this->parameters['syntaxHint'];

@@ -38,7 +38,7 @@ require_once(__DIR__ . '/../edit_stack_form.php');
  */
 final class editform_test_class extends \qtype_stack_edit_form {
     // phpcs:ignore moodle.Commenting.MissingDocblock.MissingTestcaseMethodDescription
-    public function __construct($questiontext, $specificfeedback, $quizmoduleid) {
+    public function __construct($questiontext, $specificfeedback, $quizmoduleid, $submitteddata = null) {
         global $USER;
         // ISS1325 - Use quiz context rather than system context as
         // question categories only allowed in modules from Moodle 5.
@@ -73,6 +73,10 @@ final class editform_test_class extends \qtype_stack_edit_form {
         } else {
             $contexts = new \question_edit_contexts($quizcontext);
         }
+        if ($submitteddata !== null) {
+            $submitteddata['category'] = $category->id . ',' . $quizcontext->id;
+            self::mock_submit($submitteddata);
+        }
         parent::__construct(new \moodle_url('/'), $fakequestion, $category, $contexts);
     }
 
@@ -102,7 +106,7 @@ final class editform_test_class extends \qtype_stack_edit_form {
  */
 final class editform_test extends \advanced_testcase {
     // phpcs:ignore moodle.Commenting.MissingDocblock.MissingTestcaseMethodDescription
-    protected function get_form($questiontext, $specificfeedback) {
+    protected function get_form($questiontext, $specificfeedback, $submitteddata = null) {
         $this->setAdminUser();
         $this->resetAfterTest();
         $quizgenerator = self::getDataGenerator()->get_plugin_generator('mod_quiz');
@@ -110,7 +114,7 @@ final class editform_test extends \advanced_testcase {
         // Add a quiz to the site course.
         $quiz = $quizgenerator->create_instance(['course' => $site->id, 'grade' => 100.0, 'sumgrades' => 2, 'layout' => '1,0']);
         $quizmoduleid = $quiz->cmid;
-        return new editform_test_class($questiontext, $specificfeedback, $quizmoduleid);
+        return new editform_test_class($questiontext, $specificfeedback, $quizmoduleid, $submitteddata);
     }
 
     public function test_get_input_names_from_question_text_default(): void {
@@ -142,6 +146,23 @@ final class editform_test extends \advanced_testcase {
                 \qtype_stack_edit_form::DEFAULT_SPECIFIC_FEEDBACK
             )
         );
+    }
+
+    /** A label added with a new input uses the form's default input type. */
+    public function test_new_input_with_label(): void {
+        require_once(__DIR__ . '/fixtures/test_base.php');
+        \qtype_stack_testcase::setup_test_maxima_connection($this);
+        $data = (array) \test_question_maker::get_question_form_data('stack', 'test1');
+        $originaltext = $data['questiontext']['text'];
+        $data['questiontext']['text'] .= '[[inputlabel input="ans2"]]Value[[/inputlabel]]'
+            . '[[input:ans2]][[validation:ans2]]';
+        $form = $this->get_form($originaltext, $data['specificfeedback']['text'], $data);
+        $submitted = (array) $form->get_submitted_data();
+        $this->assertSame('algebraic', $submitted['ans2type']);
+        $errors = $form->validation($submitted, []);
+        $this->assertArrayNotHasKey('questiontext', $errors, json_encode($errors));
+        // A newly added input still needs its model answer before it can be saved.
+        $this->assertArrayHasKey('ans2modelans', $errors);
     }
 
     public function test_text_format(): void {

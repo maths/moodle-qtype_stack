@@ -461,7 +461,8 @@ class stack_matrix_input extends stack_input {
                 $name = $fieldname . '_sub_' . $i . '_' . $j;
                 $html   = html_writer::empty_tag(
                     'input',
-                    array_merge(['type' => 'text', 'id'  => $name, 'name'  => $name, $field => $val], $attr)
+                    array_merge(['type' => 'text', 'id'  => $name, 'name'  => $name, $field => $val], $attr,
+                        $this->input_label_attributes($name, $i + 1, $j + 1))
                 );
                 $cellattributes = [];
                 if (in_array($j + 1, $this->columnseparators, true)) {

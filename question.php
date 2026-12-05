@@ -2545,7 +2545,10 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             'static string extractor' => $map,
         ];
         $ct = castext2_evaluatable::make_from_source($questiontext, '/qt');
-        if (!$ct->get_valid($questiontextformat, $ctoptions, $sec)) {
+        if (!$ct->get_valid($questiontextformat, $ctoptions + ['input-label-types' =>
+                array_map(static function ($input) {
+                    return preg_replace('/^stack_(.*)_input$/', '$1', get_class($input));
+                }, $inputs)], $sec)) {
             throw new stack_exception('Error(s) in question-text: ' . implode('; ', $ct->get_errors(false)));
         } else {
             $cc['castext-qt'] = $ct->get_evaluationform();

@@ -41,7 +41,7 @@ Notes:
 
 A single validator function can be re-used on multiple inputs within a single question. If you regularly copy validator functions from question to question please consider contributing this as a function to the core of STACK (see below for details). We expect to collect and support regularly used validators in future.
 
-Validator functions basically test for a particular property.  Validator functions can be re-used to create an answer test. See the documentation on [`ATValidtor`](../Authoring/Answer_Tests/Other.md).
+Validator functions basically test for a particular property.  Validator functions can be re-used to create an answer test. See the documentation on [`ATValidator`](../Authoring/Answer_Tests/Other.md).
 
 ## Combining validators
 
@@ -75,7 +75,7 @@ If any validator throws an error then the student's answer is invalid.  E.g. usi
 
 ## Supported validators
 
-The Maxima code is stored in the sourcecode in `stack/maxima/validator.mac`, e.g. on [github](https://github.com/maths/moodle-qtype_stack/blob/master/stack/maxima/validator.mac).
+The Maxima code is stored in the source code in `stack/maxima/validator.mac`, e.g. on [GitHub](https://github.com/maths/moodle-qtype_stack/blob/master/stack/maxima/validator.mac).
 
 ### Contributing validators to the core of STACK {#contributing}
 
@@ -83,7 +83,7 @@ When you regularly find yourself testing for particular properties, and copying 
 
 You can [post your suggestion on the project's GitHub site](https://github.com/maths/moodle-qtype_stack/issues) or [submit code directly as a pull request](https://github.com/maths/moodle-qtype_stack/pulls).
 
-## Improving validation feedback messages.
+## Improving validation feedback messages
 
 It is possible to include the student's answer, or part of the answer, in the validation feedback. This needs more work, of course.
 
@@ -91,7 +91,7 @@ The validator must return a string.  One way to include the student's answer in 
 
     sconcat("User-defined functions are not permitted in this input. In your answer ", stack_disp(op1, "i"), " appears to be used as a function. ")
 
-Another option is to use the `castext` function.  Note, that the castext function has to be used only at the top level.  An example is given in the next section on language support.  You cannot currently return the result of multiple `castext` calls in a concatenated string.
+Another option is to use the `castext` function.  Note that the castext function has to be used only at the top level.  An example is given in the next section on language support.  You cannot currently return the result of multiple `castext` calls in a concatenated string.
 
 An example of how to construct such a validator is `validate_nofunctions` in the contributed validators.
 
@@ -159,16 +159,17 @@ To forbid the underscore character in a student's input.
 It is common to want to share validators between questions.  It would also be very helpful to contribute commonly used validator functions back to the STACK project.  To include a validator in more than one question you could post your validator function publicly.
 
 1. Get the validator function working reliably in your question, locally.
-2. Add the maxima function to this file, [`https://github.com/maths/moodle-qtype_stack/blob/master/stack/maxima/contrib/validators.mac`](https://github.com/maths/moodle-qtype_stack/blob/master/stack/maxima/contrib/validators.mac) or another file, preferably contributing to the STACK project.
+2. Add the Maxima function to this file, [`https://github.com/maths/moodle-qtype_stack/blob/master/stack/maxima/contrib/validators.mac`](https://github.com/maths/moodle-qtype_stack/blob/master/stack/maxima/contrib/validators.mac) or another file, preferably contributing to the STACK project.
 3. Add documentation and comprehensive test cases (please!) to let other people know what the validator is intended to do, and to help ensure behaviour remains stable.
 4. Include the [optional validators within the cas logic](../Authoring/Inclusions.md#inclusions-within-cas-logic) with either of the following
 
     stack_include("https://raw.githubusercontent.com/maths/moodle-qtype_stack/master/stack/maxima/contrib/validators.mac");
     stack_include_contrib("validators.mac");
 
-Note the url `https://raw.githubusercontent.com/` is used to include the raw content of this file.
+Note the URL `https://raw.githubusercontent.com/` is used to include the raw content of this file.
 
-Including external content always poses a minor additional security risk.  In this case (1) the content is included and then subject to the same checks as if you had typed it yourself, and (2) the developers will take the same care in accepting contributions to the master branch as they do with the existing code base.
+!!! note "Security"
+    Including external content always poses a minor additional security risk.  In this case (1) the content is included and then subject to the same checks as if you had typed it yourself, and (2) the developers will take the same care in accepting contributions to the master branch as they do with the existing code base.
 
 ### Example: forbid underscores in an input
 
@@ -188,10 +189,48 @@ Create a new question.
 
 As above, include the contributed validators.  Use the extra option `validator:validate_nofunctions` in the input.
 
+### Validators for linear algebra {#linear-algebra}
+
+Linear algebra answers are often graded by a property rather than compared with one fixed answer: a vector is an eigenvector, a set of vectors is a basis, a formula defines a linear map.  A property test may hold for an answer the student should not be allowed to give.  For example, `eigenvectorp(matrix([t],[t]), matrix([2,1],[1,2]))` is `true`, and so is the same test with `%i` in place of `t`.  So a student who enters a parameter, or a complex number in a real question, can get full marks.  These validators reject such answers as invalid, with a message, before any marking takes place.
+
+Include the contributed validators as above.  The validators which take no other argument are used directly, e.g. `validator:validate_nummat`.
+
+| Validator | Accepts |
+| --- | --- |
+| `validate_nummat` | a matrix of real numbers |
+| `validate_nummat_c` | a matrix of numbers, possibly complex |
+| `validate_ratmat` | a matrix of integers and fractions |
+| `validate_numset`, `validate_numset_c` | a set of numbers, e.g. eigenvalues; `{}` is valid |
+| `validate_numlist`, `validate_numlist_c` | a list of numbers; `[]` is valid |
+
+The others need a size or a list of variables, and a validator takes only one argument.  Define your own validator in the question variables which supplies it, e.g.
+
+    stack_include_contrib("validators.mac");
+    validate_vecset3(ex) := validate_vecset(ex, 3);
+    validate_x3(ex) := validate_vars(ex, [x1, x2, x3]);
+
+and use `validator:validate_vecset3` in the input.
+
+| Validator | Accepts |
+| --- | --- |
+| `validate_vecset(ex, n)`, `validate_vecset_c(ex, n)` | a set of column vectors `c(...)` with `n` entries, e.g. a basis: `{c(1,2,3), c(4,5,6)}`; `{}` is valid |
+| `validate_veclist(ex, n)`, `validate_veclist_c(ex, n)` | a list of column vectors, when the order matters: `[c(1,2,3), c(4,5,6)]`; `[]` is valid |
+| `validate_vars(ex, vars)`, `validate_vars_c(ex, vars)` | an expression using only the variables in the list `vars`, e.g. one component of a linear map |
+| `validate_poly(ex, vars)`, `validate_poly_c(ex, vars)` | a polynomial in the variables in the list `vars` |
+
+Notes:
+
+1. The plain versions require real numbers: they reject `i`, and anything which simplifies to a non-real number such as `sqrt(-4)`.  The `_c` versions allow complex numbers.  Use the plain versions whenever the field is \(\mathbb{R}\): `listofvars(%i)` is `[]`, so checking for variables alone does not reject `i`.
+2. Validators run with `simp:false`.  These validators look for variables in the unsimplified answer, so `0*t` is rejected even though it simplifies to `0`.
+3. For a single number use the [numerical input](../Authoring/Inputs/Numerical_input.md) with the option `realnum` rather than a validator.
+4. A vector may be entered as `c(...)` or `column_vector(...)`.  To convert a set or list of vectors to a list of lists, for example for `lin_indp`, use `map(lambda([v], list_matrix_entries(vec_convert(v))), listify(ans1))`.  A set is put into canonical order, so do not rely on the order of its elements.
+5. For variables with numerical subscripts, such as `x1`, also use the input option `consolidatesubscripts`, so that a student's `x_1` is accepted as `x1`.
+6. Add a question test with an invalid answer, e.g. `{c(1,t,0)}`, to check that the validator is in place.
+
 # Validators and Maxima timeouts
 
 Users have reported that in some circumstances, questions using bespoke validators run into seemingly unrelated Maxima timeouts. Examples of this behaviour are discussed in [Issue #1211](https://github.com/maths/moodle-qtype_stack/issues/1121) and on the [Zulip Community chat](https://stack-assessment.zulipchat.com/#narrow/channel/384532-question-troubleshooting/topic/Bespoke.20Validators.20and.20maxima.20timeouts).
 
 It seems that this behaviour is related to calculus functions like `limit` and `integrate` in the question variables, independent of what the validator does. As a workaround, it often helps to forcefully evaluate such expressions using `ev(..., simp)`, e.g. try `c : ev(int(e^(s*x),x,0,1), simp);` instead of `c : int(e^(s*x),x,0,1);`.
 
-Also, Maxima was originally designed as desktop software and it has an "interactive mode" somewhat hard-wired into the core code.  Try `integrate(x^n,x)` in a blank Maxima desktop session for an example.  The interactive mode has it's place, but if a validator uses one of the functions which has an interactive mode, and the student triggers this behaviour, then there will be a timeout.  We have looked at switching this off, but that's not completely possible.  This is another possible source of issues.
+Also, Maxima was originally designed as desktop software and it has an "interactive mode" somewhat hard-wired into the core code.  Try `integrate(x^n,x)` in a blank Maxima desktop session for an example.  The interactive mode has its place, but if a validator uses one of the functions which has an interactive mode, and the student triggers this behaviour, then there will be a timeout.  We have looked at switching this off, but that's not completely possible.  This is another possible source of issues.

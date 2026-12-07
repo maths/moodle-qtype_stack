@@ -1,6 +1,6 @@
 # Free text input
 
-At it's core, STACK provides input boxes into which students can type algebraic expressions. The "equivalence reasoning" input type extends this, allowing multi-line input but that's also limited to algebraic expressions. What's missing is the facility to type a complete mathematical argument.
+At its core, STACK provides input boxes into which students can type algebraic expressions. The "equivalence reasoning" input type extends this, allowing multi-line input but that's also limited to algebraic expressions. What's missing is the facility to type a complete mathematical argument.
 
 The free-text input allows students to type a complete mathematical argument.  By default:
 
@@ -38,7 +38,7 @@ or
 
 Help with how to embed calculations can be given by `[[commonstring key="free_text_calc"/]]` (Since teachers can't type `{@...@}` into the question text without it being treated as castext, `[[commonstring key="free_text_calc_min"/]]` is just `{@...@}`.)
 
-There is also [documentation for students](../../Students/Free_text.md).
+There is also [documentation for students](../../Students/Free_text_AsciiMath_intro.md).
 
 ### CSS Style
 

@@ -421,3 +421,19 @@ block([s0:simp, s1], simp:true, ATEqualComAssRules(x+1, 1+x, [comAdd]), s1:simp,
 true$
 block([s0:simp, s1], simp:true, equals_commute_associate(x+1, 1+x), s1:simp, simp:s0, s1);
 true$
+
+/* The ntrigloc rules on sin, cos, ... must not stop them being constant operators. */
+constantp(cos(2));
+true$
+constantp(sin(%pi/7));
+true$
+constantp(tan(sqrt(2))+sec(1)+csc(1)+cot(1));
+true$
+constantp(cos(x));
+false$
+polynomialp(z^2-2*cos(2)*z+1, [z]);
+true$
+polynomialp(z^2-2*cos(z)*z+1, [z]);
+false$
+errcatch(cos(x) := 1);
+[]$

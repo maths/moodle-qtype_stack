@@ -1,0 +1,301 @@
+{
+    "about": "Significant changes in STACK's functionality, for AI agents. Fields: id (permanent, kebab-case); type (feature: new functionality; fix: a defect corrected, or while version is empty a known defect; change: existing behaviour altered on purpose, so questions may need editing); description (the nature of the change, not the code; Markdown); workaround (how to get the right behaviour on a STACK without the change, or empty; Markdown); issue (the GitHub issue number at https://github.com/maths/moodle-qtype_stack/issues, or null); version ($plugin->version of the first release with the change, \"master\" when it is on the master branch but not yet in a release, \"dev\" when it is on the dev branch only, or empty when it is not yet made). Compare version with the installed STACK's $plugin->version: the change is present when the installed version is at least this one. A change to contributed Maxima code (stack/maxima/contrib) or CASText templates marked \"master\" is also available, on any version, to questions that load the file with stack_include_contrib (contrib://) or template://, which fetch it from master on GitHub, once the question is compiled again (saving the question, or cli/clearcascache.php); contribl:// and templatel:// read the installed copy, so compare the version. Releases are made from dev, and merging master into dev brings master's entries with them, so read the copy on the dev branch, which lists every change made after the installed release. Entries begin with 4.14.0. Render as release notes with cli/changelog.php.",
+    "changes": [
+        {
+            "id": "question-metadata",
+            "type": "feature",
+            "description": "Questions can carry [metadata](https://docs.stack-assessment.org/en/Authoring/Metadata/).",
+            "workaround": "",
+            "issue": 1711,
+            "version": "2026101500"
+        },
+        {
+            "id": "asciimath-2-5-1",
+            "type": "feature",
+            "description": "ASCIIMath updated to version 2.5.1 (May 2026).",
+            "workaround": "",
+            "issue": null,
+            "version": "2026101500"
+        },
+        {
+            "id": "freetext-errors",
+            "type": "feature",
+            "description": "The free-text input reports errors, using stdin/stdout/stderr as a model for filter and extractor functions.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026101500"
+        },
+        {
+            "id": "import-authoring-failures",
+            "type": "change",
+            "description": "Authoring failures count as XML import errors, so \"Stop on error\" rejects an invalid upload before anything is written. Explicit repair imports keep broken diagnostics without changing Moodle's version status.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026101500"
+        },
+        {
+            "id": "matrixparens-consistent",
+            "type": "feature",
+            "description": "The brackets displayed for `matrix`, `c` and `r` are controlled consistently by the question-wide `matrixparens` option. Contributed by Oleksandr Kulkov.",
+            "workaround": "",
+            "issue": 1848,
+            "version": "2026101500"
+        },
+        {
+            "id": "augmented-matrix-input",
+            "type": "feature",
+            "description": "Fixed-size matrix inputs can show an augmented matrix grid, and fixed and variable-size matrix inputs accept augmented model answers.",
+            "workaround": "",
+            "issue": 1850,
+            "version": "2026101500"
+        },
+        {
+            "id": "matrix-library-core",
+            "type": "feature",
+            "description": "The matrix library moved into core STACK, with generated documentation and tests. The contributed package remains available for older installations.",
+            "workaround": "On an older STACK, include the contributed matrix package.",
+            "issue": null,
+            "version": "2026101500"
+        },
+        {
+            "id": "stackjson-parse-linear",
+            "type": "fix",
+            "description": "`stackjson_parse()` parses in one pass, so its time grows linearly with the length of the JSON (it was quadratic: about 1 s for the state of a moderate JSXGraph sketch, called again in every PRT). The result no longer depends on `simp`, a number at the top level is parsed, and malformed input gives `und`.",
+            "workaround": "",
+            "issue": 1898,
+            "version": "2026101500"
+        },
+        {
+            "id": "make-list-of-lists-sets",
+            "type": "fix",
+            "description": "`make_list_of_lists` returned a set of vectors unchanged instead of a list of lists, and gave no `[]` for `{}`. `lin_indp` and `subspace_equivp` did not accept an empty collection (`[]`, `{}`, `ntuple()`, `span()`) as the basis of the zero space.",
+            "workaround": "Convert each vector with `list_matrix_entries(vec_convert(v))`, mapped over `listify` of the set, and handle the empty set in its own PRT node rather than passing `[]` to the library.",
+            "issue": 1901,
+            "version": "2026101500"
+        },
+        {
+            "id": "eigenvectorp-three-arguments",
+            "type": "fix",
+            "description": "The three-argument form of `eigenvectorp` compared unexpanded forms, so it could return false for a true eigenvector with an irrational eigenvalue, such as `(1+sqrt(5))/2`. The two-argument form was correct.",
+            "workaround": "Test that `ratsimp(radcan(M.v - L*v))` is the zero matrix, and reject the zero vector separately.",
+            "issue": 1903,
+            "version": "2026101500"
+        },
+        {
+            "id": "numerical-input-realnum",
+            "type": "feature",
+            "description": "The numerical input has an option `realnum`, which accepts any real number and rejects complex numbers such as `i` or `sqrt(-4)`. Before it, no option asked for \"any real number\".",
+            "workaround": "A validator defined in the question variables which rejects an answer containing a variable, or `%i` after simplification.",
+            "issue": 1911,
+            "version": "2026101500"
+        },
+        {
+            "id": "matrix-display-lambda",
+            "type": "fix",
+            "description": "Displaying an unevaluated `matrix(w)` whose arguments are not lists, as in the body of a lambda stored in a question variable, raised an error, and every CAS call in the question then failed with a timeout.",
+            "workaround": "Write `apply(matrix, [w])` in place of `matrix(w)` inside a lambda stored in a question variable.",
+            "issue": 1912,
+            "version": "2026101500"
+        },
+        {
+            "id": "agents-files",
+            "type": "feature",
+            "description": "`AGENTS.md` and `agents/stack_essentials.md` support LLM authoring tools.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "vectors-evaluate-to-vector-ops",
+            "type": "change",
+            "description": "Once `stack_linear_algebra_declare(true)` has been called, as every linear algebra library does, `c(...)` and `r(...)` evaluate to `column_vector(...)` and `row_vector(...)`. Code which tests the operator of a vector by name, such as `safe_op(v) = \"c\"`, is now always false. Run the bulk tester after upgrading.",
+            "workaround": "Test for `\"column_vector\"` or `\"row_vector\"`; to run on both older and newer versions, accept either name.",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "stackversion-required",
+            "type": "change",
+            "description": "Every question must have a version number in `<stackversion>`. A question without one, or with something other than a version number, has an upgrade error: the question dashboard reports it, and the bulk tester and the API's test route do not run its tests. Saving the question in the editing form stamps the site's version. See [the STACK version stamp](https://docs.stack-assessment.org/en/Moodle/Import_Export/#the-stack-version-stamp).",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "stackversion-newer-warning",
+            "type": "feature",
+            "description": "A question whose version number is newer than the site's STACK gives a warning on the question dashboard and in the bulk tester. The API's test route returns it in a new `warnings` field, so it does not count as an error.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "complex-vector-functions",
+            "type": "fix",
+            "description": "The linear algebra functions used the real dot product on complex vectors, so orthogonality, unitarity, norms and projections (`orth_matrixp`, `orthonormal_columnsp`, `orthogonal_columnsp`, `proj`, `orthogonalize`, `normalize`, `projection_matrix`, `mat_solve`) were wrong on complex data. `orthonormal_columnsp` was also false on every single column, real or complex.",
+            "workaround": "On complex data, test orthonormality and unitarity with the conjugate transpose: `ratsimp(radcan(rectform(ctranspose(M) . M)))` against the identity. A single column's `ctranspose(B) . B` is a number: compare it with `1`, not `ident(1)`.",
+            "issue": 1944,
+            "version": "2026111800"
+        },
+        {
+            "id": "atset-algebraic-equivalence",
+            "type": "fix",
+            "description": "`ATSet` (reached from `ATAlgEquiv` when both arguments are sets) and `ATSets` compared simplified elements structurally, so equal elements written differently, such as `1/2+sqrt(5)/2` and `(1+sqrt(5))/2`, were not identified. They now compare pairs with `algebraic_equivalence`.",
+            "workaround": "Compare the sets element by element in both directions with `algebraic_equivalence` in the feedback variables, and test the boolean in the node.",
+            "issue": 1931,
+            "version": "2026111800"
+        },
+        {
+            "id": "answertests-teacher-only",
+            "type": "change",
+            "description": "The security map lists the answer-test functions, such as `ATAlgEquiv`, as available to teachers only. Behaviour is unchanged: they were already unavailable to students.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "maxima-error-reporting",
+            "type": "feature",
+            "description": "When Maxima stops at an error of its own, such as a syntax error, before returning any results, STACK reports \"CAS failed to return any data because Maxima reported an error\", followed by Maxima's message. Previously this was reported as a timeout.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "jsxgraph-1-14-3",
+            "type": "feature",
+            "description": "JSXGraph updated to 1.14.3.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "test-empty-answernote",
+            "type": "change",
+            "description": "A question test which omits the expected answer note fails with \"Expected result is empty\", rather than expecting the note `1-0-T`, which no tree produces. This applies to Moodle's import and to the API.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "test-matrix-invalid-null",
+            "type": "fix",
+            "description": "A question test which enters an invalid value in a matrix input and expects `NULL` no longer fails as \"Empty question tests are not permitted!\" when the input does not require verification.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "decimal-comma-textarea",
+            "type": "fix",
+            "description": "With a comma as the decimal separator, a textarea input with \"Check the type of the response\" set failed to validate when the teacher's answer was a list of equations, and the equivalence reasoning input's `firstline` option accepted a wrong first line. Validation now writes the teacher's answer as a student types it before splitting it into lines.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "decimal-comma-firstline-hint",
+            "type": "fix",
+            "description": "With a comma as the decimal separator, the equivalence reasoning input's `firstline` syntax hint wrote a decimal with a point, so the pre-filled line was invalid. It now uses the question's decimal separator.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "answertests-restore-simp",
+            "type": "fix",
+            "description": "The answer tests `Int`, `Antidiff`, `AddConst`, `Diff` and `EqualComAssRules` no longer change the value of `simp` when they return. `simp:false` could leak out of them when one was called directly in the feedback variables; inside a PRT `simp` was already local, so marking is unchanged.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "placeholders-refused",
+            "type": "change",
+            "description": "The editing form and import refuse `[[feedback:...]]` and `[[validation:...]]` placeholders in the general feedback, question note and question description, and `[[validation:...]]` in the specific feedback. Previously only `[[input:...]]` placeholders were caught, and each was reported three times.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "import-repeated-test-numbers",
+            "type": "fix",
+            "description": "Importing a question whose tests repeat a test-case number keeps every test: the later one gets the next free number, with a warning. Previously it silently replaced the earlier test.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "algequiv-denest-radicals",
+            "type": "fix",
+            "description": "`ATAlgEquiv` missed many denestable nested radicals, such as `sqrt(19+6*sqrt(10))` against `3+sqrt(10)`, because `algebraic_equivalence` applied `radcan` before `sqrtdenest`. It now denests to a fixed point first. Radicals nested three deep are not covered.",
+            "workaround": "Apply `sqrtdenest` to both sides before comparing them.",
+            "issue": 1966,
+            "version": "2026111800"
+        },
+        {
+            "id": "sqrtdenest-teacher",
+            "type": "feature",
+            "description": "`sqrtdenest` is available in teachers' code.",
+            "workaround": "",
+            "issue": null,
+            "version": "2026111800"
+        },
+        {
+            "id": "student-readable-variables-warning",
+            "type": "feature",
+            "description": "A question variable whose name students are allowed to type (an `s` entry in `stack/cas/security-map.json`, such as `nu`, `mu` or `phi`) lets a student who types the name read its value. The editing form now warns of such names, the bulk tester lists the question as failing validation, and the API's test route runs none of its tests.",
+            "workaround": "Check each question variable's name against `stack/cas/security-map.json` and rename any with an `s` entry (`nu1`, `muv`).",
+            "issue": 1970,
+            "version": "2026111800"
+        },
+        {
+            "id": "docs-admonitions",
+            "type": "feature",
+            "description": "The copy of the docs inside Moodle displays admonitions (`!!! warning` and so on) as styled boxes, as the docs site does, rather than as code.",
+            "workaround": "",
+            "issue": null,
+            "version": "master"
+        },
+        {
+            "id": "vector-operator-upgrade-check",
+            "type": "feature",
+            "description": "In questions last edited before STACK 4.15.0 (2026111800) which use the linear algebra functions, the question dashboard and the bulk tester report code which tests for the vector operators `c` or `r` (`vectors-evaluate-to-vector-ops`).",
+            "workaround": "",
+            "issue": 1917,
+            "version": "dev"
+        },
+        {
+            "id": "linear-algebra-validators",
+            "type": "feature",
+            "description": "The contributed validators include [validators for linear algebra](https://docs.stack-assessment.org/en/CAS/Validator/#linear-algebra), which reject a parameter, or a complex number in a real question, before marking: matrices, sets and lists of numbers, sets and lists of column vectors, expressions in given variables, and polynomials, each with a `_c` version that allows complex numbers.",
+            "workaround": "Write the validator in the question variables.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "include-block-locals",
+            "type": "fix",
+            "description": "STACK counted the block locals and loop variables of code brought in by `stack_include` as names the question assigns, so every question including `matrix.mac` (which has a local `scalarmatrixp`) was warned that students may type a variable the question uses.",
+            "workaround": "The warning is harmless for `scalarmatrixp` and can be ignored.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "ntrig-constantp",
+            "type": "fix",
+            "description": "The trigonometric rules loaded since 2026111800 made Maxima stop treating `sin`, `cos`, `tan`, `cot`, `sec` and `csc` as mathematical functions, so `constantp(cos(2))` was false, and `polynomialp` rejected a polynomial whose coefficients contain trigonometric values of constants.",
+            "workaround": "Give `polynomialp` its own coefficient test: `polynomialp(p, [z], lambda([t], freeof(z, t)))`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "bracket-before-castext-block",
+            "type": "fix",
+            "description": "A `[` immediately before a CASText block stops the block being recognised: `\\[[[if ...]]` fails to parse, and `\\[[[input:ans1]]\\]` parses as raw text, so the input silently disappears. The same holds for every block with a closing tag.",
+            "workaround": "Never write `[` directly before `[[`: put a space between them, as in `\\[ [[if ...]]`. The space can stay after the fix.",
+            "issue": 1965,
+            "version": ""
+        }
+    ]
+}

@@ -15,6 +15,9 @@ For convenience, `c(...)` and `r(...)` are aliases for column and row vectors. E
 adding `stack_linear_algebra_declare(true)` to the question variables. For example, `c(1,2,3)`
 then evaluates to `column_vector(1,2,3)`. Contributed libraries that previously enabled this
 notation continue to enable the aliases for existing questions.
+Code that tests the operator of a student's vector must test for the long name:
+`safe_op(c(1,2,3))` is `"column_vector"`, not `"c"`. In questions last edited before STACK 4.15.0
+(2026111800), the question dashboard and the bulk tester report tests for `"c"` or `"r"`.
 
 The aliases make longer expressions easier to enter, for example
 `c(1,2) + s*c(3,4) + t*c(5,6)` for column vectors, or
@@ -33,7 +36,7 @@ augmented matrix inputs.
 
 ## Vectors as single entities
 
-It is very useful to treat vectors as a single entity.  The vector `stackvector(a)` and the atom `a` are different, and are not considered algebraically equivalent.  While students may type in `stackvector(a)` as an answer, they are likely to type in `a`.  The teacher can either (1) add in `stackvector` ephemeral forms to the student's answer in the feedback variables using `texboldatoms` or (2) remove all `stackvector` forms from the teacher's answer by using the `destackvector(ex)` function on their answer.  In the future we may have an option in the input to apply texboldatoms to student's expressions.
+It is very useful to treat vectors as a single entity.  The vector `stackvector(a)` and the atom `a` are different, and are not considered algebraically equivalent.  While students may type in `stackvector(a)` as an answer, they are likely to type in `a`.  The teacher can either (1) add in `stackvector` ephemeral forms to the student's answer in the feedback variables using `texboldatoms` or (2) remove all `stackvector` forms from the teacher's answer by using the `destackvector(ex)` function on their answer.  In the future we may have an option in the input to apply texboldatoms to students' expressions.
 
 The display of the ephemeral form of `stackvector` is controlled by the function `stackvectortex`, e.g. you can display vectors differently using the following examples.
 

@@ -202,8 +202,10 @@ class TestController {
             }
         }
 
-        // If we don't have any tests, check to see if the model answers give a score of 1.
-        if (count($testcases) === 0 && count($question->prts) > 0) {
+        // When a question has inputs but no saved tests,
+        // run an unsaved test using the model answers. This also checks input-only
+        // questions, which need not contain a PRT.
+        if ($testcases === [] && $question->inputs !== []) {
             $inputs = [];
             foreach ($question->inputs as $inputname => $input) {
                 $inputs[$inputname] = $input->get_teacher_answer_testcase();

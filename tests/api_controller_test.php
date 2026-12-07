@@ -608,6 +608,26 @@ final class api_controller_test extends qtype_stack_testcase {
         $this->assertEquals(1, $results->results->noseed->passes);
     }
 
+    public function test_test_controller_default_test_runs_for_input_only_question(): void {
+        $xml = preg_replace(
+            '#\s*<prt>.*?</prt>#s',
+            '',
+            stack_api_test_data::get_question_string('test3')
+        );
+        $xml = str_replace('[[feedback:prt1]]', '', $xml);
+        $this->requestdata['questionDefinition'] = $xml;
+
+        $tc = new TestController();
+        $tc->__invoke($this->request, $this->response, []);
+
+        $results = $this->output;
+        $this->assertFalse($results->isupgradeerror);
+        $this->assertFalse($results->istests);
+        $this->assertSame(1, $results->results->noseed->passes);
+        $this->assertSame(0, $results->results->noseed->fails);
+        $this->assertCount(1, get_object_vars($results->results->noseed->outcomes));
+    }
+
     public function test_test_controller_repairs_missing_prt_next_node_and_runs_tests(): void {
         $this->requestdata['questionDefinition'] = str_replace(
             '<truenextnode>-1</truenextnode>',

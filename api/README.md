@@ -236,11 +236,11 @@ Example result object:
 }
   ```
 
-If a question has no tests, a default test will be run to check if the model answers return a score of 1.
+If a question has no tests but has inputs, a default test will be run to check the model answers. Where the question has PRTs, the test expects every PRT to return a score of 1.
 
 #### Interpreting `/test` results in automated question authoring
 
-An HTTP success or positive `passes` count does **not** establish that author-supplied question tests ran. The `istests` field indicates whether explicit test cases were loaded. If no test cases are supplied and the question has PRTs, the API runs a fallback check: it enters the teacher's answers and expects full marks from every PRT. This does not check how other answers are graded. With no test cases and no PRTs, nothing runs, and `passes` and `fails` are both 0.
+An HTTP success or positive `passes` count does **not** establish that author-supplied question tests ran. The `istests` field indicates whether explicit test cases were loaded. If no test cases are supplied and the question has inputs, the API runs an unsaved fallback check using the teacher's answers. Where the question has PRTs, it expects full marks from every PRT. This does not check how other answers are graded. With neither test cases nor inputs, nothing runs, and `passes` and `fails` are both 0.
 
 The following **suggested client-side reporting labels are not fields returned by the API**. The first four examples correspond to cases in the existing [API controller tests](../tests/api_controller_test.php); they are not results of a new API run. The fifth is the early return in `api/controller/TestController.php` for a random question without deployed seeds.
 

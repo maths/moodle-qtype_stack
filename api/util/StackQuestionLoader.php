@@ -1464,10 +1464,12 @@ class StackQuestionLoader {
         $warnings = [];
         $graph = new \stack_abstract_graph();
         foreach ($prtdata->nodes as $node) {
-            foreach ([
-                'true' => $node->truenextnode,
-                'false' => $node->falsenextnode,
-            ] as $branch => $nextnode) {
+            foreach (
+                [
+                    'true' => $node->truenextnode,
+                    'false' => $node->falsenextnode,
+                ] as $branch => $nextnode
+            ) {
                 if ($nextnode != -1 && !array_key_exists((int) $nextnode, $prtdata->nodes)) {
                     $warnings[] = \stack_string('missingnextnode', [
                         'type' => ucfirst($branch),
@@ -1711,7 +1713,7 @@ class StackQuestionLoader {
             throw $nonstackerror;
         }
         $plaindata = self::xml_to_array($xmldata);
-        // xml_to_array() represents an empty <question> element as an empty string. The
+        // NB: xml_to_array() represents an empty <question> element as an empty string. The
         // difference API treats that as a question with no explicitly supplied fields.
         if (!is_array($plaindata['question'])) {
             $plaindata['question'] = [];

@@ -271,7 +271,8 @@ final class api_stackquestionloader_test extends qtype_stack_testcase {
 
     public function test_question_loader_collects_files_from_all_text_fields(): void {
         $xml = $this->get_minimal_question_xml(
-            '<questiontext><text>[[input:ans1]] [[validation:ans1]]</text><file name="questiontext.txt">cXRleHQ=</file></questiontext>' .
+            '<questiontext><text>[[input:ans1]] [[validation:ans1]]</text>' .
+            '<file name="questiontext.txt">cXRleHQ=</file></questiontext>' .
             '<generalfeedback><text></text><file name="generalfeedback.txt">Z2ZlZWRiYWNr</file></generalfeedback>' .
             '<specificfeedback><text></text><file name="specificfeedback.txt">c2ZlZWRiYWNr</file></specificfeedback>' .
             '<questionnote><text></text><file name="questionnote.txt">bm90ZQ==</file></questionnote>' .
@@ -1025,6 +1026,9 @@ XML;
         $this->assertCount(1, $question->prts['prt1']->get_nodes_summary());
     }
 
+    /**
+     * Placeholder test set up
+     */
     public static function invalid_input_placeholder_provider(): array {
         return [
             'missing validation placeholder' => ['[[input:ans1]]', '[[validation:ans1]]'],
@@ -1035,6 +1039,7 @@ XML;
     }
 
     /**
+     * Placeholder test
      * @dataProvider invalid_input_placeholder_provider
      */
     public function test_question_loader_validates_input_placeholders(string $placeholders, string $message): void {
@@ -1569,6 +1574,9 @@ XML;
         StackQuestionLoader::loadXML($xml, true);
     }
 
+    /**
+     * CAS check test ste up
+     */
     public static function invalid_question_text_field_provider(): array {
         return [
             'specific feedback CASText' => ['specificfeedback', '$$x$$', 'are not permitted'],
@@ -1610,6 +1618,7 @@ XML;
     }
 
     /**
+     * Validation test
      * @dataProvider invalid_question_text_field_provider
      */
     public function test_question_loader_validates_question_text_fields(
@@ -1648,7 +1657,7 @@ XML;
         StackQuestionLoader::loadXML($xml, true);
     }
 
-    public function test_question_loader_test_route_accepts_missing_input_teacher_answers_without_strict_moodle_compatibility(): void {
+    public function test_question_loader_test_route_accepts_missing_input_teacher_answers_without_strict_compatibility(): void {
         $xml = $this->get_minimal_question_xml(
             '<questiontext><text>[[input:ans1]] [[validation:ans1]]</text></questiontext>' .
             '<input><name>ans1</name></input>'

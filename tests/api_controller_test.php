@@ -640,18 +640,24 @@ final class api_controller_test extends qtype_stack_testcase {
 
         $this->requestdata['questionDefinition'] = '<quiz><question type="stack"></question></quiz>';
         $dc->__invoke($this->request, $this->response, []);
-        $this->assertTrue(property_exists($this->output->useddefaults, 'hidden'));
-        $this->assertEquals('Default', $this->output->useddefaults->name);
+        $useddefaults = $this->output->useddefaults;
+        $this->assertEqualsCanonicalizing(['question', 'input', 'prt'], array_keys((array) $useddefaults));
+        $this->assertIsObject($useddefaults->question);
+        $this->assertIsObject($useddefaults->input);
+        $this->assertIsObject($useddefaults->prt);
+        $this->assertFalse(property_exists($useddefaults, 'qtest'));
+        $this->assertTrue(property_exists($useddefaults->question, 'hidden'));
+        $this->assertEquals('Default', $useddefaults->question->name);
         $this->assertEquals(
             '<p>Default question</p><p>[[input:ans1]] [[validation:ans1]]</p>',
-            trim((string) $this->output->useddefaults->questiontext)
+            trim((string) $useddefaults->question->questiontext)
         );
-        $this->assertEquals('html', $this->output->useddefaults->questiontextformat);
-        $this->assertEquals('1', $this->output->useddefaults->defaultgrade);
-        $this->assertEquals('ans1', $this->output->useddefaults->input[0]->name);
-        $this->assertEquals('15', $this->output->useddefaults->input[0]->boxsize);
-        $this->assertEquals('prt1', $this->output->useddefaults->prt[0]->name);
-        $this->assertEquals('AlgEquiv', $this->output->useddefaults->prt[0]->node[0]->answertest);
+        $this->assertEquals('html', $useddefaults->question->questiontextformat);
+        $this->assertEquals('1', $useddefaults->question->defaultgrade);
+        $this->assertEquals('ans1', $useddefaults->input->ans1->name);
+        $this->assertEquals('15', $useddefaults->input->ans1->boxsize);
+        $this->assertEquals('prt1', $useddefaults->prt->prt1->name);
+        $this->assertEquals('AlgEquiv', $useddefaults->prt->prt1->node->{'0'}->answertest);
 
         $this->requestdata['questionDefinition'] = <<<'XML'
 <quiz>
@@ -667,19 +673,42 @@ final class api_controller_test extends qtype_stack_testcase {
 XML;
         $dc->__invoke($this->request, $this->response, []);
         $useddefaults = $this->output->useddefaults;
-        $this->assertFalse(property_exists($useddefaults, 'name'));
-        $this->assertFalse(property_exists($useddefaults, 'questiontext'));
-        $this->assertFalse(property_exists($useddefaults, 'specificfeedback'));
-        $this->assertEquals('', $useddefaults->generalfeedback);
-        $this->assertFalse(property_exists($useddefaults->input[0], 'name'));
-        $this->assertFalse(property_exists($useddefaults->input[0], 'tans'));
-        $this->assertEquals('algebraic', $useddefaults->input[0]->type);
-        $this->assertFalse(property_exists($useddefaults->prt[0], 'name'));
-        $this->assertFalse(property_exists($useddefaults->prt[0]->node[0], 'name'));
-        $this->assertFalse(property_exists($useddefaults->prt[0]->node[0], 'sans'));
-        $this->assertEquals('ta1', $useddefaults->prt[0]->node[0]->tans);
-        $this->assertFalse(property_exists($useddefaults->qtest[0], 'testcase'));
-        $this->assertEquals('', $useddefaults->qtest[0]->testinput[0]->value);
-        $this->assertEquals('', $useddefaults->qtest[0]->expected[0]->expectedanswernote);
+        $this->assertFalse(property_exists($useddefaults->question, 'name'));
+        $this->assertFalse(property_exists($useddefaults->question, 'questiontext'));
+        $this->assertFalse(property_exists($useddefaults->question, 'specificfeedback'));
+        $this->assertEquals('', $useddefaults->question->generalfeedback);
+        $this->assertFalse(property_exists($useddefaults->input->ans1, 'name'));
+        $this->assertFalse(property_exists($useddefaults->input->ans1, 'tans'));
+        $this->assertEquals('algebraic', $useddefaults->input->ans1->type);
+        $this->assertFalse(property_exists($useddefaults->prt->prt1, 'name'));
+        $this->assertFalse(property_exists($useddefaults->prt->prt1->node->{'0'}, 'name'));
+        $this->assertFalse(property_exists($useddefaults->prt->prt1->node->{'0'}, 'sans'));
+        $this->assertEquals('ta1', $useddefaults->prt->prt1->node->{'0'}->tans);
+        $this->assertFalse(property_exists($useddefaults->qtest->{'2'}, 'testcase'));
+        $this->assertEquals('', $useddefaults->qtest->{'2'}->testinput->ans1->value);
+        $this->assertEquals('', $useddefaults->qtest->{'2'}->expected->prt1->expectedanswernote);
+
+        // Missing identifiers use their defaults and report those defaults in the
+        // object identified by their effective name or test case.
+        $this->requestdata['questionDefinition'] = <<<'XML'
+<quiz>
+  <question type="stack">
+    <input><type>algebraic</type></input>
+    <prt><node><answertest>AlgEquiv</answertest></node></prt>
+    <qtest>
+      <testinput><value>ta1</value></testinput>
+      <expected><expectedscore>1</expectedscore></expected>
+    </qtest>
+  </question>
+</quiz>
+XML;
+        $dc->__invoke($this->request, $this->response, []);
+        $useddefaults = $this->output->useddefaults;
+        $this->assertEquals('ans1', $useddefaults->input->ans1->name);
+        $this->assertEquals('prt1', $useddefaults->prt->prt1->name);
+        $this->assertEquals('0', $useddefaults->prt->prt1->node->{'0'}->name);
+        $this->assertEquals('1', $useddefaults->qtest->{'1'}->testcase);
+        $this->assertEquals('ans1', $useddefaults->qtest->{'1'}->testinput->ans1->name);
+        $this->assertEquals('prt1', $useddefaults->qtest->{'1'}->expected->prt1->name);
     }
 }

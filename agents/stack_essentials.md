@@ -6,8 +6,13 @@ This document defines the essential technical requirements for STACK questions.
 It is written for AI coding agents and LLMs assisting human question authors.
 A project or authoring kit may add its own conventions on top of these.
 For an optional review of mathematical purpose, feedback and learner interaction,
-see [Question quality review](stack_question_review.md). Agree the intended use
-with the author; technical test success alone does not establish educational suitability.
+see [Question quality review](stack_question_review.md). For questions in which
+students type working or a proof, see also [Free-text inputs](stack_free_text.md);
+for drag-and-drop questions, [Drag-and-drop (Parsons) questions](stack_parsons.md).
+When STACK itself gets in the way (a defect, a missing feature, code you write
+twice), suggest the change upstream: see [Improving STACK itself](stack_upstream.md).
+Agree the intended use with the author; technical test success alone does not establish
+educational suitability.
 
 ### What a STACK question is made of
 
@@ -253,6 +258,14 @@ evaluated for each variant.
   `[[define x='...'/]]`, `[[comment]]...[[/comment]]` and
   `[[lang code='en']]...[[/lang]]` (one file per block in
   `stack/cas/castext2/blocks/`).
+- **Never write `[` directly before `[[`.** Until issue #1965 is fixed, a `[`
+  immediately before a placeholder or a block stops it being recognised.
+  `\[[[if test='...']]` fails to parse, and the question is marked broken;
+  `\[[[input:ans1]]\]` and `[[[validation:ans1]]` give no error, but are read
+  as plain text, so the input or its validation silently disappears. Put a
+  space between them: `\[ [[if test='...']]`. The space is harmless, so it can
+  stay once the issue is fixed. In Moodle XML, `<![CDATA[[[` at the start of a
+  field is not an instance: its first `[` belongs to the CDATA marker.
 
 ### Leave notes for a human in todo blocks
 
@@ -293,25 +306,30 @@ and its tags 4.8.0 or later; check the question's `<stackversion>` first.
   or a missing feature, in the STACK version the question targets, which may
   be older than the current release. Record each one in the question that
   uses it, so it can be found and removed once STACK is fixed:
-  - a todo block tagged `stack-workaround` and the issue,
-    `tags="stack-workaround, iss1234"`, naming the issue, the STACK version
+  - a todo block tagged `stack-workaround` and the defect's tag:
+    `iss1234` for GitHub issue 1234, or, while there is no issue, the `id`
+    of its entry in `agents/changelog.json` (or of your draft entry), as in
+    `tags="stack-workaround, iss1234"`. It names the defect, the STACK version
     the question targets (its `<stackversion>`), the version that fixes it if
-    known, and the code to restore;
-  - a Maxima comment, `/* iss1234 */`, on each line of the workaround in the
-    question variables, feedback variables or PRT, because a todo block
-    cannot go in Maxima code.
+    known (the entry's `version`), and the code to restore;
+  - a Maxima comment with the same tag, `/* iss1234 */`, on each line of the
+    workaround in the question variables, feedback variables or PRT, because
+    a todo block cannot go in Maxima code.
 
-  Before writing a workaround, search the project for a `stack-workaround`
-  block with the same issue and reuse its code and tag, so that every question
-  avoids the defect in the same way. If there is no issue yet, tell the user
-  and give a minimal reproduction; do not raise issues yourself. These blocks
-  are markers, not requests: leave them until the question targets a STACK
-  version with the fix, then restore the code, delete the block and the
-  comments, and re-run the question tests.
+  Before writing a workaround, read the defect's entry in
+  `agents/changelog.json`, which may give the workaround, and search the
+  project for a `stack-workaround` block with the same tag; reuse its code, so
+  that every question avoids the defect in the same way. If the defect has no
+  entry, draft one and report it upstream ([Improving STACK
+  itself](stack_upstream.md)); never raise issues yourself. These blocks are
+  markers, not requests: leave them until the question targets a STACK version
+  with the fix, then restore the code, delete the block and the comments, and
+  re-run the question tests.
 - **Recurring bespoke code.** When the same hand-written code recurs across
   questions (random generation, a validator, feedback variables, a test for a
-  property), tell the user it may belong in STACK, with an example. That is a
-  candidate improvement, not a workaround: do not tag it.
+  property), propose it as a STACK library function ([Improving STACK
+  itself](stack_upstream.md#propose-a-library-function)). That is a candidate
+  improvement, not a workaround: do not tag it.
 - **Effects.** A block does not stop validation, import, preview or the
   question tests. The editing form warns "You have un-resolved todo blocks",
   and the bulk tester reports the question as needing attention. Both are
@@ -403,6 +421,14 @@ the operation being assessed.
 that disappears when the student types; with 0 it is text the student edits.
 Keep a hint generic: never give the shape or values of the answer.
 
+**Free text.** A `freetext` input, where the student types working or a proof,
+follows its own rules. Read [Free-text inputs](stack_free_text.md)
+before using one.
+
+**Drag and drop.** A `parsons` input, linked to a `[[parsons]]` block, needs
+its own libraries, encoding and test functions. Read
+[Drag-and-drop (Parsons) questions](stack_parsons.md) before using one.
+
 **Test the validation.** For each input that relies on validation, add a test
 entering an invalid answer and expecting `NULL` (see "Test every question").
 Run it: a validator that never rejects anything looks the same as one that
@@ -455,9 +481,24 @@ integral or "find \(F\) with \(F(0)=3\)": use `AlgEquiv` there.
 
 **Numbers.**
 
-- `AlgEquiv` treats `98.9` and `989/10` as equal, but `Sets` compares
-  simplified elements exactly, so they differ there. Compare floats with
-  floats.
+- A float in question code is always an approximation. Some questions,
+  especially in science, rightly use floats. Elsewhere, Maxima works exactly:
+  don't decide an exact answer with a float, i.e. no `is(float(x) > 0)`, no
+  tolerance such as `abs(float(a - b)) < 10^(-9)`, and no numerical test
+  against an exact value. It can mark a wrong answer right. Use an exact
+  answer test, or test indirectly: compare `a - b` with `0`, check a defining
+  property exactly (substitute the answer back), or accept only rational
+  entries so that every comparison is between rationals. Note that
+  `is(x > 0)` on an irrational constant is decided numerically too: `sign`
+  falls back to a bigfloat. Keep the numerical tests for questions that ask
+  for an approximation.
+- `AlgEquiv` treats `98.9` and `989/10` as equal, but more importantly it
+  treats `1/3` and `0.333` as different: students often use floats as
+  approximations. By design, we try to encourage students to be exact (with
+  appropriate validation) and avoid floating point errors.
+- `Sets` compares simplified elements exactly, so `{98.9}` and `{989/10}` are
+  different sets, although `AlgEquiv` treats the numbers as equal.
+- Compare floats with floats, using the numerical tests.
 - `NumSigFigs`, `NumDecPlaces` and the other tests that count digits read the
   student's raw input. A test input is evaluated first, and Maxima drops
   trailing zeros from a float, so the test value `28.8000` arrives as `28.8`.
@@ -500,6 +541,19 @@ the question variables, so it follows the random values. It is evaluated with
 `simp:false`, whatever the question's setting: wrap it in `ev(..., simp)` to
 simplify it. A variable named in a test must be defined in the question
 variables; feedback variables are not in scope.
+
+STACK then submits the value as written, as though a student had typed it, and
+validates it as a student's answer (`compute_response()` in
+`stack/questiontest.php`). Arithmetic on numbers, surds and question variables
+is fine: `sqrt(val2)/sqrt(n)` and `(1+2*%i)*ta1` stay unsimplified, as a
+student might type them. A value a student could not type is invalid, the PRT
+does not run, and the test comes back with no score. The usual cases are a sum
+or product of matrices (`ident(3) - P`), a call to a function the question
+defines (`ip(u, v)`), and a call that stays unevaluated, such as a contrib
+function whose library the question does not include. Compute such a value in
+the question variables, give its name the suffix `_test`, as in
+`IminusP_test: ident(3) - P;`, and put that name in the test input. The suffix
+tells a reader that the variable exists only for the tests.
 
 - Build wrong answers from the teacher's answer, such as `ta1 + 1`, not from
   independent values, which on some seed may equal the right answer.
@@ -576,10 +630,27 @@ PRTs and tests. Write one statement per line, each ending with `;`.
   `error`, `delay` and `font` (`stack/cas/security-map.json`). Assigning one
   stops the whole block with "The expression tab is forbidden.", so no
   variant runs. Choose descriptive names that are not Maxima's.
+- Many more names, such as `rk`, `af` and `av`, are forbidden only as
+  functions. One of these is harmless as a variable (`rk: 3` is valid), but
+  defining it as a function (`rk(x) := ...`) stops the whole block with
+  "Forbidden function: rk.". Give a function you define a descriptive name
+  too.
 - A name assigned here cannot be typed by a student, unless the input lists
   it in `<allowwords>` (`is_allowed_to_read()` in
   `stack/cas/cassecurity.class.php`). So do not use a name the student needs,
   such as `c` in an integration question.
+- The exception is a name `security-map.json` already allows students to use
+  (an entry `s`, as a variable or a function). `is_allowed_to_read()` and
+  `is_allowed_to_call()` accept it before checking the question's names, so
+  **students can type the name and read the teacher's value.** After
+  `nu: rand([2,3,5]); ta1: 3*nu;` a student who types `nu` sees its value at
+  validation, and `3*nu` is marked correct on every seed. From STACK
+  2026111800 (issue #1970) the editing form warns of such names, the bulk
+  tester lists the question as failing validation, and the API's test route
+  runs none of its tests; before that there was no warning. Short names are
+  the usual cases: `mu`, `nu`, `xi`, `phi`,
+  `tr`, `np`, `nm`, `fb`, `deg`, `cf`, `sgn`, `ev`. Check each name against the
+  map and rename any with an `s` entry (`nu1`, `muv`).
 - With `<questionsimplify>` 0 the question variables are not simplified (see
   "Simplification" below).
 - Maxima's `addrow(M, r)` appends a row to a matrix; STACK's row operation
@@ -713,6 +784,13 @@ Then check:
   which of score, penalty and answer note did not match.
 - An empty `results` is not a pass. A randomised question with no deployed
   seeds is not tested at all.
+
+**Check Moodle portability too.** API testing normally permits omitted XML
+fields when the API can supply its own defaults. Before handing XML to Moodle,
+also run `/test` with `"strictMoodleCompatibility": true`; this reports
+Moodle XML-import incompatibilities and applies the import normalisations that
+can affect test results. See
+`api/API_XML_IMPORT_PARITY.md` for its precise scope.
 
 **One seed per request on STACK 4.14.0 and earlier.** In these releases the
 test route generates the variant of the first deployed seed only, and runs

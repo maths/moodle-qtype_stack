@@ -12,6 +12,8 @@ or a particular teaching method. Record those choices with the author.
 - Check what the response format provides evidence of. A correct final value
   alone may not demonstrate a method or justification. Add reasoning steps only
   when they serve the objective; avoid separately grading duplicated evidence.
+  Where the student types working or a proof, apply the checklist in
+  [Free-text inputs](stack_free_text.md#review-checklist).
 - Define the accepted answers and any required form. For non-unique tasks,
   test the defining properties rather than equality with one example: a basis
   may differ in order, scaling or choice of vectors.
@@ -92,6 +94,12 @@ and no block remains whose issue is resolved. Each `stack-workaround` block
 matches the `/* ... */` comments at its code, and the workaround is still
 needed in the STACK version the question targets. A `bulktest-` block is
 removed only once its defect is fixed and the question tests pass.
+
+Check what the review found about STACK itself: each defect worked around,
+code repeated from other questions, or documentation that misled. Each has an
+upstream suggestion drafted ([Improving STACK itself](stack_upstream.md)), and
+the review record lists them under "Upstream suggestions", or says there were
+none.
 
 After use, where access and data-handling rules permit, inspect missed response
 classes and whether feedback supports a useful revision. Turn material cases

@@ -265,7 +265,11 @@ The `POST /diff` route is used to compare a question with defaults.
 The return object:
 
 - `diff`: A YAML representation of the differences between the sent question and the API defaults.
-- `useddefaults`: A JSON object containing the default fields used by the API.
+- `useddefaults`: A JSON object containing the default fields used by the API. Non-empty
+  `question`, `input`, `prt`, and `qtest` objects are returned. `input` and `prt` are keyed by
+  name, PRT `node` objects are keyed by name, and `qtest` objects are keyed by testcase;
+  their `testinput` and `expected` objects are keyed by name. If an identifier itself was
+  defaulted, that default is included in the corresponding object.
 
 As the API fills in defaults, the diff output is all that is needed to re-send the question to the API via any route. There is a minimum definition returned by the diff route even if fields match the default. The example below is for a default question with a single input, PRT and node but fields will be shown for every input, prt and node in a more complex question.
 
@@ -460,7 +464,7 @@ To allow the stack-moodle-plugin to work standalone, some classes and functions 
 
 A basic frontend is provided at `http://localhost:3080/stack.php`. This should allow you to load the STACK sample questions and try them out. This requires API specific versions of `cors.php` and `stackjsvle.js` (to access files and create iframes) which are in the public folder.
 
-`http://localhost:3080/bulktest.php` provides a front end for selecting a folder of STACK question files and running their included tests, similar to the STACK bulk test functionality in Moodle.
+`http://localhost:3080/bulktest.php` provides a front end for selecting a folder of STACK question files and running their included tests, similar to the STACK bulk test functionality in Moodle. Select **Strict Moodle compatibility** to send `strictMoodleCompatibility: true` with every test request in that run.
 
 ### Private API demo
 

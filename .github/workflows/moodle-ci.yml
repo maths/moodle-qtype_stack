@@ -4,8 +4,6 @@ on: [push, pull_request]
 
 jobs:
   test:
-    permissions:
-      contents: read
     runs-on: ubuntu-22.04
 
     services:
@@ -55,9 +53,8 @@ jobs:
             database: 'mariadb'
             maxima: 'GCL'
             moodle-app: false
-          # Note, Moodle 4.2 will run on PHP 8.0, but we require PHP 8.1 or newer.
-          - php: '8.1'
-            moodle-branch: 'MOODLE_402_STABLE'
+          - php: '8.2'
+            moodle-branch: 'MOODLE_404_STABLE'
             database: 'pgsql'
             maxima: 'GCL'
             moodle-app: true
@@ -265,15 +262,7 @@ jobs:
       - name: PHPUnit tests
         if: ${{ matrix.moodle-branch == 'main' || matrix.moodle-branch == 'MOODLE_405_STABLE'}}
         #if: ${{ always() }}
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          tokenconfig="$RUNNER_TEMP/stack-github-token.php"
-          trap 'rm -f "$tokenconfig"; rm -rf "$RUNNER_TEMP/stack-github-key"' EXIT
-          printf '%s' "$GITHUB_TOKEN" | php plugin/tests/fixtures/setup_github_token.php "$PWD/moodle" "$tokenconfig"
-          unset GITHUB_TOKEN
-          cd moodle
-          php vendor/bin/phpunit -c phpunit-stack-github.xml --testsuite qtype_stack_testsuite
+        run: moodle-plugin-ci phpunit
 
       - name: JS unit tests
         if: ${{matrix.moodle-branch == 'MOODLE_502_STABLE'}}

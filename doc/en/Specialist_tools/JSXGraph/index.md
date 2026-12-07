@@ -4,7 +4,8 @@ This page documents use of JSXGraph to display visuals. This is a somewhat advan
 
 STACK supports inclusion of dynamic graphs using JSXGraph: [http://jsxgraph.uni-bayreuth.de/wiki/](http://jsxgraph.uni-bayreuth.de/wiki/).
 
-Note, we strongly recommend you do not use an HTML-aware editor when using JSXGraph questions.  Instead turn off the editor within Moodle and edit the raw HTML.
+!!! warning "No HTML-aware editor!"
+    We strongly recommend you do not use an HTML-aware editor when using JSXGraph questions.  Instead turn off the editor within Moodle and edit the raw HTML.
 
     Site administration > Plugins > Text editors > Manage editors
 
@@ -14,8 +15,8 @@ Individual users can also set their editor preferences:
 
 The documentation has many parts.
 
-1. Using JSXGraph create a [plot in a castext field](Basic_plots.md).
-2. Using JSXGRaph as an input type: [Writing your first question](Author_quickstart.md).
+1. Using JSXGraph to create a [plot in a castext field](Basic_plots.md).
+2. Using JSXGraph as an input type: [Writing your first question](Author_quickstart.md).
 3. JSXGraph block: [reference documentation](Question_block.md)
 4. Binding JSXGraph to inputs: [reference documentation](Binding.md)
    * simple binding

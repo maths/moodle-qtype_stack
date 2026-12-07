@@ -260,6 +260,15 @@ final class api_stackquestionloader_test extends qtype_stack_testcase {
         $this->assertEquals($question->inputs['ans1']->get_parameter('boxWidth'), get_config('qtype_stack', 'inputboxsize'));
     }
 
+    public function test_question_loader_strict_moodle_compatibility_accepts_empty_question(): void {
+        $xml = stack_api_test_data::get_question_string('empty');
+
+        $question = StackQuestionLoader::loadXML($xml, true, true)['question'];
+
+        $this->assertArrayHasKey('ans1', $question->inputs);
+        $this->assertArrayHasKey('prt1', $question->prts);
+    }
+
     public function test_question_loader_collects_files_from_all_text_fields(): void {
         $xml = $this->get_minimal_question_xml(
             '<questiontext><text>[[input:ans1]] [[validation:ans1]]</text><file name="questiontext.txt">cXRleHQ=</file></questiontext>' .

@@ -468,11 +468,12 @@ final class api_controller_test extends qtype_stack_testcase {
         $tc->__invoke($this->request, $this->response, []);
         $this->assertSame('Default', $this->output->name);
 
-        // Moodle cannot import the API-created input configuration.
+        // Moodle also accepts the implicit input and PRT after applying defaults.
         $this->requestdata['strictMoodleCompatibility'] = true;
-        $this->expectException(\stack_exception::class);
-        $this->expectExceptionMessage("input 'ans1' must be set up");
         $tc->__invoke($this->request, $this->response, []);
+        $this->assertSame('Default', $this->output->name);
+        // The missing version stamp remains an upgrade error in both paths.
+        $this->assertTrue($this->output->isupgradeerror);
     }
 
     public function test_test_controller_fail(): void {

@@ -391,10 +391,6 @@ class StackQuestionLoader {
             }
             $inputmap[$inputname] = $input;
         }
-        // Keep the XML definitions separate from API-created defaults. Moodle
-        // drops or cannot configure the latter, whereas the API can use them.
-        $configuredinputnames = array_keys($inputmap);
-
         if (empty($inputmap)) {
             $inputname = self::get_default('input', 'name', 'ans1');
             if (preg_match("/\[\[input:{$inputname}\]\]/", $question->questiontext)) {
@@ -408,8 +404,10 @@ class StackQuestionLoader {
             }
         }
 
+        $inputnames = array_keys($inputmap);
+
         if ($strictmoodlecompatibility) {
-            self::assert_input_placeholders($question->questiontext, $configuredinputnames);
+            self::assert_input_placeholders($question->questiontext, $inputnames);
             foreach (array_keys($inputmap) as $inputname) {
                 if (strlen($inputname) > 18) {
                     throw new \stack_exception(\stack_string('inputnamelength', $inputname));
@@ -527,8 +525,6 @@ class StackQuestionLoader {
             }
             $prtmap[$prtname] = $prt;
         }
-        $configuredprtnames = array_keys($prtmap);
-
         if (empty($prtmap)) {
             $prtname = self::get_default('prt', 'name', 'prt1');
             if (preg_match("/\[\[feedback:{$prtname}\]\]/", $question->questiontext . $question->specificfeedback)) {
@@ -544,6 +540,8 @@ class StackQuestionLoader {
             }
         }
 
+        $prtnames = array_keys($prtmap);
+
         if ($strictmoodlecompatibility) {
             foreach (array_keys($prtmap) as $prtname) {
                 if (strlen($prtname) > 18) {
@@ -553,7 +551,7 @@ class StackQuestionLoader {
             self::assert_prt_feedback_placeholders(
                 $question->questiontext,
                 $question->specificfeedback,
-                $configuredprtnames
+                $prtnames
             );
             if (
                 !\stack_utils::extract_placeholders($question->questiontext, 'input') &&

@@ -296,6 +296,22 @@
             "workaround": "Never write `[` directly before `[[`: put a space between them, as in `\\[ [[if ...]]`. The space can stay after the fix.",
             "issue": 1965,
             "version": ""
+        },
+        {
+            "id": "api-strict-moodle-compatibility",
+            "type": "feature",
+            "description": "The API `/test` route accepts `strictMoodleCompatibility: true` to check whether a question's XML is portable to Moodle's importer and to apply import normalisations that affect its tests. The sample API bulk-test page can send this mode for a whole folder.",
+            "workaround": "On an older API, import the XML into a Moodle test site to check Moodle-import compatibility.",
+            "issue": 1967,
+            "version": ""
+        },
+        {
+            "id": "api-diff-used-defaults",
+            "type": "change",
+            "description": "The API `/diff` response supplies `useddefaults` structured by question, input name, PRT name and node name, and test case, input and expected-result names. Empty objects are omitted and defaulted identifiers are included in their object.",
+            "workaround": "",
+            "issue": 1967,
+            "version": ""
         }
     ]
 }

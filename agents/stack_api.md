@@ -131,11 +131,11 @@ API's defaults (`api/questiondefaults.yml`), not a site's settings.
 
 | Route | Use it to | Extra fields |
 |---|---|---|
-| `/test` | run the question's tests on every deployed seed | none |
+| `/test` | run the question's tests on every deployed seed | `strictMoodleCompatibility` |
 | `/render` | see one variant: its text, general feedback and question note | `seed` |
 | `/grade` | mark one answer and see its route through each PRT | `seed`, `answers` |
 | `/validate` | see how STACK validates one input | `inputName`, `answers` |
-| `/diff` | list the elements that differ from the API's defaults | none |
+| `/diff` | list the elements that differ from the API's defaults and the used defaults | none |
 
 A `seed` must be one of the question's deployed seeds ("The specified seed
 belongs to no deployed variant" otherwise); without one the API uses the
@@ -155,6 +155,14 @@ is empty, inspect the PRT-level reasons too.
 generate the variant of the first deployed seed only and run every seed's
 tests against it, so the other seeds' results are wrong. Send a copy of the
 question with a single `<deployedseed>` for each seed.
+
+**Choose the validation level deliberately.** The normal test route uses the
+API defaults for omitted XML values, which is useful while authoring an
+API-only definition. Send `"strictMoodleCompatibility": true` when the XML
+must also be portable to Moodle's importer. Strict mode reports import-only
+problems, such as missing required XML fields or invalid text markup, and
+applies Moodle's relevant import normalisations. See `api/API_XML_IMPORT_PARITY.md` for the
+full boundary between the two modes.
 
 **Reconcile execution with the submitted question.** Before sending a request,
 enumerate its deployed seeds and explicit `<qtest>/<testcase>` IDs. Then:

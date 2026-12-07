@@ -265,7 +265,11 @@ The `POST /diff` route is used to compare a question with defaults.
 The return object:
 
 - `diff`: A YAML representation of the differences between the sent question and the API defaults.
-- `useddefaults`: A JSON object containing the default fields used by the API.
+- `useddefaults`: A JSON object containing the default fields used by the API. Non-empty
+  `question`, `input`, `prt`, and `qtest` objects are returned. `input` and `prt` are keyed by
+  name, PRT `node` objects are keyed by name, and `qtest` objects are keyed by testcase;
+  their `testinput` and `expected` objects are keyed by name. If an identifier itself was
+  defaulted, that default is included in the corresponding object.
 
 As the API fills in defaults, the diff output is all that is needed to re-send the question to the API via any route. There is a minimum definition returned by the diff route even if fields match the default. The example below is for a default question with a single input, PRT and node but fields will be shown for every input, prt and node in a more complex question.
 

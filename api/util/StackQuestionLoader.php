@@ -1717,7 +1717,12 @@ class StackQuestionLoader {
             $plaindata['question'] = [];
         }
         $diff = self::obj_diff(self::$defaults['question'], $plaindata['question']);
-        $useddefaults = self::find_used_defaults($plaindata['question'], self::$defaults['question']);
+        $useddefaults = [
+            'question' => self::find_used_defaults($plaindata['question'], self::$defaults['question']),
+            'input' => [],
+            'prt' => [],
+            'qtest' => [],
+        ];
 
         $isquestiontext = isset($plaindata['question']['questiontext']);
         $isdefaultinput = preg_match(
@@ -1741,16 +1746,16 @@ class StackQuestionLoader {
             );
         if (!empty($plaindata['question']['input'])) {
             $diffinputs = [];
-            $useddefaultinputs = [];
             foreach ($plaindata['question']['input'] as $input) {
                 $diffinput = self::obj_diff(self::$defaults['input'], $input);
                 $diffinputs[] = $diffinput;
-                $useddefaultinputs[] = self::find_used_defaults($input, self::$defaults['input']);
+                $useddefaultinput = self::find_used_defaults($input, self::$defaults['input']);
+                if ($useddefaultinput !== []) {
+                    $inputname = $input['name'] ?? self::$defaults['input']['name'];
+                    $useddefaults['input'][(string) $inputname] = $useddefaultinput;
+                }
             }
             $diff['input'] = $diffinputs;
-            if (count(array_filter($useddefaultinputs))) {
-                $useddefaults['input'] = $useddefaultinputs;
-            }
             // We need to create an input if questiontext contains [[input:ansnamedefault]] or
             // questiontext doesn't exist and default contains [[input:ansnamedefault]].
         } else if ((!$isquestiontext && $isdefaultinput) || $isrequesteddefaultinput) {
@@ -1762,32 +1767,35 @@ class StackQuestionLoader {
                 'checkanswertype' => self::get_default('input', 'checkanswertype', '0'),
                 'mustverify' => self::get_default('input', 'mustverify', '1'),
                 'showvalidation' => self::get_default('input', 'showvalidation', '1')]];
-            $useddefaults['input'] = [self::$defaults['input']];
+            $useddefaults['input'][(string) self::$defaults['input']['name']] = self::$defaults['input'];
         } else {
             $diff['input'] = [];
             if (self::get_default('question', 'defaultgrade', 1) !== 0) {
                 $diff['defaultgrade'] = '0';
-                $useddefaults['defaultgrade'] = '0';
+                $useddefaults['question']['defaultgrade'] = '0';
             } else {
                 unset($diff['defaultgrade']);
             }
         }
         if (!array_key_exists('specificfeedback', $plaindata['question'])) {
-            $useddefaults['specificfeedback'] = (
+            $useddefaults['question']['specificfeedback'] = (
                 ((!$isquestiontext && $isdefaultinput) || $isrequesteddefaultinput) ?
                 self::get_default('question', 'specificfeedback', '[[feedback:prt1]]') : ''
             );
         }
         if (!empty($plaindata['question']['prt'])) {
             $diffprts = [];
-            $useddefaultprts = [];
             foreach ($plaindata['question']['prt'] as $prt) {
                 $diffprt = self::obj_diff(self::$defaults['prt'], $prt);
                 $useddefaultprt = self::find_used_defaults($prt, self::$defaults['prt']);
                 $useddefaultnodes = [];
-                foreach ($prt['node'] as $node) {
+                foreach ($prt['node'] ?? [] as $node) {
                     $diffnode = self::obj_diff(self::$defaults['node'], $node);
-                    $useddefaultnodes[] = self::find_used_defaults($node, self::$defaults['node']);
+                    $useddefaultnode = self::find_used_defaults($node, self::$defaults['node']);
+                    if ($useddefaultnode !== []) {
+                        $nodename = $node['name'] ?? self::$defaults['node']['name'];
+                        $useddefaultnodes[(string) $nodename] = $useddefaultnode;
+                    }
                     if (substr($diffnode['answertest'], 0, 2) === 'AT') {
                         unset($diffnode['sans']);
                         unset($diffnode['tans']);
@@ -1816,16 +1824,16 @@ class StackQuestionLoader {
 
                     $diffprt['node'][] = $diffnode;
                 }
-                if (count(array_filter($useddefaultnodes))) {
+                if ($useddefaultnodes !== []) {
                     $useddefaultprt['node'] = $useddefaultnodes;
                 }
                 $diffprts[] = $diffprt;
-                $useddefaultprts[] = $useddefaultprt;
+                if ($useddefaultprt !== []) {
+                    $prtname = $prt['name'] ?? self::$defaults['prt']['name'];
+                    $useddefaults['prt'][(string) $prtname] = $useddefaultprt;
+                }
             }
             $diff['prt'] = $diffprts;
-            if (count(array_filter($useddefaultprts))) {
-                $useddefaults['prt'] = $useddefaultprts;
-            }
             // We need to create a PRT if questiontext contains [[input:ansnamedefault]] or
             // questiontext doesn't exist and default contains [[input:ansnamedefault]].
         } else if (
@@ -1843,9 +1851,11 @@ class StackQuestionLoader {
                 'autosimplify' => self::get_default('prt', 'autosimplify', '1'),
                 'feedbackstyle' => self::get_default('prt', 'feedbackstyle', '1'),
                 'node' => [$prtnode]]];
-            $useddefaults['prt'] = [
-                self::$defaults['prt'] + ['node' => [self::$defaults['node']]],
+            $defaultprt = self::$defaults['prt'];
+            $defaultprt['node'] = [
+                (string) self::$defaults['node']['name'] => self::$defaults['node'],
             ];
+            $useddefaults['prt'][(string) self::$defaults['prt']['name']] = $defaultprt;
         } else {
             $diff['prt'] = [];
         }
@@ -1860,47 +1870,59 @@ class StackQuestionLoader {
         }
         if (!empty($plaindata['question']['qtest'])) {
             $difftests = [];
-            $useddefaulttests = [];
             foreach ($plaindata['question']['qtest'] as $test) {
                 $difftest = [];
-                $difftest['testcase'] = $test['testcase'];
+                $difftest['testcase'] = $test['testcase'] ?? self::$defaults['qtest']['testcase'];
                 $difftest = array_merge($difftest, self::obj_diff(self::$defaults['qtest'], $test));
                 $useddefaulttest = self::find_used_defaults($test, self::$defaults['qtest']);
                 $useddefaulttestinputs = [];
-                foreach ($test['testinput'] as $tinput) {
+                foreach ($test['testinput'] ?? [] as $tinput) {
                     $difftinput = [];
-                    $difftinput['name'] = $tinput['name'];
+                    $difftinput['name'] = $tinput['name'] ?? self::$defaults['testinput']['name'];
                     $difftinput = array_merge($difftinput, self::obj_diff(self::$defaults['testinput'], $tinput));
                     $difftest['testinput'][] = $difftinput;
-                    $useddefaulttestinputs[] = self::find_used_defaults($tinput, self::$defaults['testinput']);
+                    $useddefaulttestinput = self::find_used_defaults($tinput, self::$defaults['testinput']);
+                    if ($useddefaulttestinput !== []) {
+                        $testinputname = $tinput['name'] ?? self::$defaults['testinput']['name'];
+                        $useddefaulttestinputs[(string) $testinputname] = $useddefaulttestinput;
+                    }
                 }
-                if (count(array_filter($useddefaulttestinputs))) {
+                if ($useddefaulttestinputs !== []) {
                     $useddefaulttest['testinput'] = $useddefaulttestinputs;
                 }
                 $useddefaultexpected = [];
-                foreach ($test['expected'] as $texpected) {
+                foreach ($test['expected'] ?? [] as $texpected) {
                     $difftexpected = [];
-                    $difftexpected['name'] = $texpected['name'];
+                    $difftexpected['name'] = $texpected['name'] ?? self::$defaults['expected']['name'];
                     $difftexpected = array_merge($difftexpected, self::obj_diff(self::$defaults['expected'], $texpected));
                     $difftest['expected'][] = $difftexpected;
-                    $useddefaultexpected[] = self::find_used_defaults($texpected, self::$defaults['expected']);
+                    $useddefaultexpectedresult = self::find_used_defaults($texpected, self::$defaults['expected']);
+                    if ($useddefaultexpectedresult !== []) {
+                        $expectedname = $texpected['name'] ?? self::$defaults['expected']['name'];
+                        $useddefaultexpected[(string) $expectedname] = $useddefaultexpectedresult;
+                    }
                 }
-                if (count(array_filter($useddefaultexpected))) {
+                if ($useddefaultexpected !== []) {
                     $useddefaulttest['expected'] = $useddefaultexpected;
                 }
                 $difftests[] = $difftest;
-                $useddefaulttests[] = $useddefaulttest;
+                if ($useddefaulttest !== []) {
+                    $testcase = $test['testcase'] ?? self::$defaults['qtest']['testcase'];
+                    $useddefaults['qtest'][(string) $testcase] = $useddefaulttest;
+                }
             }
             $diff['qtest'] = $difftests;
-            if (count(array_filter($useddefaulttests))) {
-                $useddefaults['qtest'] = $useddefaulttests;
-            }
         }
         $yaml = Yaml::dump($diff, 10, 2, Yaml::DUMP_MULTI_LINE_LITERAL_BLOCK | Yaml::DUMP_COMPACT_NESTED_MAPPING);
         if ($includeuseddefaults) {
+            foreach ($useddefaults as $key => $value) {
+                if ($value === []) {
+                    unset($useddefaults[$key]);
+                }
+            }
             return [
                 'diff' => $yaml,
-                'useddefaults' => $useddefaults,
+                'useddefaults' => self::used_defaults_to_object($useddefaults),
             ];
         }
         return $yaml;
@@ -1926,6 +1948,25 @@ class StackQuestionLoader {
             }
         }
         return $useddefaults;
+    }
+
+    /**
+     * Convert the used-default hierarchy into objects for JSON output.
+     *
+     * Identifier maps may have numeric names, for example node `0` or testcase
+     * `1`. PHP arrays convert those keys to integers and JSON encodes a
+     * sequential array as a list, so cast every level to an object explicitly.
+     *
+     * @param array $useddefaults The used defaults hierarchy.
+     * @return object The hierarchy represented exclusively with JSON objects.
+     */
+    private static function used_defaults_to_object(array $useddefaults): object {
+        foreach ($useddefaults as $key => $value) {
+            if (is_array($value)) {
+                $useddefaults[$key] = self::used_defaults_to_object($value);
+            }
+        }
+        return (object) $useddefaults;
     }
 
     /**

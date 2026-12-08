@@ -498,7 +498,7 @@ class stack_dropdown_input extends stack_input {
             $select = $selected[0];
         }
 
-        $inputattributes = [];
+        $inputattributes = $this->input_label_attributes();
         if ($readonly) {
             $inputattributes['disabled'] = 'disabled';
         }

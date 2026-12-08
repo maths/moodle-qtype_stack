@@ -155,6 +155,27 @@ final class api_controller_test extends qtype_stack_testcase {
         set_config('stackapi', false, 'qtype_stack');
     }
 
+    public function test_input_labels_rendered_and_custom_clients(): void {
+        $definition = stack_api_test_data::get_question_string('matrices');
+        $definition = str_replace('[[input:ans1]]',
+            '[[inputlabel input="ans1" hidden="true"]]Matrix A[[/inputlabel]][[input:ans1]]', $definition);
+        foreach (['stackapi_input_', false] as $prefix) {
+            $this->requestdata['questionDefinition'] = $definition;
+            $this->requestdata['renderInputs'] = $prefix;
+            $rc = new RenderController();
+            $rc->__invoke($this->request, $this->response, []);
+            $this->assertStringNotContainsString('[[inputlabelid:', $this->output->questionrender);
+            $this->assertStringContainsString('Matrix A', $this->output->questionrender);
+            if ($prefix) {
+                $this->assertStringContainsString('id="stackapi_input_ans1_label"', $this->output->questionrender);
+                $this->assertStringContainsString('aria-labelledby="stackapi_input_ans1_label',
+                    $this->output->questioninputs->ans1->render);
+            } else {
+                $this->assertStringNotContainsString('id="stackapi_input_ans1_label"', $this->output->questionrender);
+            }
+        }
+    }
+
     public function test_render(): void {
 
         $this->requestdata['questionDefinition'] = stack_api_test_data::get_question_string('matrices');

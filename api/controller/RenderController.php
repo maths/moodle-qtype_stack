@@ -122,6 +122,9 @@ class RenderController {
 
             $inputs[$name] = $apiinput;
 
+            $render = null;
+            $input->bind_input_label($renderresponse->questionrender, $name,
+                $data['renderInputs'] ? $data['renderInputs'] . $name : null);
             if ($data['renderInputs']) {
                 $tavalue = $question->get_ta_for_input($name);
                 $fieldname = $data['renderInputs'] . $name;

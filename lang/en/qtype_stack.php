@@ -2177,3 +2177,5 @@ $string['settinggithubtoken_desc'] = '<p>Optional token for GitHub libraries tha
 
 $string['settinggithublibrarytoken'] = 'GitHub access token for {$a}';
 $string['settinggithublibrarytoken_desc'] = 'Optional token to use first for this library. If GitHub denies access, STACK tries the default token once. Rate limits and connection errors do not trigger a retry with another token. Leave blank to use the default token.';
+
+$string['inputlabelmatrixcell'] = 'row {$a->row}, column {$a->column}';

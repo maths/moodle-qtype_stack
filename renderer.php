@@ -66,6 +66,11 @@ class qtype_stack_renderer extends qtype_renderer {
         $originalfeedbackplaceholders = array_unique(stack_utils::extract_placeholders($questiontext, 'feedback'));
         sort($originalfeedbackplaceholders);
 
+        // Label placeholders live in attributes, so protect their names without inserting HTML.
+        $originallabels = array_unique(stack_utils::extract_placeholders($questiontext, 'inputlabelid'));
+        sort($originallabels);
+        $questiontext = str_replace('[[inputlabelid:', '[[LnMNEYMWDx:', $questiontext);
+
         // Salt input and prt names for moodle glossary auto-link filter protection.
         foreach ($question->inputs as $name => $input) {
             $questiontext = str_replace(
@@ -126,6 +131,7 @@ class qtype_stack_renderer extends qtype_renderer {
                 $questiontext
             );
         }
+        $questiontext = str_replace('[[LnMNEYMWDx:', '[[inputlabelid:', $questiontext);
         // Replace the secured bits.
         $questiontext = $question->questiontextinstantiated->apply_placeholder_holder($questiontext);
 
@@ -135,12 +141,17 @@ class qtype_stack_renderer extends qtype_renderer {
         $formatedfeedbackplaceholders = stack_utils::extract_placeholders($questiontext, 'feedback');
         sort($formatedfeedbackplaceholders);
 
+        // Compare which labels survived filtering; binding below reports duplicate labels explicitly.
+        $formattedlabels = array_unique(stack_utils::extract_placeholders($questiontext, 'inputlabelid'));
+        sort($formattedlabels);
+
         // We need to check that if the list has changed.
         // Have we lost some of the placeholders entirely?
         // Duplicates may have been removed by multi-lang,
         // No duplicates should remain.
         if (
-            $formatedinputplaceholders !== $originalinputplaceholders ||
+            $formattedlabels !== $originallabels ||
+                $formatedinputplaceholders !== $originalinputplaceholders ||
                 $formatedfeedbackplaceholders !== $originalfeedbackplaceholders
         ) {
             throw new coding_exception('Inconsistent placeholders. Possibly due to multi-lang filter not being active. ' .
@@ -153,6 +164,7 @@ class qtype_stack_renderer extends qtype_renderer {
             $tavalue = $question->get_ta_for_input($name);
 
             $fieldname = $qa->get_qt_field_name($name);
+            $input->bind_input_label($questiontext, $name, $fieldname);
             $state = $question->get_input_state($name, $response);
 
             $questiontext = str_replace(

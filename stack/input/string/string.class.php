@@ -58,6 +58,7 @@ class stack_string_input extends stack_algebraic_input {
             'spellcheck'     => 'false',
             'class'     => 'maxima-string',
         ];
+        $attributes += $this->input_label_attributes();
 
         if ($this->is_blank_response($state->contents)) {
             $field = 'value';

@@ -56,7 +56,7 @@ class stack_boolean_input extends stack_input {
             return $this->render_error($this->errors);
         }
 
-        $attributes = [];
+        $attributes = $this->input_label_attributes();
         if ($readonly) {
             $attributes['disabled'] = 'disabled';
         }

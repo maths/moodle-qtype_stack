@@ -55,6 +55,11 @@ class StackQuestionLoader {
      * @var array|null Default values for the question.
      */
     public static $defaults = null;
+
+    /**
+     * @var array|null Defaults resolved while loading a question for /diff.
+     */
+    private static $resolveddefaults = null;
     /**
      * @var array Question properties that have <text> elements in the xml.
      */
@@ -962,40 +967,41 @@ class StackQuestionLoader {
      *
      * @param string $defaultcategory The category of the property required - question, input, prt, node, qtest.
      * @param string $defaultname The name of the property.
-     * @param mixed $default The default value to return if not using the API.
+     * @param mixed $default The fallback where the API default file has no value.
      * @return mixed The default value.
      */
     public static function get_default($defaultcategory, $defaultname, $default) {
         // If we're in the STACK library in Moodle we can't load YML.
         if (!get_config('qtype_stack', 'stackapi')) {
-            return $default;
-        }
+            $value = $default;
+        } else {
+            if (!self::$defaults) {
+                self::$defaults = Yaml::parseFile(__DIR__ . '/../questiondefaults.yml');
+            }
 
-        if (!self::$defaults) {
-            self::$defaults = Yaml::parseFile(__DIR__ . '/../questiondefaults.yml');
-        }
-
-        if (isset(self::$defaults[$defaultcategory][$defaultname])) {
-            return self::$defaults[$defaultcategory][$defaultname];
-        }
-        if (
-            $defaultcategory === 'node'
-                && in_array($defaultname, ['sans', 'tans', 'testoptions'])
-        ) {
-            $answertest = self::get_default('node', 'answertest', '');
-            if (substr($answertest, 0, 2) === 'AT') {
-                [$answertest, $sans, $tans, $testoptions] = self::split_answertest($answertest);
-                if ($defaultname === 'sans') {
-                    return $sans;
-                } else if ($defaultname === 'tans') {
-                    return $tans;
-                } else if ($defaultname === 'testoptions') {
-                    return $testoptions;
+            $value = $default;
+            if (isset(self::$defaults[$defaultcategory][$defaultname])) {
+                $value = self::$defaults[$defaultcategory][$defaultname];
+            } else if (
+                $defaultcategory === 'node' && in_array($defaultname, ['sans', 'tans', 'testoptions'])
+            ) {
+                $answertest = self::get_default('node', 'answertest', '');
+                if (substr($answertest, 0, 2) === 'AT') {
+                    [$answertest, $sans, $tans, $testoptions] = self::split_answertest($answertest);
+                    if ($defaultname === 'sans') {
+                        $value = $sans;
+                    } else if ($defaultname === 'tans') {
+                        $value = $tans;
+                    } else if ($defaultname === 'testoptions') {
+                        $value = $testoptions;
+                    }
                 }
             }
         }
-        // We could return $default here but we'd rather the default file was fixed.
-        return null;
+        if (self::$resolveddefaults !== null) {
+            self::$resolveddefaults[$defaultcategory][$defaultname] = $value;
+        }
+        return $value;
     }
 
     /**
@@ -1712,6 +1718,20 @@ class StackQuestionLoader {
             $nonstackerror->debuginfo = self::NON_STACK_Q;
             throw $nonstackerror;
         }
+        self::$resolveddefaults = [];
+        try {
+            self::loadxml($xml);
+            $resolveddefaults = self::$resolveddefaults;
+        } finally {
+            self::$resolveddefaults = null;
+        }
+        $questiondefaults = ($resolveddefaults['question'] ?? []) + self::$defaults['question'];
+        $inputdefaults = ($resolveddefaults['input'] ?? []) + self::$defaults['input'];
+        $prtdefaults = ($resolveddefaults['prt'] ?? []) + self::$defaults['prt'];
+        $nodedefaults = ($resolveddefaults['node'] ?? []) + self::$defaults['node'];
+        $qtestdefaults = ($resolveddefaults['qtest'] ?? []) + self::$defaults['qtest'];
+        $testinputdefaults = ($resolveddefaults['testinput'] ?? []) + self::$defaults['testinput'];
+        $expecteddefaults = ($resolveddefaults['expected'] ?? []) + self::$defaults['expected'];
         $plaindata = self::xml_to_array($xmldata);
         // NB: xml_to_array() represents an empty <question> element as an empty string. The
         // difference API treats that as a question with no explicitly supplied fields.
@@ -1720,7 +1740,7 @@ class StackQuestionLoader {
         }
         $diff = self::obj_diff(self::$defaults['question'], $plaindata['question']);
         $useddefaults = [
-            'question' => self::find_used_defaults($plaindata['question'], self::$defaults['question']),
+            'question' => self::find_used_defaults($plaindata['question'], $questiondefaults),
             'input' => [],
             'prt' => [],
             'qtest' => [],
@@ -1751,9 +1771,9 @@ class StackQuestionLoader {
             foreach ($plaindata['question']['input'] as $input) {
                 $diffinput = self::obj_diff(self::$defaults['input'], $input);
                 $diffinputs[] = $diffinput;
-                $useddefaultinput = self::find_used_defaults($input, self::$defaults['input']);
+                $useddefaultinput = self::find_used_defaults($input, $inputdefaults);
                 if ($useddefaultinput !== []) {
-                    $inputname = $input['name'] ?? self::$defaults['input']['name'];
+                    $inputname = $input['name'] ?? $inputdefaults['name'];
                     $useddefaults['input'][(string) $inputname] = $useddefaultinput;
                 }
             }
@@ -1769,7 +1789,8 @@ class StackQuestionLoader {
                 'checkanswertype' => self::get_default('input', 'checkanswertype', '0'),
                 'mustverify' => self::get_default('input', 'mustverify', '1'),
                 'showvalidation' => self::get_default('input', 'showvalidation', '1')]];
-            $useddefaults['input'][(string) self::$defaults['input']['name']] = self::$defaults['input'];
+            $useddefaults['input'][(string) $inputdefaults['name']] =
+                self::find_used_defaults([], $inputdefaults);
         } else {
             $diff['input'] = [];
             if (self::get_default('question', 'defaultgrade', 1) !== 0) {
@@ -1789,13 +1810,13 @@ class StackQuestionLoader {
             $diffprts = [];
             foreach ($plaindata['question']['prt'] as $prt) {
                 $diffprt = self::obj_diff(self::$defaults['prt'], $prt);
-                $useddefaultprt = self::find_used_defaults($prt, self::$defaults['prt']);
+                $useddefaultprt = self::find_used_defaults($prt, $prtdefaults);
                 $useddefaultnodes = [];
                 foreach ($prt['node'] ?? [] as $node) {
                     $diffnode = self::obj_diff(self::$defaults['node'], $node);
-                    $useddefaultnode = self::find_used_defaults($node, self::$defaults['node']);
+                    $useddefaultnode = self::find_used_defaults($node, $nodedefaults);
                     if ($useddefaultnode !== []) {
-                        $nodename = $node['name'] ?? self::$defaults['node']['name'];
+                        $nodename = $node['name'] ?? $nodedefaults['name'];
                         $useddefaultnodes[(string) $nodename] = $useddefaultnode;
                     }
                     if (substr($diffnode['answertest'], 0, 2) === 'AT') {
@@ -1831,7 +1852,7 @@ class StackQuestionLoader {
                 }
                 $diffprts[] = $diffprt;
                 if ($useddefaultprt !== []) {
-                    $prtname = $prt['name'] ?? self::$defaults['prt']['name'];
+                    $prtname = $prt['name'] ?? $prtdefaults['name'];
                     $useddefaults['prt'][(string) $prtname] = $useddefaultprt;
                 }
             }
@@ -1853,11 +1874,11 @@ class StackQuestionLoader {
                 'autosimplify' => self::get_default('prt', 'autosimplify', '1'),
                 'feedbackstyle' => self::get_default('prt', 'feedbackstyle', '1'),
                 'node' => [$prtnode]]];
-            $defaultprt = self::$defaults['prt'];
+            $defaultprt = self::find_used_defaults([], $prtdefaults);
             $defaultprt['node'] = [
-                (string) self::$defaults['node']['name'] => self::$defaults['node'],
+                (string) $nodedefaults['name'] => self::find_used_defaults([], $nodedefaults),
             ];
-            $useddefaults['prt'][(string) self::$defaults['prt']['name']] = $defaultprt;
+            $useddefaults['prt'][(string) $prtdefaults['name']] = $defaultprt;
         } else {
             $diff['prt'] = [];
         }
@@ -1876,16 +1897,19 @@ class StackQuestionLoader {
                 $difftest = [];
                 $difftest['testcase'] = $test['testcase'] ?? self::$defaults['qtest']['testcase'];
                 $difftest = array_merge($difftest, self::obj_diff(self::$defaults['qtest'], $test));
-                $useddefaulttest = self::find_used_defaults($test, self::$defaults['qtest']);
+                $useddefaulttest = self::find_used_defaults($test, $qtestdefaults);
                 $useddefaulttestinputs = [];
                 foreach ($test['testinput'] ?? [] as $tinput) {
                     $difftinput = [];
                     $difftinput['name'] = $tinput['name'] ?? self::$defaults['testinput']['name'];
                     $difftinput = array_merge($difftinput, self::obj_diff(self::$defaults['testinput'], $tinput));
                     $difftest['testinput'][] = $difftinput;
-                    $useddefaulttestinput = self::find_used_defaults($tinput, self::$defaults['testinput']);
+                    $useddefaulttestinput = self::find_used_defaults(
+                        $tinput,
+                        $testinputdefaults
+                    );
                     if ($useddefaulttestinput !== []) {
-                        $testinputname = $tinput['name'] ?? self::$defaults['testinput']['name'];
+                        $testinputname = $tinput['name'] ?? $testinputdefaults['name'];
                         $useddefaulttestinputs[(string) $testinputname] = $useddefaulttestinput;
                     }
                 }
@@ -1898,9 +1922,12 @@ class StackQuestionLoader {
                     $difftexpected['name'] = $texpected['name'] ?? self::$defaults['expected']['name'];
                     $difftexpected = array_merge($difftexpected, self::obj_diff(self::$defaults['expected'], $texpected));
                     $difftest['expected'][] = $difftexpected;
-                    $useddefaultexpectedresult = self::find_used_defaults($texpected, self::$defaults['expected']);
+                    $useddefaultexpectedresult = self::find_used_defaults(
+                        $texpected,
+                        $expecteddefaults
+                    );
                     if ($useddefaultexpectedresult !== []) {
-                        $expectedname = $texpected['name'] ?? self::$defaults['expected']['name'];
+                        $expectedname = $texpected['name'] ?? $expecteddefaults['name'];
                         $useddefaultexpected[(string) $expectedname] = $useddefaultexpectedresult;
                     }
                 }
@@ -1909,7 +1936,7 @@ class StackQuestionLoader {
                 }
                 $difftests[] = $difftest;
                 if ($useddefaulttest !== []) {
-                    $testcase = $test['testcase'] ?? self::$defaults['qtest']['testcase'];
+                    $testcase = $test['testcase'] ?? $qtestdefaults['testcase'];
                     $useddefaults['qtest'][(string) $testcase] = $useddefaulttest;
                 }
             }

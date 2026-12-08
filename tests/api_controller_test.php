@@ -144,6 +144,7 @@ final class api_controller_test extends qtype_stack_testcase {
     }
 
     public function tearDown(): void {
+        StackQuestionLoader::$defaults = null;
         parent::tearDown();
         \stack_cas_castext2_iframe::register_counter('///IFRAME_COUNT///');
     }
@@ -649,6 +650,7 @@ final class api_controller_test extends qtype_stack_testcase {
             $this->markTestSkipped('Symfony YAML extension is not available.');
             return;
         }
+        StackQuestionLoader::$defaults = null;
 
         $this->requestdata['questionDefinition'] = stack_api_test_data::get_question_string('test2');
         $dc = new DiffController();
@@ -730,5 +732,44 @@ XML;
         $this->assertEquals('1', $useddefaults->qtest->{'1'}->testcase);
         $this->assertEquals('ans1', $useddefaults->qtest->{'1'}->testinput->ans1->name);
         $this->assertEquals('prt1', $useddefaults->qtest->{'1'}->expected->prt1->name);
+
+        // The default file's answer-test summary supplies sans and tans even
+        // though its individual values are empty. Report the resolved values,
+        // as those are what the question loader will use.
+        StackQuestionLoader::$defaults = \Symfony\Component\Yaml\Yaml::parseFile(
+            __DIR__ . '/fixtures/questiondefaultssugar.yml'
+        );
+        unset(StackQuestionLoader::$defaults['question']['questionsimplify']);
+        unset(StackQuestionLoader::$defaults['question']['questionvariables']);
+        unset(StackQuestionLoader::$defaults['input']['boxsize']);
+        unset(StackQuestionLoader::$defaults['prt']['autosimplify']);
+        $this->requestdata['questionDefinition'] = <<<'XML'
+<quiz>
+  <question type="stack">
+    <input><name>ans1</name><tans>ta1</tans></input>
+    <prt><name>prt1</name><node><name>0</name><answertest>AlgEquiv</answertest></node></prt>
+  </question>
+</quiz>
+XML;
+        $dc->__invoke($this->request, $this->response, []);
+        $useddefaults = $this->output->useddefaults;
+        $this->assertEquals(get_config('qtype_stack', 'questionsimplify'), $useddefaults->question->questionsimplify);
+        $this->assertEquals('ta1:1;', $useddefaults->question->questionvariables);
+        $this->assertEquals(get_config('qtype_stack', 'inputboxsize'), $useddefaults->input->ans1->boxsize);
+        $this->assertTrue($useddefaults->prt->prt1->autosimplify);
+        $this->assertEquals('ans1', $useddefaults->prt->prt1->node->{'0'}->sans);
+        $this->assertEquals('ta1', $useddefaults->prt->prt1->node->{'0'}->tans);
+
+        // A normal answer test uses the hard-coded node fallbacks when their
+        // entries are absent from the default file.
+        StackQuestionLoader::$defaults['node']['answertest'] = 'AlgEquiv';
+        StackQuestionLoader::$defaults['node']['sans'] = 'ans1';
+        unset(StackQuestionLoader::$defaults['node']['tans']);
+        unset(StackQuestionLoader::$defaults['node']['quiet']);
+        $dc->__invoke($this->request, $this->response, []);
+        $useddefaults = $this->output->useddefaults;
+        $this->assertEquals('ta1', $useddefaults->prt->prt1->node->{'0'}->tans);
+        $this->assertFalse($useddefaults->prt->prt1->node->{'0'}->quiet);
+        StackQuestionLoader::$defaults = null;
     }
 }

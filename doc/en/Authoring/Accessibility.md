@@ -20,8 +20,9 @@ Please consider/check the following key points:
   * Do not use colour alone to convey meaning e.g. in a plot.
   * Ensure your text has contrast levels of at least 4.5:1; this can be easily checked with the [WebAIM contrast checker](https://webaim.org/resources/contrastchecker/).
 * JSXGraphs:
-  * JSXGraphs are figures so must have alternative text. To add a description to a JSXGraph, use the `description` attribute in the board setup. For example:
-  `description: 'Graph of the function f(x) = x squared'`.
+  * JSXGraphs are figures so must have alternative text. To name a JSXGraph, use the `title` attribute in the board setup. For example:
+  `title: 'Graph of the function f(x) = x squared'`.
+  JSXGraph uses the title as the accessible name of the board, which it marks as a region. The JSXGraph version included with STACK ignores a `description` attribute.
   * Pay specific attention to referring exclusively to colour in a graph.
   * Consider that users may be using keyboard navigation: be careful with interactive assessment tasks requiring the user to click on the board to add points. Add an `add point` button.
   

@@ -292,8 +292,24 @@
         {
             "id": "basic-matrix-more-functions",
             "type": "change",
-            "description": "The keyword `[[basic-matrix]]` in an input's forbidden or allowed words now also covers `lu_backsub`, `mat_norm`, `newdet`, `nullity` and `orthogonal_complement`.",
+            "description": "The keyword `[[basic-matrix]]` in an input's forbidden or allowed words now also covers `innerproduct`, `kronecker_product`, `lu_backsub`, `mat_cond`, `mat_norm`, `minor`, `newdet`, `nullity`, `orthogonal_complement`, `outermap`, `permanent`, `polytocompanion` and `submatrix`.",
             "workaround": "List these functions by name alongside `[[basic-matrix]]`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "basic-algebra-more-functions",
+            "type": "change",
+            "description": "The keyword `[[basic-algebra]]` in an input's forbidden or allowed words now also covers `cabs`, `carg`, `linsolve`, `realroots` and `rectform`.",
+            "workaround": "List these functions by name alongside `[[basic-algebra]]`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "basic-calculus-more-functions",
+            "type": "change",
+            "description": "The keyword `[[basic-calculus]]` in an input's forbidden or allowed words now also covers the numerical integrators `quad_qags` and `romberg`.",
+            "workaround": "List these functions by name alongside `[[basic-calculus]]`.",
             "issue": null,
             "version": "dev"
         },

@@ -165,4 +165,4 @@ A student may only call the functions STACK allows in student input, so function
 * For matrix, vector and set-of-vector inputs: `[[BASIC-MATRIX]], solve`.  `[[BASIC-MATRIX]]` includes `charpoly`, `eigenvectors`, `invert`, `jordan`, `newdet`, `nullspace`, `rank` and many more.  `solve` is in `[[BASIC-ALGEBRA]]`, which you may wish to forbid in full.
 * For polynomial inputs, such as a characteristic or minimal polynomial: `[[BASIC-MATRIX]]`, which includes `charpoly`, `minimalPoly`, `jordan` and `eivals`.
 
-A forbidden word cannot be allowed again in the allowed words.  `[[BASIC-MATRIX]]` also forbids `transpose`, `col` and `dotproduct`, so if students need to type one of these, list the individual functions you want to forbid instead.
+A forbidden word cannot be allowed again in the allowed words.  `[[BASIC-MATRIX]]` also forbids `transpose`, `col`, `submatrix`, `dotproduct` and `innerproduct`, so if students need to type one of these, list the individual functions you want to forbid instead.

@@ -392,7 +392,11 @@ class StackQuestionLoader {
 
         $inputmap = [];
         foreach ($xmldata->question->input as $input) {
-            $inputname = (string) $input->name;
+            if ($strictmoodlecompatibility && !isset($input->name)) {
+                throw new \stack_exception(\stack_string('missinginputname'));
+            }
+            $inputname = isset($input->name) ? (string) $input->name :
+                self::get_default('input', 'name', 'ans1');
             if ($includetests && array_key_exists($inputname, $inputmap)) {
                 throw new \stack_exception(\stack_string('multipleinputs', $inputname));
             }
@@ -526,7 +530,11 @@ class StackQuestionLoader {
         $allformative = true;
         $prtmap = [];
         foreach ($xmldata->question->prt as $prt) {
-            $prtname = (string) $prt->name;
+            if ($strictmoodlecompatibility && !isset($prt->name)) {
+                throw new \stack_exception(\stack_string('missingprtname'));
+            }
+            $prtname = isset($prt->name) ? (string) $prt->name :
+                self::get_default('prt', 'name', 'prt1');
             if ($includetests && array_key_exists($prtname, $prtmap)) {
                 throw new \stack_exception(\stack_string('multipleprts', $prtname));
             }
@@ -586,7 +594,7 @@ class StackQuestionLoader {
             );
         }
 
-        foreach ($prtmap as $prtdata) {
+        foreach ($prtmap as $prtname => $prtdata) {
             $prtvalue = 0;
             if (!$allformative) {
                 $value = $prtdata->value ? (float) $prtdata->value : self::get_default('prt', 'value', 1);
@@ -594,7 +602,7 @@ class StackQuestionLoader {
             }
 
             $data = new \stdClass();
-            $data->name = (string) $prtdata->name;
+            $data->name = $prtname;
             $data->autosimplify = (array) $prtdata->autosimplify ? self::parseboolean($prtdata->autosimplify) :
                 self::get_default('prt', 'autosimplify', true);
             $data->feedbackstyle = (array) $prtdata->feedbackstyle ? (int) $prtdata->feedbackstyle :
@@ -628,7 +636,8 @@ class StackQuestionLoader {
                 }
                 $newnode = new \stdClass();
 
-                $newnode->nodename = (string) $node->name;
+                $newnode->nodename = isset($node->name) ? (string) $node->name :
+                    self::get_default('node', 'name', '0');
                 if ($includetests && array_key_exists((int) $newnode->nodename, $data->nodes)) {
                     throw new \stack_exception(\stack_string('multiplenodes', [
                         'prt' => $data->name,
@@ -772,13 +781,13 @@ class StackQuestionLoader {
                     }
                 }
 
-                $data->nodes[(int) $node->name] = $newnode;
+                $data->nodes[(int) $newnode->nodename] = $newnode;
             }
             if ($includetests) {
                 $warnings = array_merge($warnings, self::normalise_and_validate_prt_graph($data));
             }
 
-            $question->prts[(string) $prtdata->name] = new \stack_potentialresponse_tree_lite(
+            $question->prts[$data->name] = new \stack_potentialresponse_tree_lite(
                 $data,
                 $prtvalue,
                 $question

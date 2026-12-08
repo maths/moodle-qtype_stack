@@ -90,7 +90,10 @@ errors in an API-only definition.
 - Check input and PRT placeholder correspondence, including unreferenced
   definitions, missing configurations, duplicates, whitespace, and
   multilingual inconsistencies.
-- Check input and PRT naming rules, and missing or non-numeric PRT-node names.
+- Require `<name>` for every explicitly supplied input, PRT and PRT node, and
+  check input and PRT naming rules plus numeric PRT-node names. When the whole
+  input or PRT section is absent, Moodle synthesises its placeholder-driven
+  default and strict mode does the same.
 - Check metadata JSON and its length.
 - Check the single PRT-node true-feedback format constraint.
 - Require a question note when random question variables are used.
@@ -124,8 +127,12 @@ The following Moodle behaviours were reviewed and intentionally left out.
   the API does not map them to Moodle format constants.
 - **Embedded-file paths:** the API keeps its existing flat, sanitised filename
   model; it does not preserve Moodle XML file paths.
-- **Missing input or PRT names:** normal API routes and ordinary `/test`
-  remain permissive. The relevant portability checks apply in strict mode.
+- **Missing input, PRT or PRT-node names:** normal API routes and ordinary
+  `/test` remain permissive and use the configured identifier defaults. Strict
+  mode rejects a missing name on an explicitly supplied element, as Moodle's
+  importer does. This does not apply when the entire input or PRT section is
+  absent: Moodle and strict mode can then create the placeholder-driven
+  default.
 - **Full Moodle `PARAM_TEXT` handling for question names:** the strict-mode
   fallback strips markup before truncating the name. It does not retain
   Moodle's valid multilingual markup in a question name.
@@ -137,6 +144,5 @@ The following Moodle behaviours were reviewed and intentionally left out.
   `tests/api_controller_test.php` covers normal and strict modes. Repeated
   question-level text-field failures are data-driven, rather than duplicating
   one test method per field and placeholder type.
-- PHP syntax and whitespace checks pass for the edited files. The focused
-  PHPUnit run requires the Moodle PHPUnit environment to be upgraded for this
-  checkout before it can run.
+- PHP syntax, whitespace, change-log checks, and the focused PHPUnit coverage
+  pass for the edited files.

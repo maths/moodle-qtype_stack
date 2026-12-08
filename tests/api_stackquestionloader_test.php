@@ -1272,6 +1272,26 @@ XML;
         StackQuestionLoader::loadXML($xml, true, true);
     }
 
+    public function test_question_loader_strict_moodle_compatibility_requires_input_name(): void {
+        $xml = $this->get_minimal_question_xml(
+            '<input><tans>ta1</tans></input>'
+        );
+
+        $this->expectException(\stack_exception::class);
+        $this->expectExceptionMessage('Missing input name in the XML');
+        StackQuestionLoader::loadXML($xml, true, true);
+    }
+
+    public function test_question_loader_strict_moodle_compatibility_requires_prt_name(): void {
+        $xml = $this->get_minimal_question_xml(
+            '<prt><node><name>0</name><sans>ans1</sans><tans>ta1</tans></node></prt>'
+        );
+
+        $this->expectException(\stack_exception::class);
+        $this->expectExceptionMessage('Missing PRT name in the XML');
+        StackQuestionLoader::loadXML($xml, true, true);
+    }
+
     public function test_question_loader_test_route_requires_integer_prt_node_names(): void {
         $xml = $this->get_minimal_question_xml(
             '<questiontext><text>[[input:ans1]] [[validation:ans1]]</text></questiontext>' .

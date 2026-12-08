@@ -290,6 +290,14 @@
             "version": "dev"
         },
         {
+            "id": "input-labels",
+            "type": "feature",
+            "description": "A CASText block `[[inputlabel input=\"ans1\"]]...[[/inputlabel]]` in the question text gives an input an accessible name, which the input refers to with `aria-labelledby`; `hidden=\"true\"` hides the label on screen but keeps it for assistive technology. It works for the algebraic, numerical, string, units, dropdown, boolean, textarea, notes, equiv, matrix and varmatrix inputs, and a matrix cell is named by the label with its row and column. Questions *should* label every input that supports one ([Accessible input labels](https://docs.stack-assessment.org/en/Authoring/Inputs/#accessible-input-labels)). Before this change STACK reads the block as unknown, and the question fails validation.",
+            "workaround": "Name the input in the visible text beside it. Without the change there is no way to give an input an accessible name.",
+            "issue": 1960,
+            "version": "dev"
+        },
+        {
             "id": "bracket-before-castext-block",
             "type": "fix",
             "description": "A `[` immediately before a CASText block stops the block being recognised: `\\[[[if ...]]` fails to parse, and `\\[[[input:ans1]]\\]` parses as raw text, so the input silently disappears. The same holds for every block with a closing tag.",

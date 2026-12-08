@@ -371,6 +371,40 @@ validation (`<showvalidation>` 3) and equivalence-reasoning inputs
 an open `<p>` at a `<div>`, so a line holding an input and its validation goes
 in a `<div>`, not a `<p>`.
 
+**Accessible names.** Without a label, a screen reader announces an input only
+as "edit text" or "combo box", with nothing to say what it is for. Give every
+input that supports one an accessible name with an `inputlabel` block, in the
+question text next to its input:
+
+    <div>[[inputlabel input="ans1"]]The derivative of \(f\)[[/inputlabel]]
+    [[input:ans1]] [[validation:ans1]]</div>
+
+The renderer links the input to the label with `aria-labelledby`.
+
+- **Check the version first.** The block needs a STACK with the changelog
+  entry `input-labels`. STACK reads a block it does not know as an unknown
+  block, which always fails validation, so on an older STACK the question is
+  marked broken. Use the block when the question's `<stackversion>` and the
+  site's STACK both have the change; otherwise put the input's name in the
+  visible text beside it.
+- **Visible or hidden.** The label is shown by default. Where the text around
+  the input already says what to enter, add `hidden="true"`: the label is then
+  hidden on screen but still read by assistive technology. Do not repeat a
+  visible instruction in a visible label.
+- **Supported inputs.** `algebraic`, `numerical`, `string`, `units`,
+  `dropdown`, `boolean`, `textarea`, `notes`, `equiv`, `matrix` and
+  `varmatrix`. A matrix cell is announced as the label with its row and
+  column. A label for any other input, radio and checkbox included, or a label
+  outside the question text, is a validation error.
+- **One label per input, inline content only.** The `input` attribute names
+  exactly one input, and each input has at most one label, including after
+  `[[if]]` and `[[lang]]` blocks are resolved. The body is text, inline
+  mathematics and inline HTML: no `<p>`, `<div>`, lists or tables, and no
+  input, validation or other `inputlabel` placeholder inside it.
+- **Say the mathematics in words.** An accessible name loses mathematical
+  structure: a label containing \(x^2\) was read as "x 2". Where the structure
+  matters, write it out, for example "x squared".
+
 **The input type.** Pick the type that rejects what the answer cannot be:
 
 - A single number uses `numerical`, not `algebraic`. It always rejects

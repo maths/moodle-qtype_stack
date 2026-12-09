@@ -155,6 +155,115 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         return $this->qtype->save_question($question, $form);
     }
 
+    public function test_deployed_variants_are_saved_as_new_question_versions(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $this->save_question_with_prescribedmetadata($category->id, '');
+        $questionbankentryid = $DB->get_field(
+            'question_versions',
+            'questionbankentryid',
+            ['questionid' => $question->id]
+        );
+        $initialversion = (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $question->id]
+        );
+        $initialversioncount = $DB->count_records(
+            'question_versions',
+            ['questionbankentryid' => $questionbankentryid]
+        );
+        $initialatlasid = json_decode($DB->get_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            ['questionid' => $question->id]
+        ))->atlasId;
+
+        $deployedquestionid = $this->qtype->deploy_variant($question->id, 1234);
+        $this->assertSame($initialversion + 1, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $deployedquestionid]
+        ));
+        $this->assertSame(['1234'], question_bank::load_question($deployedquestionid)->deployedseeds);
+        $deployedmetadata = json_decode($DB->get_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            ['questionid' => $deployedquestionid]
+        ));
+        $this->assertNotSame($initialatlasid, $deployedmetadata->atlasId);
+        $this->assertSame([$initialatlasid], $deployedmetadata->atlasIdHistory);
+
+        $updatedquestionid = $this->qtype->set_deployed_variants(
+            $deployedquestionid,
+            [1234, 5678, 9012]
+        );
+        $this->assertSame($initialversion + 2, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $updatedquestionid]
+        ));
+        $this->assertSame(['1234', '5678', '9012'], question_bank::load_question($updatedquestionid)->deployedseeds);
+        $updatedmetadata = json_decode($DB->get_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            ['questionid' => $updatedquestionid]
+        ));
+        $this->assertNotSame($deployedmetadata->atlasId, $updatedmetadata->atlasId);
+        $this->assertSame(
+            [$initialatlasid, $deployedmetadata->atlasId],
+            $updatedmetadata->atlasIdHistory
+        );
+
+        $remainingquestionid = $this->qtype->set_deployed_variants($updatedquestionid, [1234]);
+        $this->assertSame($initialversion + 3, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $remainingquestionid]
+        ));
+        $this->assertSame(['1234'], question_bank::load_question($remainingquestionid)->deployedseeds);
+        $remainingmetadata = json_decode($DB->get_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            ['questionid' => $remainingquestionid]
+        ));
+        $this->assertNotSame($updatedmetadata->atlasId, $remainingmetadata->atlasId);
+        $this->assertSame(
+            [$initialatlasid, $deployedmetadata->atlasId, $updatedmetadata->atlasId],
+            $remainingmetadata->atlasIdHistory
+        );
+
+        $undeployedquestionid = $this->qtype->undeploy_variant($remainingquestionid, 1234);
+        $this->assertSame($initialversion + 4, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $undeployedquestionid]
+        ));
+        $this->assertSame([], question_bank::load_question($undeployedquestionid)->deployedseeds);
+        $undeployedmetadata = json_decode($DB->get_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            ['questionid' => $undeployedquestionid]
+        ));
+        $this->assertNotSame($remainingmetadata->atlasId, $undeployedmetadata->atlasId);
+        $this->assertSame(
+            [
+                $initialatlasid,
+                $deployedmetadata->atlasId,
+                $updatedmetadata->atlasId,
+                $remainingmetadata->atlasId,
+            ],
+            $undeployedmetadata->atlasIdHistory
+        );
+        $this->assertCount(
+            $initialversioncount + 4,
+            $DB->get_records('question_versions', ['questionbankentryid' => $questionbankentryid])
+        );
+    }
+
     public function test_get_possible_responses_test0(): void {
 
         $qdata = test_question_maker::get_question_data('stack', 'test0');

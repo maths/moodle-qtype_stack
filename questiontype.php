@@ -581,12 +581,7 @@ class qtype_stack extends question_type {
             if ($this->is_gitsync_import()) {
                 // Preserve GitSync's imported version so that its manifest continues
                 // to refer to it. A follow-up version holds local Atlas metadata.
-                $this->save_question_as_new_version(
-                    $fromform->id,
-                    function(stdClass $questiondata): void {
-                        $this->update_question_atlas_id($questiondata);
-                    }
-                );
+                $this->save_question_as_new_version($fromform->id);
             } else if ($iseditorsave || (!empty($fromform->import_process) && !$hasatlasid)) {
                 // Editor saves always rotate the ID. Moodle's ordinary import and
                 // import-as-version retain a supplied ID, generating one only when
@@ -601,6 +596,7 @@ class qtype_stack extends question_type {
                     $options->prescribedmetadata,
                     ['questionid' => $fromform->id]
                 );
+                $this->notify_question_edited($fromform->id);
             }
         }
 
@@ -611,18 +607,22 @@ class qtype_stack extends question_type {
      * Create a Moodle question version from changed question data.
      *
      * This is the supported path for changing a question outside Moodle's normal
-     * edit form. The callback receives the question data to modify.
+     * edit form. The callback receives the question data to modify. A new Atlas
+     * ID is generated and the previous one is retained in its history.
      *
      * @param int $questionid a question version id.
-     * @param callable $changequestiondata receives the question data.
+     * @param callable|null $changequestiondata optional callback which receives the question data.
      * @return int the id of the newly created question version.
      */
-    public function save_question_as_new_version(int $questionid, callable $changequestiondata): int {
+    public function save_question_as_new_version(int $questionid, ?callable $changequestiondata = null): int {
         // Callers may hold an older version id. Always derive from the current
         // version so that independent changes are not lost.
         [, $questionid] = get_latest_question_version($questionid);
         $questiondata = question_bank::load_question_data($questionid);
-        $changequestiondata($questiondata);
+        if ($changequestiondata) {
+            $changequestiondata($questiondata);
+        }
+        $this->update_question_atlas_id($questiondata);
         $format = $this->get_question_version_xml_format($questiondata);
         $format->setQuestions([$questiondata]);
         $importfile = make_request_directory() . '/stack-question-version.xml';
@@ -1196,35 +1196,54 @@ class qtype_stack extends question_type {
     }
 
     /**
+     * Save a set of deployed variants as one new question version.
+     *
+     * @param int $questionid a question version id.
+     * @param array $deployedseeds the seeds to deploy.
+     * @return int the id of the newly created question version.
+     */
+    public function set_deployed_variants(int $questionid, array $deployedseeds): int {
+        return $this->save_question_as_new_version(
+            $questionid,
+            function(stdClass $questiondata) use ($deployedseeds): void {
+                $questiondata->deployedseeds = array_values($deployedseeds);
+            }
+        );
+    }
+
+    /**
      * Deploy a variant of a question.
      * @param int $questionid the question id.
      * @param int $seed the seed to deploy.
+     * @return int the id of the newly created question version.
      */
-    public function deploy_variant($questionid, $seed) {
-        global $DB;
-
-        $record = new stdClass();
-        $record->questionid = $questionid;
-        $record->seed = $seed;
-        $DB->insert_record('qtype_stack_deployed_seeds', $record);
-
-        $this->notify_question_edited($questionid);
+    public function deploy_variant(int $questionid, int $seed): int {
+        return $this->save_question_as_new_version(
+            $questionid,
+            function(stdClass $questiondata) use ($seed): void {
+                $questiondata->deployedseeds[] = $seed;
+            }
+        );
     }
 
     /**
      * Un-deploy a variant of a question.
      * @param int $questionid the question id.
      * @param int $seed the seed to un-deploy.
+     * @return int the id of the newly created question version.
      */
-    public function undeploy_variant($questionid, $seed) {
-        global $DB;
-
-        $DB->delete_records(
-            'qtype_stack_deployed_seeds',
-            ['questionid' => $questionid, 'seed' => $seed]
+    public function undeploy_variant(int $questionid, int $seed): int {
+        return $this->save_question_as_new_version(
+            $questionid,
+            function(stdClass $questiondata) use ($seed): void {
+                $questiondata->deployedseeds = array_values(array_filter(
+                    $questiondata->deployedseeds,
+                    function($deployedseed) use ($seed): bool {
+                        return $deployedseed != $seed;
+                    }
+                ));
+            }
         );
-
-        $this->notify_question_edited($questionid);
     }
 
     /**

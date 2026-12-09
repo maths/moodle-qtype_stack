@@ -8,7 +8,7 @@
       <text><![CDATA[<p>In the previous example the binding transfers the position of both something in the graph to the input and retrieves the stored value of the input on page reload. Basically, one way binding is when the action in a graph changes setting the input value. For two way binding we also track the input value after the page has loaded so that if it changes due to any action we change the graph.</p><p><b>Now why would we want to do that when the graph itself sets the value!?</b></p><ul><li>We might want to provide the input field as a visible editable field so that if the student cannot drag e.g. the slider in the graph they can write the value into the input and the graph reacts as if the thing was moved there, this may be necessary in some cases, but it is not that useful generally.</li><li>More likely is the case where we have multiple graphs connected to the same input and we want them to move in sync when something is done in any one of them.</li><li>We could also have scripting outside the graph that could act on the value on the input(s) in some way and connecting to that might be difficult, but it is much simpler to connect to the input directly and our binding does just that.</li></ul><p>This time you will need to open the questions source to see the code for these graphs, the key here being that each of them reference that same input and bind their slider to it.</p><table><tr><td>Area slider: [[input:ans1]] [[validation:ans1]]<br/>
 Test point: [[input:ans2]] [[validation:ans2]]</td><td>
 [[jsxgraph width='400px' height='400px' input-ref-ans1='ans1Ref' input-ref-ans2='ans2Ref']]
-var board = JXG.JSXGraph.initBoard(divid, {title: 'Circle whose area is set by the slider', boundingbox: [-4.5, 4.5, 4.5, -4.5], showNavigation:false, grid:true});
+var board = JXG.JSXGraph.initBoard(divid, {title: 'First circle whose area is set by the slider', boundingbox: [-4.5, 4.5, 4.5, -4.5], showNavigation:false, grid:true});
 
 var s1 =  board.create('slider',[[-4,4],[-1,4],[1,1,7]],{name: 'Area', snapWidth: 1, ticks: { drawLabels: true }});
 stack_jxg.bind_slider(ans1Ref, s1);
@@ -48,7 +48,7 @@ board.update();
 [[/jsxgraph]]
 </td><td>
 [[jsxgraph width='400px' height='400px' input-ref-ans1='ans1Ref' input-ref-ans2='ans2Ref']]
-var board = JXG.JSXGraph.initBoard(divid, {title: 'Circle whose area is set by the slider', boundingbox: [-4.5, 4.5, 4.5, -4.5], showNavigation:false, grid:true});
+var board = JXG.JSXGraph.initBoard(divid, {title: 'Second circle whose area is set by the slider', boundingbox: [-4.5, 4.5, 4.5, -4.5], showNavigation:false, grid:true});
 
 var s1 =  board.create('slider',[[-4,4],[-1,4],[1,1,7]],{name: 'Area', snapWidth: 1, ticks: { drawLabels: true }});
 stack_jxg.bind_slider(ans1Ref, s1);

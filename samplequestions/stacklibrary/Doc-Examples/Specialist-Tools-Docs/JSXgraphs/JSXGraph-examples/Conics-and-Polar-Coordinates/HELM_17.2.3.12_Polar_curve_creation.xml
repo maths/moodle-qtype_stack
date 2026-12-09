@@ -11,7 +11,7 @@
 
 <p>\(r = e^{-{@rand2*theta@}}\)</p>
 [[jsxgraph input-ref-ans2='ans2Ref']]
-var board = JXG.JSXGraph.initBoard(divid, {title: 'Spiral r = e^(−aθ)', 
+var board = JXG.JSXGraph.initBoard(divid, {title: 'Spiral r = e to the power minus a theta', 
             boundingbox: [-1.1, 1.1, 1.1, -1.1],
             keepaspectratio: true,
             showCopyright: false,

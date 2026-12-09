@@ -292,7 +292,7 @@
         {
             "id": "parsons-return-drag",
             "type": "fix",
-            "description": "With `forceFallback` enabled, a step dragged into a Parsons proof can now be dragged back to the available list.",
+            "description": "With `forceFallback` enabled, a step dragged into a Parsons proof can now be dragged back to the available list. `forceFallback` is now on by default, so drag and drop uses Sortable's pointer-based dragging unless the author sets it to false.",
             "workaround": "Double-click the step in the proof to return it to the available list.",
             "issue": 1994,
             "version": "dev"

@@ -39,12 +39,14 @@ final class import_policy_test extends \qtype_stack_testcase {
      * @param bool $valid Whether the XML contains its required validation placeholder.
      * @param bool $structural Whether the XML has duplicate input definitions.
      * @param bool $mixed Prepend a valid question to verify the whole upload is rejected.
+     * @param string $prescribedmetadata Metadata supplied by the import.
      */
     public function test_initial_upload_policy(
         bool $stoponerror,
         bool $valid,
         bool $structural = false,
-        bool $mixed = false
+        bool $mixed = false,
+        string $prescribedmetadata = ''
     ): void {
         global $DB, $PAGE;
         $this->setAdminUser();
@@ -60,7 +62,7 @@ final class import_policy_test extends \qtype_stack_testcase {
         $format->setCategory($category);
         $format->setCourse($course);
         $format->setContexts([$context]);
-        $format->setFilename($this->write_import_file($valid, $structural, $mixed));
+        $format->setFilename($this->write_import_file($valid, $structural, $mixed, $prescribedmetadata));
         $format->setStoponerror($stoponerror);
         $before = $DB->count_records('question');
         $versions = $DB->count_records('question_versions');
@@ -101,6 +103,35 @@ final class import_policy_test extends \qtype_stack_testcase {
                 $valid ? 0 : 1,
                 $DB->get_field('qtype_stack_options', 'isbroken', ['questionid' => $id])
             );
+
+            $questionbankentryid = $DB->get_field(
+                'question_versions',
+                'questionbankentryid',
+                ['questionid' => $id]
+            );
+            $questionversions = $DB->get_records(
+                'question_versions',
+                ['questionbankentryid' => $questionbankentryid],
+                'version'
+            );
+            $metadata = json_decode($prescribedmetadata) ?: new \stdClass();
+            $this->assertCount(1, $questionversions);
+            $this->assertEquals(1, reset($questionversions)->version);
+            $atlasmetadata = json_decode($DB->get_field(
+                'qtype_stack_options',
+                'prescribedmetadata',
+                ['questionid' => $id]
+            ));
+            if (!empty($metadata->atlasId)) {
+                $this->assertSame(
+                    $prescribedmetadata,
+                    $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $id])
+                );
+            } else {
+                $this->assertMatchesRegularExpression('/^ATLAS-/', $atlasmetadata->atlasId);
+                $this->assertSame($metadata->source ?? null, $atlasmetadata->source ?? null);
+                $this->assertSame([], $atlasmetadata->atlasIdHistory);
+            }
         }
         if (!$valid) {
             $this->assertGreaterThan(0, $format->importerrors);
@@ -109,14 +140,212 @@ final class import_policy_test extends \qtype_stack_testcase {
     }
 
     /**
+     * GitSync must retain the imported version in its manifest, while the
+     * locally-added Atlas metadata becomes a subsequent version.
+     *
+     * @dataProvider gitsync_import_cases
+     * @param string $metadata Metadata supplied by the import.
+     */
+    public function test_gitsync_import_adds_atlas_metadata_as_a_new_version(string $metadata): void {
+        global $DB, $PAGE;
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $context = \context_module::instance($quiz->cmid);
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category(['contextid' => $context->id]);
+        $PAGE->set_context($context);
+        $PAGE->set_pagetype('webservice-rest-server');
+        $oldrequest = $_REQUEST;
+        $_REQUEST['wsfunction'] = 'qbank_gitsync_import_question';
+
+        try {
+            $format = new \qformat_xml();
+            $format->setCategory($category);
+            $format->setCourse($course);
+            $format->setContexts([$context]);
+            $format->setFilename($this->write_import_file(true, false, false, $metadata));
+            $format->setStoponerror(true);
+            ob_start();
+            try {
+                $this->assertTrue($format->importprocess());
+            } finally {
+                ob_end_clean();
+            }
+        } finally {
+            $_REQUEST = $oldrequest;
+        }
+
+        $importedid = reset($format->questionids);
+        $questionbankentryid = $DB->get_field(
+            'question_versions',
+            'questionbankentryid',
+            ['questionid' => $importedid]
+        );
+        $questionversions = $DB->get_records(
+            'question_versions',
+            ['questionbankentryid' => $questionbankentryid],
+            'version'
+        );
+        $this->assertCount(2, $questionversions);
+        $importedversion = reset($questionversions);
+        $atlasversion = end($questionversions);
+        $this->assertEquals(1, $importedversion->version);
+        $this->assertEquals(2, $atlasversion->version);
+        $this->assertSame(
+            $metadata,
+            $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $importedversion->questionid])
+        );
+        $atlasmetadata = json_decode($DB->get_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            ['questionid' => $atlasversion->questionid]
+        ));
+        $this->assertMatchesRegularExpression('/^ATLAS-/', $atlasmetadata->atlasId);
+        $this->assertSame('NRW', $atlasmetadata->source);
+        $importedmetadata = json_decode($metadata);
+        $this->assertSame(
+            empty($importedmetadata->atlasId) ? [] : [$importedmetadata->atlasId],
+            $atlasmetadata->atlasIdHistory
+        );
+    }
+
+    /**
+     * GitSync imports with and without an Atlas ID both create a metadata version.
+     *
+     * @return array
+     */
+    public static function gitsync_import_cases(): array {
+        return [
+            'with supplied Atlas ID' => ['{"atlasId":"ATLAS-NRW-123","source":"NRW"}'],
+            'without supplied Atlas ID' => ['{"source":"NRW"}'],
+        ];
+    }
+
+    /**
+     * Moodle question-bank imports preserve supplied IDs, whereas the XML editor
+     * is an edit operation and rotates them.
+     *
+     * @dataProvider import_as_version_cases
+     * @param string $pagetype Moodle page which initiated the import.
+     * @param string $metadata Metadata supplied by the XML.
+     * @param bool $preserveatlasid Whether the supplied Atlas ID must be retained.
+     */
+    public function test_import_as_version_atlas_metadata_policy(
+        string $pagetype,
+        string $metadata,
+        bool $preserveatlasid
+    ): void {
+        global $DB, $PAGE;
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $context = \context_module::instance($quiz->cmid);
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category(['contextid' => $context->id]);
+        $PAGE->set_context($context);
+        $PAGE->set_pagetype('question-bank-importquestions-import');
+
+        $format = new \qformat_xml();
+        $format->setCategory($category);
+        $format->setCourse($course);
+        $format->setContexts([$context]);
+        $format->setFilename($this->write_import_file(true, false, false));
+        $format->setStoponerror(true);
+        ob_start();
+        try {
+            $this->assertTrue($format->importprocess());
+        } finally {
+            ob_end_clean();
+        }
+
+        $questionid = reset($format->questionids);
+        $PAGE->set_pagetype($pagetype);
+        $versionformat = new \qformat_xml();
+        $versionformat->setCourse($course);
+        $versionformat->setCattofile(false);
+        $versionformat->setContexttofile(false);
+        $versionformat->setContextfromfile(false);
+        $importfile = $this->write_import_file(true, false, false, $metadata);
+        ob_start();
+        try {
+            $result = \qbank_importasversion\importer::import_file(
+                $versionformat,
+                \question_bank::load_question($questionid),
+                $importfile
+            );
+        } finally {
+            ob_end_clean();
+        }
+        $this->assertTrue($result);
+
+        [, $latestquestionid] = get_latest_question_version($questionid);
+        $questionbankentryid = $DB->get_field(
+            'question_versions',
+            'questionbankentryid',
+            ['questionid' => $latestquestionid]
+        );
+        $this->assertCount(
+            2,
+            $DB->get_records('question_versions', ['questionbankentryid' => $questionbankentryid])
+        );
+        $storedmetadata = $DB->get_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            ['questionid' => $latestquestionid]
+        );
+        if ($preserveatlasid) {
+            $this->assertSame($metadata, $storedmetadata);
+        } else {
+            $importedmetadata = json_decode($metadata) ?: new \stdClass();
+            $atlasmetadata = json_decode($storedmetadata);
+            $this->assertMatchesRegularExpression('/^ATLAS-/', $atlasmetadata->atlasId);
+            $this->assertSame($importedmetadata->source ?? null, $atlasmetadata->source ?? null);
+            $this->assertSame(
+                empty($importedmetadata->atlasId) ? [] : [$importedmetadata->atlasId],
+                $atlasmetadata->atlasIdHistory
+            );
+        }
+    }
+
+    /**
+     * @return array
+     */
+    public static function import_as_version_cases(): array {
+        return [
+            'question bank preserves supplied Atlas ID' => [
+                'question-bank-importasversion-import',
+                '{"atlasId":"ATLAS-NRW-123","source":"NRW"}',
+                true,
+            ],
+            'question bank generates missing Atlas ID' => [
+                'question-bank-importasversion-import',
+                '{"source":"NRW"}',
+                false,
+            ],
+            'XML editor rotates supplied Atlas ID' => [
+                'question-type-stack-questionxmledit',
+                '{"atlasId":"ATLAS-NRW-123","source":"NRW"}',
+                false,
+            ],
+        ];
+    }
+
+    /**
      * Write a valid or deliberately invalid import fixture.
      *
      * @param bool $valid Include the required validation placeholder.
      * @param bool $structural Duplicate an input to create a structural failure.
      * @param bool $mixed Include a valid question before the invalid one.
+     * @param string $prescribedmetadata Metadata to include in the question.
      * @return string Path to the XML fixture.
      */
-    private function write_import_file(bool $valid, bool $structural, bool $mixed): string {
+    private function write_import_file(
+        bool $valid,
+        bool $structural,
+        bool $mixed,
+        string $prescribedmetadata = ''
+    ): string {
         $xml = '<quiz><question type="stack"><name><text>Initial upload</text></name>
             <questiontext format="html"><text>[[input:ans1]]' .
             ($valid ? ' [[validation:ans1]]' : '') . '</text></questiontext>
@@ -125,6 +354,7 @@ final class import_policy_test extends \qtype_stack_testcase {
             <questionnote><text>Dropdown choice</text></questionnote>
             <input><name>ans1</name><type>dropdown</type><tans>ta1</tans>
             <mustverify>0</mustverify><showvalidation>0</showvalidation></input>
+            ' . ($prescribedmetadata === '' ? '' : '<prescribedmetadata>' . $prescribedmetadata . '</prescribedmetadata>') . '
             </question></quiz>';
         if ($mixed) {
             $validquestion = str_replace(
@@ -154,6 +384,8 @@ final class import_policy_test extends \qtype_stack_testcase {
             'invalid explicit repair import' => [false, false],
             'valid default' => [true, true],
             'valid with override' => [false, true],
+            'valid with source metadata but no Atlas ID' => [true, true, false, false, '{"source":"NRW"}'],
+            'valid with supplied Atlas ID' => [true, true, false, false, '{"atlasId":"ATLAS-NRW-123","source":"NRW"}'],
             'structural errors cannot be forced' => [false, true, true],
             'mixed upload rejected before first write' => [true, false, false, true],
         ];

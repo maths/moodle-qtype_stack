@@ -117,7 +117,6 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $updatedquestion = $this->save_question_with_prescribedmetadata(
             $category->id,
             '',
-            false,
             question_bank::load_question_data($question->id)
         );
 
@@ -129,49 +128,15 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $this->assertSame(['ATLAS-PREVIOUS', $originalatlasid], $prescribedmetadata->atlasIdHistory);
     }
 
-    public function test_prescribedmetadata_is_preserved_for_import_with_atlas_id(): void {
-        global $DB;
-
-        $this->setAdminUser();
-        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
-        $category = $generator->create_question_category();
-        $prescribedmetadata = '{"atlasId":"ATLAS-NRW-123","source":"NRW"}';
-
-        $question = $this->save_question_with_prescribedmetadata($category->id, $prescribedmetadata, true);
-
-        $this->assertSame(
-            $prescribedmetadata,
-            $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $question->id])
-        );
-    }
-
-    public function test_prescribedmetadata_is_created_for_import_without_atlas_id(): void {
-        global $DB;
-
-        $this->setAdminUser();
-        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
-        $category = $generator->create_question_category();
-
-        $question = $this->save_question_with_prescribedmetadata($category->id, '', true);
-
-        $prescribedmetadata = json_decode(
-            $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $question->id])
-        );
-        $this->assertMatchesRegularExpression('/^ATLAS-/', $prescribedmetadata->atlasId);
-        $this->assertSame([], $prescribedmetadata->atlasIdHistory);
-    }
-
     /**
      * Save a complete STACK form fixture through the question type save path.
      *
      * @param int $categoryid Category in which to save the question.
-     * @param string $prescribedmetadata Metadata supplied by the form or import.
-     * @param bool $import Whether to mark the form as an XML import.
+     * @param string $prescribedmetadata Metadata supplied by the form.
      */
     private function save_question_with_prescribedmetadata(
         int $categoryid,
         string $prescribedmetadata,
-        bool $import = false,
         ?object $question = null
     ): object {
         global $PAGE;
@@ -179,9 +144,6 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $form = (new \qtype_stack_test_helper())->get_stack_question_form_data_test1();
         $form->category = (string) $categoryid;
         $form->prescribedmetadata = $prescribedmetadata;
-        if ($import) {
-            $form->import_process = true;
-        }
         if ($question === null) {
             $question = (object) [
                 'qtype' => 'stack',

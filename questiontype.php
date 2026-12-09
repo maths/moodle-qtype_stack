@@ -66,6 +66,9 @@ class qtype_stack extends question_type {
      */
     protected $prtgraph = [];
 
+    /** @var bool Whether this request is importing a version created by save_question_as_new_version(). */
+    protected static bool $savingquestionasnewversion = false;
+
     // phpcs:ignore moodle.Commenting.MissingDocblock.Function
     public function save_question($question, $fromform) {
         global $DB;
@@ -134,7 +137,7 @@ class qtype_stack extends question_type {
         $throwexceptions = true;
         switch ($PAGE->pagetype) {
             case 'webservice-rest-server':
-                if (!$_REQUEST['wsfunction'] === 'qbank_gitsync_import_question') {
+                if (!$this->is_gitsync_import()) {
                     $result = null;
                     break;
                 }
@@ -568,42 +571,121 @@ class qtype_stack extends question_type {
             $params
         );
 
-        $prescribedmetadata = json_decode($initialprescribedmetadata);
-        $hasatlasid = is_object($prescribedmetadata) && !empty($prescribedmetadata->atlasId);
-        if (
-            in_array($PAGE->pagetype, ['question-type-stack', 'question-type-stack-questionxmledit']) &&
-            (empty($fromform->import_process) || !$hasatlasid)
-        ) {
-            // Preserve an Atlas ID supplied by an XML source such as ATLAS. If
-            // there is no Atlas ID, generate one as for an ordinary save.
-            $questiondata = question_bank::load_question_data($fromform->id);
-            $format = new qformat_xml();
-            $format->setQuestions([$questiondata]);
-            $coursecontext = $context->get_course_context(false);
-            $format->setCourse($coursecontext ? get_course($coursecontext->instanceid) : get_site());
-            $format->setCattofile(false);
-            $format->setContexttofile(false);
-            $atlasid = self::make_question_atlas_id($format->exportprocess(false));
+        $metadata = json_decode($initialprescribedmetadata);
+        $hasatlasid = is_object($metadata) && !empty($metadata->atlasId);
+        $iseditorsave = in_array(
+            $PAGE->pagetype,
+            ['question-type-stack', 'question-type-stack-questionxmledit']
+        );
+        if (!self::$savingquestionasnewversion) {
+            if ($this->is_gitsync_import()) {
+                // Preserve GitSync's imported version so that its manifest continues
+                // to refer to it. A follow-up version holds local Atlas metadata.
+                $this->save_question_as_new_version(
+                    $fromform->id,
+                    function(stdClass $questiondata): void {
+                        $this->update_question_atlas_id($questiondata);
+                    }
+                );
+            } else if ($iseditorsave || (!empty($fromform->import_process) && !$hasatlasid)) {
+                // Editor saves always rotate the ID. Moodle's ordinary import and
+                // import-as-version retain a supplied ID, generating one only when
+                // the imported question has none.
+                $questiondata = question_bank::load_question_data($fromform->id);
+                $this->update_question_atlas_id($questiondata);
+                $options->prescribedmetadata = $questiondata->options->prescribedmetadata;
 
-            $prescribedmetadata = $prescribedmetadata ?: new StdClass();
-            $prescribedmetadata->atlasIdHistory = !empty($prescribedmetadata->atlasIdHistory) ?
-                $prescribedmetadata->atlasIdHistory : [];
-            if (!empty($prescribedmetadata->atlasId)) {
-                $prescribedmetadata->atlasIdHistory[] = $prescribedmetadata->atlasId;
+                $DB->set_field(
+                    'qtype_stack_options',
+                    'prescribedmetadata',
+                    $options->prescribedmetadata,
+                    ['questionid' => $fromform->id]
+                );
             }
-            $prescribedmetadata->atlasId = $atlasid;
-
-            $options->prescribedmetadata = json_encode($prescribedmetadata, JSON_UNESCAPED_SLASHES);
-
-            $DB->set_field(
-                'qtype_stack_options',
-                'prescribedmetadata',
-                $options->prescribedmetadata,
-                ['questionid' => $fromform->id]
-            );
         }
 
         return $result;
+    }
+
+    /**
+     * Create a Moodle question version from changed question data.
+     *
+     * This is the supported path for changing a question outside Moodle's normal
+     * edit form. The callback receives the question data to modify.
+     *
+     * @param int $questionid a question version id.
+     * @param callable $changequestiondata receives the question data.
+     * @return int the id of the newly created question version.
+     */
+    public function save_question_as_new_version(int $questionid, callable $changequestiondata): int {
+        // Callers may hold an older version id. Always derive from the current
+        // version so that independent changes are not lost.
+        [, $questionid] = get_latest_question_version($questionid);
+        $questiondata = question_bank::load_question_data($questionid);
+        $changequestiondata($questiondata);
+        $format = $this->get_question_version_xml_format($questiondata);
+        $format->setQuestions([$questiondata]);
+        $importfile = make_request_directory() . '/stack-question-version.xml';
+        file_put_contents($importfile, $format->exportprocess(false));
+
+        self::$savingquestionasnewversion = true;
+        try {
+            $question = question_bank::load_question($questionid);
+            $result = \qbank_importasversion\importer::import_file($format, $question, $importfile);
+            $error = is_object($result) ? ($result->error ?? '') : '';
+            if ($result === false || $error !== '') {
+                throw new stack_exception($error ?: 'Unable to create a new question version.');
+            }
+        } finally {
+            self::$savingquestionasnewversion = false;
+        }
+        return end($format->questionids);
+    }
+
+    /**
+     * Set up a Moodle XML formatter for one question version.
+     * @param stdClass $questiondata question data from question_bank::load_question_data.
+     * @return qformat_xml
+     */
+    protected function get_question_version_xml_format(stdClass $questiondata): qformat_xml {
+        $format = new qformat_xml();
+        $context = context::instance_by_id($questiondata->contextid);
+        $coursecontext = $context->get_course_context(false);
+        $format->setCourse($coursecontext ? get_course($coursecontext->instanceid) : get_site());
+        $format->setCattofile(false);
+        $format->setContexttofile(false);
+        $format->setContextfromfile(false);
+        return $format;
+    }
+
+    /**
+     * Generate a new Atlas ID and retain the previous one in the history.
+     * @param stdClass $questiondata question data to update.
+     * @return void
+     */
+    protected function update_question_atlas_id(stdClass $questiondata): void {
+        $format = $this->get_question_version_xml_format($questiondata);
+        $format->setQuestions([$questiondata]);
+        $atlasid = self::make_question_atlas_id($format->exportprocess(false));
+        $metadata = json_decode($questiondata->options->prescribedmetadata) ?: new StdClass();
+        if (!isset($metadata->atlasIdHistory) || !is_array($metadata->atlasIdHistory)) {
+            $metadata->atlasIdHistory = [];
+        }
+        if (!empty($metadata->atlasId)) {
+            $metadata->atlasIdHistory[] = $metadata->atlasId;
+        }
+        $metadata->atlasId = $atlasid;
+        $questiondata->options->prescribedmetadata = json_encode($metadata, JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * Whether the current request is a GitSync question import.
+     * @return bool
+     */
+    protected function is_gitsync_import(): bool {
+        global $PAGE;
+        return $PAGE->pagetype === 'webservice-rest-server' &&
+            ($_REQUEST['wsfunction'] ?? '') === 'qbank_gitsync_import_question';
     }
 
     /**

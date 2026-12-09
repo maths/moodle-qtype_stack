@@ -263,6 +263,31 @@ final class question_test extends qtype_stack_testcase {
         $this->assertEquals($expected, $partscores);
     }
 
+    public function test_get_input_state_reuses_validation_across_responses(): void {
+
+        $q = $this->get_test_stack_question('test3');
+        $q->start_attempt(new question_attempt_step(), 4);
+
+        $previous = ['ans1' => 'x^3', 'ans1_val' => 'x^3', 'ans2' => 'x^4', 'ans3' => 'x'];
+        $current = ['ans1' => 'x^3', 'ans1_val' => 'x^3', 'ans2' => 'x^5', 'ans3' => 'x'];
+
+        // Grading switches between the previous and the current response for each PRT.
+        $first = $q->get_input_state('ans1', $previous);
+        $this->assertSame($first, $q->get_input_state('ans1', $current));
+        $this->assertSame($first, $q->get_input_state('ans1', $previous));
+
+        // A change to the input's own fields is validated again.
+        $changed = $q->get_input_state('ans1', ['ans1' => 'x^5', 'ans1_val' => 'x^3'] + $current);
+        $this->assertNotSame($first, $changed);
+        $this->assertEquals('x^5', $changed->contentsmodified);
+
+        $old = $q->get_input_state('ans2', $previous);
+        $new = $q->get_input_state('ans2', $current);
+        $this->assertNotSame($old, $new);
+        $this->assertEquals('x^4', $old->contentsmodified);
+        $this->assertEquals('x^5', $new->contentsmodified);
+    }
+
     public function test_classify_response_test0(): void {
 
         $q = test_question_maker::make_question('stack', 'test0');

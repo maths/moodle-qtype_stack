@@ -245,6 +245,11 @@ class qtype_stack_question extends question_graded_automatically_with_countback
     protected $inputstatememo = [];
 
     /**
+     * @var array[] earlier values of $prtresults, keyed by everything that goes into the PRT session.
+     */
+    protected $prtresultmemo = [];
+
+    /**
      * @var array prt name => result of evaluate_response, if known.
      */
     protected $prtresults = [];
@@ -1430,11 +1435,22 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             }
         }
 
-        // So now we build a session to evaluate all the PRTs.
-        $session = new stack_cas_session2([], $this->options, $this->seed);
+        $selected = null;
         if (count($this->get_cached('langs')) > 0) {
             $ml = new stack_multilang();
             $selected = $ml->pick_lang($this->get_cached('langs'));
+        }
+
+        // The session below depends only on these, so reuse its results when they repeat.
+        $memokey = serialize([array_keys($prts), $inputs, $selected, $this->seed]);
+        if (array_key_exists($memokey, $this->prtresultmemo)) {
+            $this->prtresults = $this->prtresultmemo[$memokey];
+            return $this->prtresults[$index];
+        }
+
+        // So now we build a session to evaluate all the PRTs.
+        $session = new stack_cas_session2([], $this->options, $this->seed);
+        if ($selected !== null) {
             $session->add_statement(new stack_secure_loader('%_STACK_LANG:' .
                 stack_utils::php_string_to_maxima_string($selected), 'language setting'), false);
         }
@@ -1522,6 +1538,7 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             $this->prtresults[$name] = $p;
         }
         $session->instantiate();
+        $this->prtresultmemo[$memokey] = $this->prtresults;
         return $this->prtresults[$index];
     }
 

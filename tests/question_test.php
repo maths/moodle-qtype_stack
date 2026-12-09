@@ -288,6 +288,25 @@ final class question_test extends qtype_stack_testcase {
         $this->assertEquals('x^5', $new->contentsmodified);
     }
 
+    public function test_get_prt_result_reuses_evaluation_across_responses(): void {
+
+        $q = $this->get_test_stack_question('test3');
+        $q->start_attempt(new question_attempt_step(), 4);
+
+        $previous = ['ans1' => 'x^3', 'ans1_val' => 'x^3', 'ans2' => 'x^4', 'ans2_val' => 'x^4',
+            'ans3' => 'x', 'ans3_val' => 'x', 'ans4' => 'true'];
+        $current = ['ans3' => 'x^2', 'ans3_val' => 'x^2'] + $previous;
+
+        $first = $q->get_prt_result('odd', $previous, false);
+        $this->assertEquals(1, $first->get_score());
+        $q->get_prt_result('odd', $current, false);
+        $this->assertSame($first, $q->get_prt_result('odd', $previous, false));
+        $this->assertNotSame(
+            $q->get_prt_result('oddeven', $previous, false),
+            $q->get_prt_result('oddeven', $current, false)
+        );
+    }
+
     public function test_classify_response_test0(): void {
 
         $q = test_question_maker::make_question('stack', 'test0');

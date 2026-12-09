@@ -22,12 +22,14 @@ STT:batch("rtest_assessment_simptrue.mac", test);
 STB:batch("rtest_assessment_simpboth.mac", test);
 STB:batch("rtest_inequalities.mac", test);
 STB:batch("rtest_intervals.mac", test);
+STS:batch("rtest_stackstrings.mac", test);
 
 simp:false$  
 SFF:batch("rtest_assessment_simpfalse.mac", test);
 SFB:batch("rtest_assessment_simpboth.mac", test);
 STB:batch("rtest_inequalities.mac", test);
 STB:batch("rtest_intervals.mac", test);
+SFS:batch("rtest_stackstrings.mac", test);
 
 print("************ simp is true");
 print(STT);

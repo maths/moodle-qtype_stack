@@ -28,6 +28,7 @@ Create a new STACK question, and use the content below as question text. (We wil
 
 [[jsxgraph]]
 var board = JXG.JSXGraph.initBoard(divid, {
+    title: 'Line through the fixed point O and the movable point A',
     axis: true,
     showCopyright: false,
     showNavigation: false,
@@ -124,6 +125,7 @@ JSXGraph plots can not only be used in the question text, but also in the feedba
 
 [[jsxgraph]]
 var board = JXG.JSXGraph.initBoard(divid, {
+    title: 'Your line OA and the graph of the function',
     axis: true,
     showCopyright: false,
     showNavigation: false,

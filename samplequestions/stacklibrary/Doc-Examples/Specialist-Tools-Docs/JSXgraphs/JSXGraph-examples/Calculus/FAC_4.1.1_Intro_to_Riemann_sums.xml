@@ -11,7 +11,7 @@
   JXG.Options.axis.ticks.insertTicks = false;
   JXG.Options.axis.ticks.ticksDistance = 200;
   JXG.Options.text.fontSize = 16; 
-var brd = JXG.JSXGraph.initBoard(divid, {axis:true, boundingbox:[-3,40,8,-10], showCopyright: false, showNavigation:false});
+var brd = JXG.JSXGraph.initBoard(divid, {title: 'Shaded area under y = x² from x = 0 to x = 6', axis:true, boundingbox:[-3,40,8,-10], showCopyright: false, showNavigation:false});
 var leftEndpoint = function(){return 0;};
 var rightEndpoint = function(){return 6;};
 var f = function(x){ return x*x; };
@@ -36,7 +36,7 @@ brd.create('ticks', [xaxis, [leftEndpoint(),rightEndpoint()]], {strokeColor: '#0
   JXG.Options.axis.ticks.insertTicks = false;
   JXG.Options.axis.ticks.ticksDistance = 200;
   JXG.Options.text.fontSize = 16; 
-var brd = JXG.JSXGraph.initBoard(divid, {axis:true, boundingbox:[-0.5,40,8,-10], showCopyright: false, showNavigation:false});
+var brd = JXG.JSXGraph.initBoard(divid, {title: 'Riemann sum for y = x² with n rectangles', axis:true, boundingbox:[-0.5,40,8,-10], showCopyright: false, showNavigation:false});
 var s = brd.create('slider',[[1,-5],[4,-5],[3,3,100]],{name:'n',snapWidth:1,precision:0});
 var leftEndpoint = function(){return 0;};
 var rightEndpoint = function(){return 6;};

@@ -695,7 +695,7 @@ class qtype_stack extends question_type {
      */
     public static function make_question_atlas_id(string $xmlbytes): string {
         $xmlbytes = preg_replace(
-            '~^[ \t]*<prescribedmetadata\b[^>]*>.*?</prescribedmetadata>[ \t]*\n?~ms',
+            '~^[ \t]*<prescribedmetadata\b[^>]*?(?:/>|>.*?</prescribedmetadata>)[ \t]*\n?~ms',
             '',
             $xmlbytes
         );

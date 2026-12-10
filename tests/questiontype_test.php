@@ -79,6 +79,28 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $this->assertEquals($this->qtype->name(), 'stack');
     }
 
+    public function test_atlas_id_hash_ignores_self_closing_prescribedmetadata(): void {
+        $emptyxml = '<quiz>
+  <!-- question: 123  -->
+  <question type="stack">
+    <name><text>Test</text></name>
+    <prescribedmetadata/>
+  </question>
+</quiz>';
+        $metadataxml = '<quiz>
+  <!-- question: 456  -->
+  <question type="stack">
+    <name><text>Test</text></name>
+    <prescribedmetadata>{"atlasId":"ATLAS-ORIGINAL"}</prescribedmetadata>
+  </question>
+</quiz>';
+
+        $emptyid = qtype_stack::make_question_atlas_id($emptyxml);
+        $metadataid = qtype_stack::make_question_atlas_id($metadataxml);
+
+        $this->assertSame(explode('-', $emptyid)[2], explode('-', $metadataid)[2]);
+    }
+
     public function test_prescribedmetadata_is_created_for_new_question(): void {
         global $DB;
 

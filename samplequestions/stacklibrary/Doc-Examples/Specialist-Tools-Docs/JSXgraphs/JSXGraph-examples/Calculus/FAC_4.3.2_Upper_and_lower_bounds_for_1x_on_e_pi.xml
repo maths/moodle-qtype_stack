@@ -13,7 +13,7 @@ JXG.Options.axis.ticks.majorHeight = 10;
 JXG.Options.axis.ticks.insertTicks = false;
  JXG.Options.axis.ticks.ticksDistance = 200;
  JXG.Options.text.fontSize = 16;
- var board = JXG.JSXGraph.initBoard(divid, {title: 'Shaded area under y = 1/x from x = e to x = π', boundingbox: [-0.3,3,5,-0.5], axis: true, showCopyright: false, showNavigation:false});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Shaded area under y = 1/x from x = e to x = pi', boundingbox: [-0.3,3,5,-0.5], axis: true, showCopyright: false, showNavigation:false});
  var f = board.jc.snippet('{#f#}', true, 'x', true);
  var ff = board.create('functiongraph', [f,0.1,4.5],{strokeColor:'#003399',strokeWidth:2});
  var i1 = board.create('integral', [[2,3], ff], {fillColor:'#003399',fillOpacity:0.15});

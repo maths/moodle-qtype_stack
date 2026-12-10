@@ -286,6 +286,11 @@ final class question_test extends qtype_stack_testcase {
         $this->assertNotSame($old, $new);
         $this->assertEquals('x^4', $old->contentsmodified);
         $this->assertEquals('x^5', $new->contentsmodified);
+
+        // The validation web service passes the raw value of one input, which is not an array of fields.
+        $raw = $q->get_input_state('ans1', 'x^3', true);
+        $this->assertEquals(stack_input::VALID, $raw->status);
+        $this->assertEquals('x^3', $raw->contentsmodified);
     }
 
     public function test_get_prt_result_reuses_evaluation_across_responses(): void {

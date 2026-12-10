@@ -1063,10 +1063,14 @@ class qtype_stack_question extends question_graded_automatically_with_countback
         }
         if (array_key_exists($name, $this->inputs)) {
             // Validation only reads this input's own fields, so reuse an earlier result for the same values.
-            $ownfields = array_intersect_key($response, $this->inputs[$name]->get_expected_data());
-            ksort($ownfields);
-            $memokey = serialize([$name, $ownfields, (bool) $rawinput, $lang, $this->seed]);
-            if (array_key_exists($memokey, $this->inputstatememo)) {
+            // Raw input comes from the validation web service, one call per request, and is not an array of fields.
+            $memokey = null;
+            if (!$rawinput) {
+                $ownfields = array_intersect_key($response, $this->inputs[$name]->get_expected_data());
+                ksort($ownfields);
+                $memokey = serialize([$name, $ownfields, $lang, $this->seed]);
+            }
+            if ($memokey !== null && array_key_exists($memokey, $this->inputstatememo)) {
                 $this->inputstates[$name] = $this->inputstatememo[$memokey];
                 return $this->inputstates[$name];
             }
@@ -1087,7 +1091,9 @@ class qtype_stack_question extends question_graded_automatically_with_countback
                 $lang,
                 $this->seed
             );
-            $this->inputstatememo[$memokey] = $this->inputstates[$name];
+            if ($memokey !== null) {
+                $this->inputstatememo[$memokey] = $this->inputstates[$name];
+            }
             return $this->inputstates[$name];
         }
         return '';

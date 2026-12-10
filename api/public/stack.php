@@ -27,7 +27,7 @@ require_once(__DIR__ . '../../emulation/MoodleEmulation.php');
 require_once(__DIR__ . '/../../stack/questionlibrary.class.php');
 // Required to pass Moodle code check. Uses emulation stub.
 require_login();
-// @codingStandardsIgnoreStart
+// phpcs:disable
 ?>
 <html>
   <head>
@@ -200,6 +200,10 @@ require_login();
         <div id="stackapi_difference" class="col-lg-10" style="display: none">
             <h2>YAML representation based on API defaults:</h2>
             <div id="difference" class="feedback outcome" style="white-space: pre;"></div>
+          </div>
+        <div id="stackapi_useddefaults" class="col-lg-10" style="display: none">
+            <h2>Defaults used:</h2>
+            <pre id="useddefaults" class="feedback outcome"></pre>
           </div>
         </div>
       </div>

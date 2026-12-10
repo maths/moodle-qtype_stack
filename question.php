@@ -238,6 +238,18 @@ class qtype_stack_question extends question_graded_automatically_with_countback
     protected $inputstates = [];
 
     /**
+     * @var stack_input_state[] validation results for earlier responses, keyed by input name and
+     * that input's own response fields. Grading alternates between the previous and the current
+     * response once per PRT, which clears $inputstates each time; this keeps those results.
+     */
+    protected $inputstatememo = [];
+
+    /**
+     * @var array[] earlier values of $prtresults, keyed by everything that goes into the PRT session.
+     */
+    protected $prtresultmemo = [];
+
+    /**
      * @var array prt name => result of evaluate_response, if known.
      */
     protected $prtresults = [];
@@ -360,7 +372,7 @@ class qtype_stack_question extends question_graded_automatically_with_countback
 
     // phpcs:ignore moodle.Commenting.MissingDocblock.Function
     public function start_attempt(question_attempt_step $step, $variant) {
-        // @codingStandardsIgnoreStart
+        // phpcs:disable
         // Work out the right seed to use.
         if (!is_null($this->seed)) {
             // This empty if statement is a hack, but if seed has already been set, then use that.
@@ -377,7 +389,7 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             // This question uses completely free randomisation.
             $this->seed = $variant;
         }
-        // @codingStandardsIgnoreEnd
+        // phpcs:enable
         $step->set_qt_var('_seed', $this->seed);
 
         $this->initialise_question_from_seed();
@@ -1050,6 +1062,19 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             }
         }
         if (array_key_exists($name, $this->inputs)) {
+            // Validation only reads this input's own fields, so reuse an earlier result for the same values.
+            // Raw input comes from the validation web service, one call per request, and is not an array of fields.
+            $memokey = null;
+            if (!$rawinput) {
+                $ownfields = array_intersect_key($response, $this->inputs[$name]->get_expected_data());
+                ksort($ownfields);
+                $memokey = serialize([$name, $ownfields, $lang, $this->seed]);
+            }
+            if ($memokey !== null && array_key_exists($memokey, $this->inputstatememo)) {
+                $this->inputstates[$name] = $this->inputstatememo[$memokey];
+                return $this->inputstates[$name];
+            }
+
             $qv = [];
             $qv['preamble-qv']         = $this->get_cached('preamble-qv');
             $qv['contextvariables-qv'] = $this->get_cached('contextvariables-qv');
@@ -1066,6 +1091,9 @@ class qtype_stack_question extends question_graded_automatically_with_countback
                 $lang,
                 $this->seed
             );
+            if ($memokey !== null) {
+                $this->inputstatememo[$memokey] = $this->inputstates[$name];
+            }
             return $this->inputstates[$name];
         }
         return '';
@@ -1413,11 +1441,22 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             }
         }
 
-        // So now we build a session to evaluate all the PRTs.
-        $session = new stack_cas_session2([], $this->options, $this->seed);
+        $selected = null;
         if (count($this->get_cached('langs')) > 0) {
             $ml = new stack_multilang();
             $selected = $ml->pick_lang($this->get_cached('langs'));
+        }
+
+        // The session below depends only on these, so reuse its results when they repeat.
+        $memokey = serialize([array_keys($prts), $inputs, $selected, $this->seed]);
+        if (array_key_exists($memokey, $this->prtresultmemo)) {
+            $this->prtresults = $this->prtresultmemo[$memokey];
+            return $this->prtresults[$index];
+        }
+
+        // So now we build a session to evaluate all the PRTs.
+        $session = new stack_cas_session2([], $this->options, $this->seed);
+        if ($selected !== null) {
             $session->add_statement(new stack_secure_loader('%_STACK_LANG:' .
                 stack_utils::php_string_to_maxima_string($selected), 'language setting'), false);
         }
@@ -1477,7 +1516,8 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             $session->add_statement(new stack_secure_loader($key . ':' . $value, 'i/' .
                 array_search($key, array_keys($this->inputs)) . '/s'));
             $is .= ',[' . stack_utils::php_string_to_maxima_string($key) . ',';
-            if (strpos($value, 'ev(') === 0) { // Unpack the value if we have simp...
+            if (strpos($value, 'ev(') === 0) {
+                // Unpack the value if we have simp...
                 $is .= stack_utils::php_string_to_maxima_string(mb_substr($value, 3, -6)) . ']';
             } else {
                 $is .= stack_utils::php_string_to_maxima_string($value) . ']';
@@ -1504,6 +1544,7 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             $this->prtresults[$name] = $p;
         }
         $session->instantiate();
+        $this->prtresultmemo[$memokey] = $this->prtresults;
         return $this->prtresults[$index];
     }
 
@@ -1830,6 +1871,13 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             }
         }
 
+        // From 2026111800, c(...) and r(...) evaluate to column_vector(...) and row_vector(...) once
+        // stack_linear_algebra_declare(true) has been called, as every linear algebra library does.
+        // Code in older questions which looks for the operators c or r no longer finds them.
+        if ($stackversion < 2026111800) {
+            $errors = array_merge($errors, $this->vector_alias_upgrade_errors($tocheck));
+        }
+
         // Mul is no longer supported.
         // We don't need to include a date check here because it is not a change in behaviour.
         foreach ($this->inputs as $inputname => $input) {
@@ -1889,6 +1937,59 @@ class qtype_stack_question extends question_graded_automatically_with_countback
         }
 
         return implode(' ', $errors);
+    }
+
+    /**
+     * Find code which tests for the vector operators c or r, in a question which uses the linear
+     * algebra functions.  From STACK 2026111800 those functions make c(...) and r(...) evaluate to
+     * column_vector(...) and row_vector(...), so such tests are always false.
+     *
+     * The check is deliberately generous: a question it flags by mistake costs an author a look,
+     * while a question it misses is broken for students.
+     *
+     * @param array $tocheck the fields to check, from get_upgrade_check_fields.
+     * @return string[] one error for each field which needs attention.
+     */
+    private function vector_alias_upgrade_errors(array $tocheck): array {
+        $nw = '(?<![A-Za-z0-9_])';
+        $vec = '[cr](?![A-Za-z0-9_(])';
+        $usespat = '/' . $nw . '(stack_linear_algebra_declare|(eigenlib|matrix|matrixfactorizations|' .
+            'vectorgeometry|vectorspaces|linearalgebra_contrib)\.mac)/';
+        if (!preg_match($usespat, implode("\n", $tocheck))) {
+            return [];
+        }
+
+        $patterns = [
+            // A string "c" or "r", as in safe_op(v) = "c".
+            '/"[cr]"/',
+            // An operator compared with c or r, either way round, as in op(v) = c.
+            '/' . $nw . '(safe_)?op\s*\([^;$]*?\)\s*[=#]\s*' . $vec . '/',
+            '/' . $nw . $vec . '\s*[=#]\s*(safe_)?op\s*\(/',
+            // An operator test or search which names c or r, as in operatorp(v, c) or member(c, get_ops(v)).
+            '/' . $nw . 'operatorp\s*\([^;$]*?' . $nw . $vec . '/',
+            '/' . $nw . 'member\s*\(\s*' . $vec . '\s*,/',
+        ];
+        $errors = [];
+        foreach ($tocheck as $qfield => $text) {
+            foreach ($patterns as $pat) {
+                if (preg_match($pat, $text)) {
+                    $errors[] = stack_string('stackversionvectoralias', $qfield);
+                    break;
+                }
+            }
+        }
+
+        // A PRT node which compares an operator with the answer c or r.
+        foreach ($this->prts as $name => $prt) {
+            foreach ($prt->get_nodes() as $key => $node) {
+                if (preg_match('/' . $nw . '(safe_)?op\s*\(/', $node->sans ?? '') &&
+                        preg_match('/^\s*[cr]\s*$/', $node->tans ?? '')) {
+                    $errors[] = stack_string('stackversionvectoralias',
+                        stack_string('tans') . ' (' . $name . '-' . ($key + 1) . ')');
+                }
+            }
+        }
+        return $errors;
     }
 
     /**

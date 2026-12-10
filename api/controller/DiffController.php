@@ -23,6 +23,7 @@
  */
 
 namespace api\controller;
+
 defined('MOODLE_INTERNAL') || die();
 require_once(__DIR__ . '/../dtos/StackDiffResponse.php');
 require_once(__DIR__ . '/../util/StackQuestionLoader.php');
@@ -40,8 +41,9 @@ class DiffController {
         $data = $request->getParsedBody();
 
         $diffresponse = new StackDiffResponse();
-        $diff = StackQuestionLoader::detect_differences($data["questionDefinition"]);
-        $diffresponse->diff = $diff;
+        $analysis = StackQuestionLoader::detect_differences($data["questionDefinition"], true);
+        $diffresponse->diff = $analysis['diff'];
+        $diffresponse->useddefaults = (object) $analysis['useddefaults'];
 
         $response->getBody()->write(json_encode($diffresponse));
         return $response->withHeader('Content-Type', 'application/json');

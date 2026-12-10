@@ -35,6 +35,7 @@ use question_check_specified_fields_expectation;
 use question_bank;
 use context_system;
 use stdClass;
+
 use function stack_utils\get_config;
 
 defined('MOODLE_INTERNAL') || die();

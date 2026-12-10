@@ -9,7 +9,7 @@
       <text><![CDATA[<p>Form the definite integral which gives the shaded area under the graph of \(y={@f@}\):</p>
 
 <p style="text-align: center;"></p>
-<div style="margin-left:4em;margin-right:auto;">[[jsxgraph width='250px' height='200px']] JXG.Options.axis.ticks.majorHeight = 10; JXG.Options.axis.ticks.insertTicks = false; JXG.Options.axis.ticks.ticksDistance = 200; JXG.Options.text.fontSize = 16; var board = JXG.JSXGraph.initBoard(divid, {boundingbox:
+<div style="margin-left:4em;margin-right:auto;">[[jsxgraph width='250px' height='200px']] JXG.Options.axis.ticks.majorHeight = 10; JXG.Options.axis.ticks.insertTicks = false; JXG.Options.axis.ticks.ticksDistance = 200; JXG.Options.text.fontSize = 16; var board = JXG.JSXGraph.initBoard(divid, {title: 'Shaded area under a graph', boundingbox:
     {#BB#}, axis: true, showCopyright: false, showNavigation:false}); var f = board.jc.snippet('{#f#}', true, 'x', true); var ff = board.create('functiongraph', [f,{#BB[1]#},{#BB[3]#}],{strokeColor:'#003399',strokeWidth:2}); var i1 = board.create('integral',
     [{#[a,b]#}, ff], {fillColor:'#003399',fillOpacity:0.15}); i1.curveLeft.setAttribute({visible:false}); /* hide the gliders */ i1.curveRight.setAttribute({visible:false}); i1.label.setAttribute({visible:false}); var pta = board.create('point',{#A#},
     {name:'',size:2,fixed:true,strokeColor:'#003399',fillColor:'#003399', label: { offset: [0, {#-15*cy#}],anchorX: 'middle', anchorY: 'middle' }}); var ptb = board.create('point',{#B#}, {name:'',size:2,fixed:true,strokeColor:'#003399',fillColor:'#003399',

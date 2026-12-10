@@ -712,7 +712,7 @@ class qtype_stack extends question_type {
             '',
             $xmlbytes
         );
-
+        $xmlbytes = str_replace(["\r\n", "\r"], "\n", $xmlbytes);
         $timehex = str_pad(dechex((int) floor(microtime(true) * 1000)), 12, '0', STR_PAD_LEFT);
         $hashhex = bin2hex(substr(hash('sha1', $xmlbytes, true), 0, 6));
         $randhex = bin2hex(random_bytes(4));

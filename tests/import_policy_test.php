@@ -210,6 +210,67 @@ final class import_policy_test extends \qtype_stack_testcase {
         );
     }
 
+    public function test_xml_editor_keeps_atlas_id_for_unmodified_question(): void {
+        global $PAGE;
+
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $context = \context_module::instance($quiz->cmid);
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category(['contextid' => $context->id]);
+        $PAGE->set_context($context);
+        $PAGE->set_pagetype('question-bank-importquestions-import');
+
+        $format = new \qformat_xml();
+        $format->setCategory($category);
+        $format->setCourse($course);
+        $format->setContexts([$context]);
+        $format->setFilename(
+            __DIR__ . '/../samplequestions/stacklibrary/Calculus-Refresher/CR_Diff_07/CR-Diff-07-implicit-1-a.xml'
+        );
+        $format->setStoponerror(true);
+        ob_start();
+        try {
+            $this->assertTrue($format->importprocess());
+        } finally {
+            ob_end_clean();
+        }
+
+        $questionid = reset($format->questionids);
+        $initialmetadata = json_decode(\question_bank::load_question_data($questionid)->options->prescribedmetadata);
+        $this->assertNotEmpty($initialmetadata->atlasId);
+
+        $format->setQuestions([\question_bank::load_question_data($questionid)]);
+        $this->assertTrue($format->exportpreprocess());
+        $xml = $format->exportprocess(true);
+        $importfile = make_request_directory() . '/unmodified-question.xml';
+        file_put_contents($importfile, $xml);
+
+        $PAGE->set_pagetype('question-type-stack-questionxmledit');
+        $versionformat = new \qformat_xml();
+        $versionformat->setCourse($course);
+        $versionformat->setCattofile(false);
+        $versionformat->setContexttofile(false);
+        $versionformat->setContextfromfile(false);
+        ob_start();
+        try {
+            $result = \qbank_importasversion\importer::import_file(
+                $versionformat,
+                \question_bank::load_question($questionid),
+                $importfile
+            );
+        } finally {
+            ob_end_clean();
+        }
+        $this->assertEmpty($result->error ?? '');
+
+        [, $latestquestionid] = get_latest_question_version($questionid);
+        $latestmetadata = json_decode(\question_bank::load_question_data($latestquestionid)->options->prescribedmetadata);
+        $this->assertSame($initialmetadata->atlasId, $latestmetadata->atlasId);
+        $this->assertSame($initialmetadata->atlasIdHistory, $latestmetadata->atlasIdHistory);
+    }
+
     /**
      * GitSync imports with and without an Atlas ID both create a metadata version.
      *

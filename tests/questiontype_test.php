@@ -101,6 +101,21 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $this->assertSame(explode('-', $emptyid)[2], explode('-', $metadataid)[2]);
     }
 
+    public function test_atlas_id_hash_ignores_line_endings(): void {
+        $lfxml = '<quiz>
+  <question type="stack">
+    <questiontext format="html"><text>First line
+Second line</text></questiontext>
+  </question>
+</quiz>';
+        $crlfxml = str_replace("\n", "\r\n", $lfxml);
+
+        $lfid = qtype_stack::make_question_atlas_id($lfxml);
+        $crlfid = qtype_stack::make_question_atlas_id($crlfxml);
+
+        $this->assertSame(explode('-', $lfid)[2], explode('-', $crlfid)[2]);
+    }
+
     public function test_prescribedmetadata_is_created_for_new_question(): void {
         global $DB;
 

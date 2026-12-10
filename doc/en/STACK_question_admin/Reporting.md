@@ -144,6 +144,23 @@ if __name__ == "__main__":
     dataset = load_json_lines(file_path)
 ````
 
+### JSON data from the command line
+
+A Moodle administrator can get the same data from the command line, question by question, for example for a script or an AI agent which improves a question in the light of what students have answered.
+
+    php question/type/stack/cli/questiontestreport.php --questionid=1729 --list-quizzes
+
+lists the quizzes in which the question is used, as the page's "Select quiz to analyze results" list does, each with its `quizid`.
+
+    php question/type/stack/cli/questiontestreport.php --questionid=1729 --output=report.json
+
+writes one JSON document with three fields.
+
+1. `question`: the `id`, `name` and `version` of the question.
+2. `bulktest`: the bulk test report on the question, exactly as `cli/bulktestall.php --json` gives it (see [Bulk testing](Bulk_testing.md)).
+3. `quizzes`: each quiz using the question, with its `report`: the `meta` line of the JSON data above, and the `responses`, one object for each response.
+
+`--no-bulktest` leaves out the bulk test, which runs the question tests on every deployed seed and can be slow: `bulktest` is then `null`.  `--quizid=12` reports on that quiz only (the id of the quiz in the `quiz` table, not of its course module), and `--quizid=12 --jsonlines` writes exactly the text of the "JSON data" tab.  As on the page, `--questionid` may be the id of any version: the report is on the latest version, and includes the attempts at every version.  The command line and the page create their reports with the same code, so they give the same data, apart from the `reporttime`.  Students are identified only by their `userid`, so the data can be analysed anonymously.
 
 ## Site-wide usage ##
 

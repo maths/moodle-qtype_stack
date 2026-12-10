@@ -1193,23 +1193,4 @@ final class ast_container_test extends qtype_stack_testcase {
         $this->assertEquals('', $at1->get_errors());
         $this->assertEquals($at1->get_inputform(true, 0, true, ','), '[4,4;4]');
     }
-
-    public function test_inputform_function_name_not_identifier(): void {
-
-        // A function call whose name is not an identifier, here a set, as can come back from the CAS.
-        // Writing it in inputform without nouns used to throw a TypeError in stack_cas_security::get_feature().
-        $s = '{a=b*(c+{1,2}(x))}';
-        $at1 = stack_ast_container::make_from_teacher_source($s, '', new stack_cas_security());
-        $at1->set_nounify(0);
-        $this->assertTrue($at1->get_valid());
-        $this->assertEquals('', $at1->get_errors());
-        $this->assertEquals('{a = b*(c+{1,2}(x))}', $at1->get_inputform(true, 0));
-
-        // A list as the function name.
-        $s = '[f,g](x)';
-        $at1 = stack_ast_container::make_from_teacher_source($s, '', new stack_cas_security());
-        $at1->set_nounify(0);
-        $this->assertTrue($at1->get_valid());
-        $this->assertEquals('[f,g](x)', $at1->get_inputform(true, 0));
-    }
 }

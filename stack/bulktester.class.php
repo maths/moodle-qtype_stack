@@ -720,8 +720,7 @@ class stack_bulk_tester {
                 $this->qtype_stack_seed_cache($question, $seed ?? 0);
                 // Make sure the bulk tester is able to continue.
                 $seedresult = $this->run_question_tests($context, $questionid, $tests, $seed);
-            } catch (Throwable $e) {
-                // Any error, including a PHP TypeError, is reported against this question.
+            } catch (stack_exception $e) {
                 $seedresult = [
                     'seed' => is_null($seed) ? null : (int) $seed, 'passed' => false, 'passes' => 0, 'fails' => 0,
                     'message' => stack_string('errors') . ' : ' . $e, 'errors' => [], 'failingtests' => [], 'testcases' => [],

@@ -34,14 +34,10 @@ require_login();
 
 // Get the parameters from the URL.
 $questionid = required_param('questionid', PARAM_INT);
-[$qversion, $questionid] = get_latest_question_version($questionid);
 $quizcontext = optional_param('context', null, PARAM_INT);
-// Load the necessary data.
-$questiondata = question_bank::load_question_data($questionid);
-if (!$questiondata) {
-    throw new stack_exception('questiondoesnotexist');
-}
-$question = question_bank::load_question($questionid);
+// Load the necessary data. The report is on the latest version of the question.
+[$qversion, $questiondata, $question] = stack_question_report::load_latest_question($questionid);
+$questionid = $question->id;
 
 // Process any other URL parameters, and do require_login.
 [$context, $seed, $urlparams] = qtype_stack_setup_question_test_page($question);
@@ -92,8 +88,8 @@ if ($quizcontext === null) {
     $outputdata = new StdClass();
     $outputdata->question = stack_question_report::format_question_data($question);
 } else {
-    // Create analysis report.
-    $report = new stack_question_report($question, $quizcontext, $quizzes[$quizcontext]->coursecontextid);
+    // Create analysis report: cli/questiontestreport.php creates the same report.
+    $report = stack_question_report::create_for_quiz($question, $quizcontext, $quizzes);
     $outputdata = $report->outputdata;
 }
 

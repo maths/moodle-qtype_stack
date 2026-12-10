@@ -328,6 +328,14 @@
             "workaround": "Never write `[` directly before `[[`: put a space between them, as in `\\[ [[if ...]]`. The space can stay after the fix.",
             "issue": 1965,
             "version": ""
+        },
+        {
+            "id": "question-report-json-cli",
+            "type": "feature",
+            "description": "`php cli/questiontestreport.php --questionid=n` reports on one question as JSON, for improving it in the light of the students' attempts: the bulk test report on the question, as `cli/bulktestall.php --json` gives it, and for each quiz using it the students' responses, as the \"JSON data\" tab of the response analysis page gives them. `--list-quizzes` lists those quizzes, as the page's list does; `--quizid=m` reports on one quiz, and `--no-bulktest` leaves out the bulk test. Students are identified only by their `userid`. See [JSON data from the command line](https://docs.stack-assessment.org/en/STACK_question_admin/Reporting/#json-data-from-the-command-line).",
+            "workaround": "Copy the text of the \"JSON data\" tab of the response analysis page, and run `cli/bulktestall.php --json --id=n`, which tests the questions from that one onwards.",
+            "issue": null,
+            "version": "dev"
         }
     ]
 }

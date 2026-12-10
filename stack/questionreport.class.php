@@ -161,6 +161,10 @@ class stack_question_report {
      */
     public $jsonsummary = [];
     /**
+     * @var array the metadata in the first line of the JSON data: id, name and reporttime.
+     */
+    public $jsonmeta = [];
+    /**
      * @var object StdClass Data formatted for questionreport.mustache.
      */
     public $outputdata;
@@ -903,6 +907,7 @@ class stack_question_report {
         $meta['id'] = $this->question->id;
         $meta['name'] = $this->question->name;
         $meta['reporttime'] = date(DATE_ATOM, time());
+        $this->jsonmeta = $meta;
 
         $sumout = json_encode($meta) . "\n\n";
 
@@ -974,5 +979,102 @@ class stack_question_report {
         }
 
         return $quizzes;
+    }
+
+    /**
+     * Create the report on a question in one quiz.
+     * The response analysis page and cli/questiontestreport.php both create their report here, so they report the same data.
+     * @param object $question the latest version of the question, from load_latest_question
+     * @param int $quizcontextid the id of the quiz's context
+     * @param array|null $quizzes the quizzes from get_relevant_quizzes, if the caller already has them
+     * @return stack_question_report
+     * @throws stack_exception if the question is not used in that quiz
+     */
+    public static function create_for_quiz(object $question, int $quizcontextid, ?array $quizzes = null): stack_question_report {
+        if ($quizzes === null) {
+            $quizzes = self::get_relevant_quizzes((int) $question->id, (int) $question->contextid);
+        }
+        if (!array_key_exists($quizcontextid, $quizzes)) {
+            throw new stack_exception('The question with id ' . $question->id .
+                ' is not used in the quiz with context id ' . $quizcontextid . '.');
+        }
+        return new stack_question_report($question, $quizcontextid, (int) $quizzes[$quizcontextid]->coursecontextid);
+    }
+
+    /**
+     * Load the latest version of a question, as the report always analyses the latest version.
+     * @param int $questionid the id of any version of the question
+     * @return array [version number, question data from question_bank::load_question_data, question]
+     * @throws stack_exception if the question does not exist
+     */
+    public static function load_latest_question(int $questionid): array {
+        global $DB;
+        if (!$DB->record_exists('question_versions', ['questionid' => $questionid])) {
+            throw new stack_exception('There is no question with id ' . $questionid . '.');
+        }
+        [$qversion, $questionid] = get_latest_question_version($questionid);
+        $questiondata = question_bank::load_question_data($questionid);
+        if (!$questiondata) {
+            throw new stack_exception('questiondoesnotexist');
+        }
+        return [$qversion, $questiondata, question_bank::load_question($questionid)];
+    }
+
+    /**
+     * The id of the context of a quiz, from the quiz's id.
+     * @param int $quizid the id of the quiz (in the quiz table, not its course module)
+     * @return int the context id
+     * @throws stack_exception if there is no such quiz
+     */
+    public static function get_quiz_context_id(int $quizid): int {
+        $cm = get_coursemodule_from_instance('quiz', $quizid);
+        if (!$cm) {
+            throw new stack_exception('There is no quiz with id ' . $quizid . '.');
+        }
+        return (int) context_module::instance($cm->id)->id;
+    }
+
+    /**
+     * The JSON data: one line of metadata about the question, a blank line, then one JSON object for each response.
+     * This is the text of the "JSON data" tab of the response analysis page.
+     * @return string
+     */
+    public function get_json_data(): string {
+        return $this->outputdata->jsondata->jsondata;
+    }
+
+    /**
+     * The JSON data as one structure, for cli/questiontestreport.php: the same metadata and responses
+     * as {@see self::get_json_data()}, decoded.
+     * @return array with fields meta (id, name, reporttime) and responses (one entry for each response)
+     */
+    public function get_json_report(): array {
+        $responses = [];
+        foreach ($this->jsonsummary as $jdata) {
+            $responses[] = json_decode($jdata, true);
+        }
+        return ['meta' => $this->jsonmeta, 'responses' => $responses];
+    }
+
+    /**
+     * The quizzes in which a question is used, as listed under "Select quiz to analyze results:" on the
+     * response analysis page, each with the ids needed to ask for its report.
+     * @param object $question the latest version of the question, from load_latest_question
+     * @return array of arrays with fields quizid, quizcontextid, name (of the quiz), coursecontextid and coursename
+     */
+    public static function get_quiz_list(object $question): array {
+        global $DB;
+        $list = [];
+        foreach (self::get_relevant_quizzes((int) $question->id, (int) $question->contextid) as $quiz) {
+            $cmid = context::instance_by_id($quiz->quizcontextid)->instanceid;
+            $list[] = [
+                'quizid' => (int) $DB->get_field('course_modules', 'instance', ['id' => $cmid]),
+                'quizcontextid' => (int) $quiz->quizcontextid,
+                'name' => $quiz->name,
+                'coursecontextid' => (int) $quiz->coursecontextid,
+                'coursename' => $quiz->coursename,
+            ];
+        }
+        return $list;
     }
 }

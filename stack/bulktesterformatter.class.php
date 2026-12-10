@@ -71,6 +71,19 @@ class stack_bulk_tester_formatter {
     }
 
     /**
+     * The data {@see self::to_json()} serialises: also used by cli/questiontestreport.php,
+     * so that both give the same bulk test report.
+     *
+     * @param bool $allpassed whether everything passed.
+     * @param array $reports as returned by {@see stack_bulk_tester::get_reports()}.
+     * @param float|null $timetaken seconds the bulk test took, if known.
+     * @return array with fields allpassed, timetaken and questions (the reports).
+     */
+    public static function to_json_data(bool $allpassed, array $reports, ?float $timetaken = null): array {
+        return ['allpassed' => $allpassed, 'timetaken' => $timetaken, 'questions' => array_values($reports)];
+    }
+
+    /**
      * Serialise the reports on a bulk test as JSON, for machines to read.
      *
      * @param bool $allpassed whether everything passed.
@@ -80,7 +93,7 @@ class stack_bulk_tester_formatter {
      */
     public static function to_json(bool $allpassed, array $reports, ?float $timetaken = null): string {
         return json_encode(
-            ['allpassed' => $allpassed, 'timetaken' => $timetaken, 'questions' => array_values($reports)],
+            self::to_json_data($allpassed, $reports, $timetaken),
             JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE |
                 JSON_THROW_ON_ERROR
         );

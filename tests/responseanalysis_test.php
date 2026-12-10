@@ -712,6 +712,79 @@ final class responseanalysis_test extends qtype_stack_testcase {
     }
 
     /**
+     * The response analysis page and cli/questiontestreport.php create their report with create_for_quiz,
+     * from the question id and the quiz id, and get the same JSON data as the report itself.
+     */
+    public function test_create_for_quiz(): void {
+        global $DB;
+        $this->create_steps('singleinput');
+        $cmid = \context::instance_by_id($this->quizcontextid)->instanceid;
+        $quizid = (int) $DB->get_field('course_modules', 'instance', ['id' => $cmid]);
+        $this->assertEquals($this->quizcontextid, stack_question_report::get_quiz_context_id($quizid));
+
+        [$qversion, $questiondata, $question] = stack_question_report::load_latest_question($this->quizquestion->id);
+        $this->assertEquals(1, $qversion);
+        $this->assertEquals($this->quizquestion->id, $questiondata->id);
+        $report = stack_question_report::create_for_quiz($question, $this->quizcontextid);
+        $direct = new stack_question_report($question, $this->quizcontextid, $this->coursecontextid);
+
+        // Only the report time in the first line can differ.
+        $lines = explode("\n", $report->get_json_data());
+        $directlines = explode("\n", $direct->get_json_data());
+        $meta = json_decode(array_shift($lines), true);
+        $this->assertEquals($this->quizquestion->id, $meta['id']);
+        $this->assertEquals('QNAME1', $meta['name']);
+        array_shift($directlines);
+        $this->assertEquals($directlines, $lines);
+        $this->assertEquals('', $lines[0]);
+        // Seven responses, each with the student's user id.
+        $responses = array_values(array_filter(array_slice($lines, 1)));
+        $this->assertCount(7, $responses);
+        foreach ($responses as $line) {
+            // Only the user id, a string as on the page, identifies the student.
+            $this->assertIsString(json_decode($line, true)['userid']);
+        }
+        $this->assertEquals($report->get_json_data(), $report->outputdata->jsondata->jsondata);
+
+        // The structure cli/questiontestreport.php prints has the same metadata and responses.
+        $structured = $report->get_json_report();
+        $this->assertEquals($meta, $structured['meta']);
+        $this->assertEquals(array_map(fn($line) => json_decode($line, true), $responses), $structured['responses']);
+
+        // The quiz list, as in the page's dropdown, with the quiz id.
+        $this->assertEquals([[
+            'quizid' => $quizid,
+            'quizcontextid' => (int) $this->quizcontextid,
+            'name' => 'QUIZNAME1',
+            'coursecontextid' => (int) $this->coursecontextid,
+            'coursename' => $DB->get_field('course', 'fullname', ['id' => $DB->get_field('quiz', 'course', ['id' => $quizid])]),
+        ]], stack_question_report::get_quiz_list($question));
+    }
+
+    /**
+     * create_for_quiz refuses a quiz in which the question is not used, and load_latest_question a missing question.
+     */
+    public function test_create_for_quiz_errors(): void {
+        global $DB;
+        $this->create_steps('singleinput');
+        $course = $this->getDataGenerator()->create_course();
+        $quizgenerator = $this->getDataGenerator()->get_plugin_generator('mod_quiz');
+        $otherquiz = $quizgenerator->create_instance(['course' => $course->id, 'name' => 'QUIZNAME2']);
+        $othercontextid = stack_question_report::get_quiz_context_id((int) $otherquiz->id);
+
+        try {
+            stack_question_report::create_for_quiz($this->quizquestion, $othercontextid);
+            $this->fail('Expected an exception for a quiz which does not use the question.');
+        } catch (\stack_exception $e) {
+            $this->assertStringContainsString('is not used in the quiz', $e->getMessage());
+        }
+
+        $missingid = (int) $DB->get_field_sql('SELECT MAX(id) FROM {question}') + 1000;
+        $this->expectException(\stack_exception::class);
+        stack_question_report::load_latest_question($missingid);
+    }
+
+    /**
      * Historical versions may be unreadable even though their attempts and version records remain.
      * @dataProvider unavailable_version_provider
      * @param string $type attempt fixture

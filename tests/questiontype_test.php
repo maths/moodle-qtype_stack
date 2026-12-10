@@ -150,6 +150,37 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $this->assertSame(['ATLAS-PREVIOUS', $originalatlasid], $prescribedmetadata->atlasIdHistory);
     }
 
+    public function test_prescribedmetadata_is_not_updated_for_unchanged_question(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $this->save_question_with_prescribedmetadata($category->id, '');
+        $originalmetadata = json_decode(
+            $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $question->id])
+        );
+        $originalmetadata->atlasIdHistory = ['ATLAS-PREVIOUS'];
+        $DB->set_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            json_encode($originalmetadata),
+            ['questionid' => $question->id]
+        );
+
+        $updatedquestion = $this->save_question_with_prescribedmetadata(
+            $category->id,
+            '',
+            question_bank::load_question_data($question->id)
+        );
+
+        $updatedmetadata = json_decode(
+            $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $updatedquestion->id])
+        );
+        $this->assertSame($originalmetadata->atlasId, $updatedmetadata->atlasId);
+        $this->assertSame($originalmetadata->atlasIdHistory, $updatedmetadata->atlasIdHistory);
+    }
+
     /**
      * Save a complete STACK form fixture through the question type save path.
      *

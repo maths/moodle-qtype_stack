@@ -583,9 +583,9 @@ class qtype_stack extends question_type {
                 // to refer to it. A follow-up version holds local Atlas metadata.
                 $this->save_question_as_new_version($fromform->id);
             } else if ($iseditorsave || (!empty($fromform->import_process) && !$hasatlasid)) {
-                // Editor saves always rotate the ID. Moodle's ordinary import and
-                // import-as-version retain a supplied ID, generating one only when
-                // the imported question has none.
+                // Editor saves update the ID only when the question content changes.
+                // Moodle's ordinary import and import-as-version retain a supplied
+                // ID, generating one only when the imported question has none.
                 $questiondata = question_bank::load_question_data($fromform->id);
                 $this->update_question_atlas_id($questiondata);
                 $options->prescribedmetadata = $questiondata->options->prescribedmetadata;
@@ -608,7 +608,8 @@ class qtype_stack extends question_type {
      *
      * This is the supported path for changing a question outside Moodle's normal
      * edit form. The callback receives the question data to modify. A new Atlas
-     * ID is generated and the previous one is retained in its history.
+     * ID is generated and the previous one is retained in its history when the
+     * question content changes.
      *
      * @param int $questionid a question version id.
      * @param callable|null $changequestiondata optional callback which receives the question data.
@@ -659,15 +660,22 @@ class qtype_stack extends question_type {
     }
 
     /**
-     * Generate a new Atlas ID and retain the previous one in the history.
+     * Generate a new Atlas ID and retain the previous one in the history when
+     * the question content differs from that represented by its current ID.
      * @param stdClass $questiondata question data to update.
      * @return void
      */
     protected function update_question_atlas_id(stdClass $questiondata): void {
         $format = $this->get_question_version_xml_format($questiondata);
         $format->setQuestions([$questiondata]);
-        $atlasid = self::make_question_atlas_id($format->exportprocess(false));
+        $xmlbytes = $format->exportprocess(false);
+        $atlasid = self::make_question_atlas_id($xmlbytes);
         $metadata = json_decode($questiondata->options->prescribedmetadata) ?: new StdClass();
+        if (!empty($metadata->atlasId) &&
+                (explode('-', $metadata->atlasId)[2] ?? null) === (explode('-', $atlasid)[2] ?? null)) {
+            return;
+        }
+
         if (!isset($metadata->atlasIdHistory) || !is_array($metadata->atlasIdHistory)) {
             $metadata->atlasIdHistory = [];
         }

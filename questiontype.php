@@ -1204,6 +1204,56 @@ class qtype_stack extends question_type {
     }
 
     /**
+     * Save one question test as a new question version.
+     *
+     * @param int $questionid a question version id.
+     * @param stack_question_test $qtest the test to save.
+     * @param int|null $testcase the test number to replace, or null to add a new test.
+     * @return int the id of the newly created question version.
+     */
+    public function save_question_test_as_new_version(
+        int $questionid,
+        stack_question_test $qtest,
+        ?int $testcase = null
+    ): int {
+        return $this->save_question_as_new_version(
+            $questionid,
+            function(stdClass $questiondata) use ($qtest, $testcase): void {
+                $testcases = $this->load_question_tests($questiondata->id);
+                if (!$testcase || !array_key_exists($testcase, $testcases)) {
+                    $testcase = 1;
+                    while (array_key_exists($testcase, $testcases)) {
+                        $testcase++;
+                    }
+                }
+                $qtest->testcase = $testcase;
+                $testcases[$testcase] = $qtest;
+                // The version import persists this through save_question_tests(),
+                // retaining save_question_test()'s data normalisation.
+                $questiondata->testcases = $testcases;
+            }
+        );
+    }
+
+    /**
+     * Delete one question test as a new question version.
+     *
+     * @param int $questionid a question version id.
+     * @param int $testcase the test number to delete.
+     * @return int the id of the newly created question version.
+     */
+    public function delete_question_test_as_new_version(int $questionid, int $testcase): int {
+        return $this->save_question_as_new_version(
+            $questionid,
+            function(stdClass $questiondata) use ($testcase): void {
+                $testcases = $this->load_question_tests($questiondata->id);
+                unset($testcases[$testcase]);
+                $questiondata->testcases = $testcases;
+            }
+        );
+    }
+
+    /**
      * Save a set of deployed variants as one new question version.
      *
      * @param int $questionid a question version id.

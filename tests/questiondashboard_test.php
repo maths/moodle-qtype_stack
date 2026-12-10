@@ -52,14 +52,20 @@ final class questiondashboard_test extends qtype_stack_testcase {
     }
 
     public function test_create_default_test_when_question_has_inputs(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $generator->create_question('stack', 'test3', ['category' => $category->id]);
         $dashboard = new stack_question_dashboard(
-            test_question_maker::make_question('stack', 'test3'),
+            \question_bank::load_question($question->id),
             null,
             context_system::instance()
         );
 
         // Should only create a test the first time.
         $this->assertTrue($dashboard->create_default_test());
+        $this->assertNotSame($question->id, $dashboard->question->id);
         $testcases = \question_bank::get_qtype('stack')->load_question_tests($dashboard->question->id);
         $this->assertEquals(1, count($testcases));
         $this->assertEquals(stack_string('autotestcase'), array_values($testcases)[0]->description);

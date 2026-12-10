@@ -332,6 +332,64 @@ Second line</text></questiontext>
         );
     }
 
+    public function test_question_tests_are_saved_as_new_question_versions(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $this->save_question_with_prescribedmetadata($category->id, '');
+        $questionbankentryid = $DB->get_field(
+            'question_versions',
+            'questionbankentryid',
+            ['questionid' => $question->id]
+        );
+        $initialversion = (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $question->id]
+        );
+
+        $addedquestionid = $this->qtype->save_question_test_as_new_version(
+            $question->id,
+            new stack_question_test('Original test', ['ans1' => 'x'])
+        );
+        $this->assertSame($initialversion + 1, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $addedquestionid]
+        ));
+        $testcases = $this->qtype->load_question_tests($addedquestionid);
+        $this->assertSame('Original test', $testcases[1]->description);
+        $this->assertSame(['ans1' => 'x'], $testcases[1]->inputs);
+
+        $updatedquestionid = $this->qtype->save_question_test_as_new_version(
+            $addedquestionid,
+            new stack_question_test('Updated test', ['ans1' => 'x^2']),
+            1
+        );
+        $this->assertSame($initialversion + 2, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $updatedquestionid]
+        ));
+        $testcases = $this->qtype->load_question_tests($updatedquestionid);
+        $this->assertSame('Updated test', $testcases[1]->description);
+        $this->assertSame(['ans1' => 'x^2'], $testcases[1]->inputs);
+
+        $deletedquestionid = $this->qtype->delete_question_test_as_new_version($updatedquestionid, 1);
+        $this->assertSame($initialversion + 3, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $deletedquestionid]
+        ));
+        $this->assertSame([], $this->qtype->load_question_tests($deletedquestionid));
+        $this->assertCount(
+            4,
+            $DB->get_records('question_versions', ['questionbankentryid' => $questionbankentryid])
+        );
+    }
+
     public function test_get_possible_responses_test0(): void {
 
         $qdata = test_question_maker::get_question_data('stack', 'test0');

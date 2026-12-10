@@ -64,7 +64,7 @@ require_login();
 
 if (data_submitted() && confirm_sesskey()) {
     // User has confirmed. Actually delete the test case.
-    question_bank::get_qtype('stack')->delete_question_test($questionid, $testcase);
+    question_bank::get_qtype('stack')->delete_question_test_as_new_version($questionid, $testcase);
     redirect($backurl);
 }
 

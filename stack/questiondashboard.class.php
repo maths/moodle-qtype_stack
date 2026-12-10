@@ -135,7 +135,11 @@ class stack_question_dashboard {
         $testscases = question_bank::get_qtype('stack')->load_question_tests($this->question->id);
         if (empty($testscases) && $this->question->inputs !== []) {
             $defaulttest = stack_bulk_tester::create_default_test($this->question);
-            question_bank::get_qtype('stack')->save_question_test($this->question->id, $defaulttest);
+            $questionid = question_bank::get_qtype('stack')->save_question_test_as_new_version(
+                $this->question->id,
+                $defaulttest
+            );
+            $this->question = question_bank::load_question($questionid);
             return true;
         }
         return false;

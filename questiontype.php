@@ -656,6 +656,8 @@ class qtype_stack extends question_type {
         $format->setCattofile(false);
         $format->setContexttofile(false);
         $format->setContextfromfile(false);
+        // Version saves are internal imports, not interactive uploads. Do not emit import progress.
+        $format->displayprogress = false;
         return $format;
     }
 

@@ -719,7 +719,9 @@ final class responseanalysis_test extends qtype_stack_testcase {
     public function test_report_with_unavailable_historical_version(string $type, string $damage): void {
         global $DB;
         $this->create_steps($type);
-        $oldid = $this->quizquestion->id;
+        // Deploying variants creates new question versions, so attempts need not use the
+        // original version returned by the question generator.
+        $oldid = $DB->get_field_sql('SELECT questionid FROM {question_attempts} ORDER BY id DESC');
         $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
         $current = $generator->update_question($this->quizquestion, 'response_test');
         $this->assertNotEquals($oldid, $current->id);

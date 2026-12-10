@@ -241,9 +241,10 @@ final class import_policy_test extends \qtype_stack_testcase {
         $initialmetadata = json_decode(\question_bank::load_question_data($questionid)->options->prescribedmetadata);
         $this->assertNotEmpty($initialmetadata->atlasId);
 
-        $format->setQuestions([\question_bank::load_question_data($questionid)]);
-        $this->assertTrue($format->exportpreprocess());
-        $xml = $format->exportprocess(true);
+        $exportformat = new \qformat_xml();
+        $exportformat->setQuestions([\question_bank::load_question_data($questionid)]);
+        $this->assertTrue($exportformat->exportpreprocess());
+        $xml = $exportformat->exportprocess(true);
         $importfile = make_request_directory() . '/unmodified-question.xml';
         file_put_contents($importfile, $xml);
 
@@ -338,7 +339,10 @@ final class import_policy_test extends \qtype_stack_testcase {
         } finally {
             ob_end_clean();
         }
-        $this->assertTrue($result);
+        // The importer returns STACK's save result. Import-as-version uses an
+        // object for a successful save (and may include a non-fatal notice),
+        // whereas other question types commonly return true.
+        $this->assertEmpty($result->error ?? '');
 
         [, $latestquestionid] = get_latest_question_version($questionid);
         $questionbankentryid = $DB->get_field(

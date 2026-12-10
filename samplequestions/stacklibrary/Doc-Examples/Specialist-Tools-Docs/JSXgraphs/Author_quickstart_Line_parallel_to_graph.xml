@@ -8,7 +8,7 @@
       <text><![CDATA[<p>Drag the point \(A\) so that the line \(OA\) is parallel to the function graph of \(f(x) = {@expr@}\).</p>
 
 [[jsxgraph  input-ref-ans1="ref_A"]]
-var board = JXG.JSXGraph.initBoard(divid, {
+var board = JXG.JSXGraph.initBoard(divid, {title: 'Line through the fixed point O and the movable point A', 
     axis: true,
     showCopyright: false,
     showNavigation: false,
@@ -123,7 +123,7 @@ A_init: [xA_init, yA_init];  /* Initial position of A */</text>
           <text><![CDATA[<p>The slope of your line is different from the slope of {@expr@}, see below:</p>
 
 [[jsxgraph]]
-var board = JXG.JSXGraph.initBoard(divid, {
+var board = JXG.JSXGraph.initBoard(divid, {title: 'Your line OA and the graph of the function', 
     axis: true,
     showCopyright: false,
     showNavigation: false,

@@ -238,6 +238,18 @@ class qtype_stack_question extends question_graded_automatically_with_countback
     protected $inputstates = [];
 
     /**
+     * @var stack_input_state[] validation results for earlier responses, keyed by input name and
+     * that input's own response fields. Grading alternates between the previous and the current
+     * response once per PRT, which clears $inputstates each time; this keeps those results.
+     */
+    protected $inputstatememo = [];
+
+    /**
+     * @var array[] earlier values of $prtresults, keyed by everything that goes into the PRT session.
+     */
+    protected $prtresultmemo = [];
+
+    /**
      * @var array prt name => result of evaluate_response, if known.
      */
     protected $prtresults = [];
@@ -1050,6 +1062,19 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             }
         }
         if (array_key_exists($name, $this->inputs)) {
+            // Validation only reads this input's own fields, so reuse an earlier result for the same values.
+            // Raw input comes from the validation web service, one call per request, and is not an array of fields.
+            $memokey = null;
+            if (!$rawinput) {
+                $ownfields = array_intersect_key($response, $this->inputs[$name]->get_expected_data());
+                ksort($ownfields);
+                $memokey = serialize([$name, $ownfields, $lang, $this->seed]);
+            }
+            if ($memokey !== null && array_key_exists($memokey, $this->inputstatememo)) {
+                $this->inputstates[$name] = $this->inputstatememo[$memokey];
+                return $this->inputstates[$name];
+            }
+
             $qv = [];
             $qv['preamble-qv']         = $this->get_cached('preamble-qv');
             $qv['contextvariables-qv'] = $this->get_cached('contextvariables-qv');
@@ -1066,6 +1091,9 @@ class qtype_stack_question extends question_graded_automatically_with_countback
                 $lang,
                 $this->seed
             );
+            if ($memokey !== null) {
+                $this->inputstatememo[$memokey] = $this->inputstates[$name];
+            }
             return $this->inputstates[$name];
         }
         return '';
@@ -1413,11 +1441,22 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             }
         }
 
-        // So now we build a session to evaluate all the PRTs.
-        $session = new stack_cas_session2([], $this->options, $this->seed);
+        $selected = null;
         if (count($this->get_cached('langs')) > 0) {
             $ml = new stack_multilang();
             $selected = $ml->pick_lang($this->get_cached('langs'));
+        }
+
+        // The session below depends only on these, so reuse its results when they repeat.
+        $memokey = serialize([array_keys($prts), $inputs, $selected, $this->seed]);
+        if (array_key_exists($memokey, $this->prtresultmemo)) {
+            $this->prtresults = $this->prtresultmemo[$memokey];
+            return $this->prtresults[$index];
+        }
+
+        // So now we build a session to evaluate all the PRTs.
+        $session = new stack_cas_session2([], $this->options, $this->seed);
+        if ($selected !== null) {
             $session->add_statement(new stack_secure_loader('%_STACK_LANG:' .
                 stack_utils::php_string_to_maxima_string($selected), 'language setting'), false);
         }
@@ -1505,6 +1544,7 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             $this->prtresults[$name] = $p;
         }
         $session->instantiate();
+        $this->prtresultmemo[$memokey] = $this->prtresults;
         return $this->prtresults[$index];
     }
 

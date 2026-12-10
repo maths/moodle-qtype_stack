@@ -9,7 +9,7 @@
       <text><![CDATA[Write down the equations of the three circles (A, B, C) below: 
 [[jsxgraph]]
   // boundingbox:[left, top, right, bottom]
-  var board = JXG.JSXGraph.initBoard(divid, {boundingbox: [-7, 7, 7, -7], axis: true, showCopyright: false});
+  var board = JXG.JSXGraph.initBoard(divid, {title: 'Three circles with centres A, B and C', boundingbox: [-7, 7, 7, -7], axis: true, showCopyright: false});
   var graph = board.create('curve',
                        [function(t){ return {#c1[1]#}+{#r1#}*Math.cos(t);},
                         function(t){ return {#c1[2]#}+{#r1#}*Math.sin(t);},

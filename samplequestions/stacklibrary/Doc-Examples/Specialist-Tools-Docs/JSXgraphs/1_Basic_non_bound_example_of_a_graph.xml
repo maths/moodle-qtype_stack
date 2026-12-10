@@ -9,7 +9,7 @@
 /* http://jsxgraph.uni-bayreuth.de/wiki/index.php/Five_Circle_Theorem */
 /* Only difference here to the example is the 'jxgbox' => divid replacement */
 /* so that the element name becomes dynamic. */
-var brd = JXG.JSXGraph.initBoard(divid, {boundingbox:[-5,5,5,-5]});
+var brd = JXG.JSXGraph.initBoard(divid, {title: 'Five circle theorem', boundingbox:[-5,5,5,-5]});
 var p = [], l = [], i = [], c = [], j = [], k;
 
 p[0] = brd.create('point',[-2.5,-3],{name:'',strokeColor:'#7355ff',fillColor:'#7355ff'});
@@ -41,7 +41,7 @@ brd.update();
 /* http://jsxgraph.uni-bayreuth.de/wiki/index.php/Five_Circle_Theorem */
 /* Only difference here to the example is the 'jxgbox' => divid replacement */
 /* so that the element name becomes dynamic. */
-var brd = JXG.JSXGraph.initBoard(divid, {boundingbox:[-5,5,5,-5]});
+var brd = JXG.JSXGraph.initBoard(divid, {title: 'Five circle theorem', boundingbox:[-5,5,5,-5]});
 var p = [], l = [], i = [], c = [], j = [], k;
 
 p[0] = brd.create('point',[-2.5,-3],{name:'',strokeColor:'#7355ff',fillColor:'#7355ff'});

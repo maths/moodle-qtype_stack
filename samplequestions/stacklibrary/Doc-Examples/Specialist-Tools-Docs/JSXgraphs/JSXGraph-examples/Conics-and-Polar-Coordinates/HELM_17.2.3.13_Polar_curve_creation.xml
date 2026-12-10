@@ -11,7 +11,7 @@
 
 <p>\(r = \dfrac{{@dd3*ee3*multiple@}}{{@multiple@}-{@ee3*multiple*cos(theta)@}}\)</p>
 [[jsxgraph input-ref-ans3='ans3Ref']]
-var board = JXG.JSXGraph.initBoard(divid, {
+var board = JXG.JSXGraph.initBoard(divid, {title: 'Conic in polar form with its directrix', 
             boundingbox: [-8, 8, 8, -8],
             keepaspectratio: true,
             showCopyright: false,
@@ -172,7 +172,7 @@ ta3:[ee3, dd3*ee3];</text>
         <falsefeedback format="html">
           <text><![CDATA[<p>Incorrect graph, below is the correct graph with \(de = {@dd3@}\) and \(e={@ee3@}\):</p>
 [[jsxgraph]]
-var board = JXG.JSXGraph.initBoard(divid, {
+var board = JXG.JSXGraph.initBoard(divid, {title: 'The correct polar curve', 
             boundingbox: [-8, 8, 8, -8],
             keepaspectratio: true,
             showCopyright: false,

@@ -11,7 +11,7 @@ students type working or a proof, see also [Free-text inputs](stack_free_text.md
 for drag-and-drop questions, [Drag-and-drop (Parsons) questions](stack_parsons.md).
 When STACK itself gets in the way (a defect, a missing feature, code you write
 twice), suggest the change upstream: see [Improving STACK itself](stack_upstream.md).
-Agree the intended use with the author; technical test success alone does not establish 
+Agree the intended use with the author; technical test success alone does not establish
 educational suitability.
 
 ### What a STACK question is made of
@@ -784,6 +784,13 @@ Then check:
   which of score, penalty and answer note did not match.
 - An empty `results` is not a pass. A randomised question with no deployed
   seeds is not tested at all.
+
+**Check Moodle portability too.** API testing normally permits omitted XML
+fields when the API can supply its own defaults. Before handing XML to Moodle,
+also run `/test` with `"strictMoodleCompatibility": true`; this reports
+Moodle XML-import incompatibilities and applies the import normalisations that
+can affect test results. See
+`api/API_XML_IMPORT_PARITY.md` for its precise scope.
 
 **One seed per request on STACK 4.14.0 and earlier.** In these releases the
 test route generates the variant of the first deployed seed only, and runs

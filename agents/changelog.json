@@ -290,6 +290,14 @@
             "version": "dev"
         },
         {
+            "id": "parsons-return-drag",
+            "type": "fix",
+            "description": "With `forceFallback` enabled, a step dragged into a Parsons proof can now be dragged back to the available list. `forceFallback` is now on by default, so drag and drop uses Sortable's pointer-based dragging unless the author sets it to false.",
+            "workaround": "Double-click the step in the proof to return it to the available list.",
+            "issue": 1994,
+            "version": "dev"
+        },
+        {
             "id": "bracket-before-castext-block",
             "type": "fix",
             "description": "A `[` immediately before a CASText block stops the block being recognised: `\\[[[if ...]]` fails to parse, and `\\[[[input:ans1]]\\]` parses as raw text, so the input silently disappears. The same holds for every block with a closing tag.",

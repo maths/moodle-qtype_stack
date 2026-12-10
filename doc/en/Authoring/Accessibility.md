@@ -20,10 +20,20 @@ Please consider/check the following key points:
   * Do not use colour alone to convey meaning e.g. in a plot.
   * Ensure your text has contrast levels of at least 4.5:1; this can be easily checked with the [WebAIM contrast checker](https://webaim.org/resources/contrastchecker/).
 * JSXGraphs:
-  * JSXGraphs are figures so must have alternative text. To add a description to a JSXGraph, use the `description` attribute in the board setup. For example:
-  `description: 'Graph of the function f(x) = x squared'`.
-  * Pay specific attention to referring exclusively to colour in a graph.
-  * Consider that users may be using keyboard navigation: be careful with interactive assessment tasks requiring the user to click on the board to add points. Add an `add point` button.
+  * A JSXGraph board is a figure, so a student who cannot see it needs the same information in another form. Give it as text in the question, next to the board. Describe what the student needs from the figure to answer the question, not what it looks like. For example, "The graph of \(y=f(x)\) crosses the \(x\)-axis at \(x=-2\) and \(x=3\), and has a minimum at \((1/2, -25/4)\)." In a randomised question, write the description with the question variables, as you do the figure, so that the two always agree. STACK displays the board in an iframe, so text in the question cannot be attached to the board with `aria-describedby`: put the description immediately before or after it. Visible text helps every student, not only those using a screen reader.
+  * Give the board a short name with the `title` attribute in the board setup, for example `title: 'Graph of y = f(x)'`. JSXGraph marks the board as a region and uses the title as its accessible name. A title names the figure; it is not alternative text, and does not replace the description. The JSXGraph version included with STACK ignores a `description` attribute.
+  * Write mathematics in names and labels in words where its structure matters: a screen reader may read \(x^2\) as "x 2", so write "x squared".
+  * Do not refer to colour alone, for example "the red curve". Label curves on the board itself, with their `name`, rather than with a colour key.
+  * Interactive boards must work without a mouse.
+    * Once a point or slider has the keyboard focus, the arrow keys move it, 10 pixels a press by default. JSXGraph leaves points and sliders out of the tab order, so a keyboard user cannot reach them: give each element the student should move `tabindex: 0`. A point bound to an input with `stack_jxg.bind_point` updates the input after a keyboard move, just as after a drag. Custom code needs care: a keyboard move fires the point's `drag` and `keydrag` events, but not `up`, so code that records the answer in an `up` handler must also listen to `keydrag`.
+    * A step of 10 pixels rarely lands on an exact value: on a board 400 pixels wide showing \(-5\) to \(5\), eight presses move a point to \(x=2.015\), not \(2\). If the answer is a point of a grid, give the point `snapToGrid: true`, and each press then moves it one grid step, by default 1 unit; set `snapSizeX` and `snapSizeY` for another step. Otherwise, mark the answer with a tolerance.
+    * A slider moves 10 pixels a press too, and then rounds its value to its `snapWidth`. If 10 pixels is more than one step, a keyboard user cannot reach every value: a slider from 3 to 100 drawn 100 pixels long moves 10 a press. If it is less than half a step, the slider does not move at all. Make the slider long enough that one step is about 10 pixels, or change the step for the whole board with `keyboard: {enabled: true, dx: ..., dy: ...}` in the board setup, and check that every value can be reached with the arrow keys.
+    * Name each such element, for example `aria: {enabled: true, label: 'Point A'}`. The label can be a function, so that the name gives the current position, for example
+      `A.setAttribute({aria: {enabled: true, label: () => 'Point A at (' + A.X().toFixed(1) + ', ' + A.Y().toFixed(1) + ')'}});`
+      set after `A` is created. JSXGraph updates the name as the point moves; whether a screen reader announces each change depends on the screen reader.
+    * Where the board is bound to an input, the input holds the student's answer as text. Consider leaving it visible, with a label, so that a student can type the answer instead of moving the point, and can read the position after moving it. If you hide the input, give the student another way to answer.
+    * Avoid tasks that need a click on the board, for example to add points: add an `add point` button instead.
+  * Check every interactive board with the keyboard alone, and with a screen reader.
   
 Detailed guidance on digital accessibility is given by the WCAG 2.1 Accessibility Guidelines.
 

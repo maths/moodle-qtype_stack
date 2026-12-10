@@ -289,7 +289,7 @@ final class question_test extends qtype_stack_testcase {
 
         // The validation web service passes the raw value of one input, which is not an array of fields.
         $raw = $q->get_input_state('ans1', 'x^3', true);
-        $this->assertEquals(stack_input::VALID, $raw->status);
+        $this->assertEquals(\stack_input::VALID, $raw->status);
         $this->assertEquals('x^3', $raw->contentsmodified);
     }
 

@@ -9,6 +9,9 @@
 ;; Character codes are used instead of character names such as #\Backspace and #\Page, which are not
 ;; portable between Lisps.  In a Lisp whose strings hold bytes (GCL), the bytes of a multi-byte UTF-8
 ;; character are all at least 128, so they are copied unchanged.
+;;
+;; Only standard Common Lisp is used.  The output was compared with the previous Maxima code on GCL, SBCL,
+;; CLISP and ECL.
 
 (defmfun $stackjson_quote_string (s)
   (unless (stringp s)

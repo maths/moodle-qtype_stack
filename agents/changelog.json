@@ -319,6 +319,14 @@
             "description": "`php cli/bulktestall.php --json` prints a report on each question as JSON for scripts to read: its name, id or library file, import and upgrade errors, validation warnings as plain text, `[[todo]]` blocks, and every test case in full. `--dir=folder` tests a folder of question files, for tools which check questions before they reach a site, and `--exitcode` makes any failure give a non-zero exit status. `cli/bulktest-output.php` prunes the report to the problems, or with `--summary` summarises them, and needs no Moodle site. See [the JSON report](https://docs.stack-assessment.org/en/STACK_question_admin/Bulk_testing/#the-json-report).",
             "workaround": "",
             "issue": null,
+			"version": "dev"
+			},
+			{
+            "id": "parsons-return-drag",
+            "type": "fix",
+            "description": "With `forceFallback` enabled, a step dragged into a Parsons proof can now be dragged back to the available list. `forceFallback` is now on by default, so drag and drop uses Sortable's pointer-based dragging unless the author sets it to false.",
+            "workaround": "Double-click the step in the proof to return it to the available list.",
+            "issue": 1994,
             "version": "dev"
         },
         {
@@ -328,6 +336,22 @@
             "workaround": "Never write `[` directly before `[[`: put a space between them, as in `\\[ [[if ...]]`. The space can stay after the fix.",
             "issue": 1965,
             "version": ""
+        },
+        {
+            "id": "api-strict-moodle-compatibility",
+            "type": "feature",
+            "description": "The API `/test` route accepts `strictMoodleCompatibility: true` to check whether a question's XML is portable to Moodle's importer and to apply import normalisations that affect its tests. The sample API bulk-test page can send this mode for a whole folder.",
+            "workaround": "On an older API, import the XML into a Moodle test site to check Moodle-import compatibility.",
+            "issue": 1967,
+            "version": "dev"
+        },
+        {
+            "id": "api-diff-used-defaults",
+            "type": "feature",
+            "description": "The API `/diff` response supplies `useddefaults` structured by question, input name, PRT name and node name, and test case, input and expected-result names. Empty objects are omitted and defaulted identifiers are included in their object.",
+            "workaround": "",
+            "issue": 1967,
+            "version": "dev"
         }
     ]
 }

@@ -327,9 +327,9 @@
             "description": "The STACK API did not choose a PRT's first node from its tree as Moodle does, so it could run a PRT from a different node, and mark differently, from Moodle. The API now chooses the first node as Moodle does; it refuses a PRT with repeated node names or no root, as Moodle's import does, and marks as broken a question with a missing next node or more than one root.",
             "workaround": "Number the root node of each PRT `0` and list it first.",
             "issue": null,
-			"version": "dev"
-		},
-		{
+            "version": "dev"
+        },
+        {
             "id": "parsons-return-drag",
             "type": "fix",
             "description": "With `forceFallback` enabled, a step dragged into a Parsons proof can now be dragged back to the available list. `forceFallback` is now on by default, so drag and drop uses Sortable's pointer-based dragging unless the author sets it to false.",

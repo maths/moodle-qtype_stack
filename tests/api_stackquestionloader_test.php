@@ -2202,10 +2202,10 @@ XML;
     }
 
     public function test_question_loader_two_roots_as_moodle(): void {
-        // With two roots Moodle marks the question broken and uses the first root.
+        // With two roots Moodle marks the question broken and uses the zero root.
         $xml = $this->get_prt_question_xml([[1, -1, -1], [0, -1, -1]]);
         $question = StackQuestionLoader::loadXML($xml)['question'];
-        $this->assertEquals('1', $question->prts['prt1']->get_first_node());
+        $this->assertEquals('0', $question->prts['prt1']->get_first_node());
         $this->assertTrue((bool) $question->isbroken);
     }
 

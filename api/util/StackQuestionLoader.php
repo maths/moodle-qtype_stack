@@ -794,7 +794,6 @@ class StackQuestionLoader {
                 $warnings = array_merge($warnings, self::normalise_and_validate_prt_graph($data));
             }
 
-<<<<<<< HEAD
             // Choose the first node as Moodle does when it imports and saves a question,
             // using the same function, so that the API and Moodle run the same tree.
             $prtnodes = [];
@@ -820,9 +819,6 @@ class StackQuestionLoader {
             $data->firstnodename = (string) $graph->get_prt_first_node();
 
             $question->prts[(string) $prtdata->name] = new \stack_potentialresponse_tree_lite(
-=======
-            $question->prts[$data->name] = new \stack_potentialresponse_tree_lite(
->>>>>>> dev
                 $data,
                 $prtvalue,
                 $question

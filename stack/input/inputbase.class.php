@@ -884,9 +884,12 @@ abstract class stack_input {
             }
             // Evaluate both the answer, and the validation context separately.
             // This allows us to display 1/0 type errors without actually evaluating them.
-            $sessionvars[] = $answer;
+            // For single-line inputs $answer and $inertdisplayform are the first casline objects, already added above.
+            if (!in_array($answer, $sessionvars, true)) {
+                $sessionvars[] = $answer;
+            }
             $sessionvars[] = $answerd;
-            if ($answer !== $inertdisplayform) {
+            if ($answer !== $inertdisplayform && !in_array($inertdisplayform, $sessionvars, true)) {
                 $sessionvars[] = $inertdisplayform;
             }
         }

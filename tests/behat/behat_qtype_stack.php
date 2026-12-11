@@ -97,14 +97,15 @@ class behat_qtype_stack extends behat_base {
 
         // The name identifies a question bank entry in these test fixtures.
         // Moodle permits several versions with that name, so choose any version
-        // first, then use its API to find the entry's latest usable version.
+        // first, then use the question bank API to find the entry's latest
+        // version. This API is available in all supported Moodle versions.
         $questions = $DB->get_records('question', ['name' => $questionname], 'id', 'id', 0, 1);
         if (!$questions) {
             throw new Exception('There is no question with name "' . $questionname . '".');
         }
 
         $questionid = reset($questions)->id;
-        $versions = \core_question\local\bank\version_options::get_version_options($questionid);
+        $versions = question_bank::get_all_versions_of_question($questionid);
         $questionid = reset($versions)->questionid;
         $question = question_bank::load_question_data($questionid);
         $context = context_helper::instance_by_id($question->contextid);

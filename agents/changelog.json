@@ -319,9 +319,9 @@
             "description": "`php cli/bulktestall.php --json` prints a report on each question as JSON for scripts to read: its name, id or library file, import and upgrade errors, validation warnings as plain text, `[[todo]]` blocks, and every test case in full. `--dir=folder` tests a folder of question files, for tools which check questions before they reach a site, and `--exitcode` makes any failure give a non-zero exit status. `cli/bulktest-output.php` prunes the report to the problems, or with `--summary` summarises them, and needs no Moodle site. See [the JSON report](https://docs.stack-assessment.org/en/STACK_question_admin/Bulk_testing/#the-json-report).",
             "workaround": "",
             "issue": null,
-			"version": "dev"
-			},
-			{
+            "version": "dev"
+        },
+        {
             "id": "parsons-return-drag",
             "type": "fix",
             "description": "With `forceFallback` enabled, a step dragged into a Parsons proof can now be dragged back to the available list. `forceFallback` is now on by default, so drag and drop uses Sortable's pointer-based dragging unless the author sets it to false.",

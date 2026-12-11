@@ -242,6 +242,12 @@ final class import_policy_test extends \qtype_stack_testcase {
         $this->assertNotEmpty($initialmetadata->atlasId);
 
         $exportformat = new \qformat_xml();
+        // Match the XML editor's formatter setup. Moodle 4's XML exporter
+        // needs the course when it prepares an export outside the export UI.
+        $exportformat->setCourse($course);
+        $exportformat->setCattofile(false);
+        $exportformat->setContexttofile(false);
+        $exportformat->setContextfromfile(false);
         $exportformat->setQuestions([\question_bank::load_question_data($questionid)]);
         $this->assertTrue($exportformat->exportpreprocess());
         // This export is only an intermediate XML fixture. The test's quiz-module

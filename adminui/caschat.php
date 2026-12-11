@@ -187,23 +187,17 @@ if ($string) {
 
         // Save updated data in the DB when everything is valid.
         if ($questionid && $savedb) {
-            $DB->set_field(
-                'question',
-                'generalfeedback',
+            $qtype = question_bank::get_qtype('stack');
+            $questionid = $qtype->save_cas_chat_as_new_version(
+                $questionid,
                 $string,
-                ['id' => $questionid]
+                $vars
             );
-            $DB->set_field(
-                'qtype_stack_options',
-                'questionvariables',
-                $vars,
-                ['questionid' => $questionid]
-            );
-            $DB->set_field('qtype_stack_options', 'compiledcache', null, ['questionid' => $questionid]);
-            // Invalidate the question definition cache.
-            stack_clear_vle_question_cache($questionid);
 
             $savedmsg = stack_string('savechatmsg');
+            $redirectparams = $urlparams;
+            $redirectparams['questionid'] = $questionid;
+            redirect(new moodle_url('/question/type/stack/adminui/caschat.php', $redirectparams), $savedmsg);
         }
     }
 }

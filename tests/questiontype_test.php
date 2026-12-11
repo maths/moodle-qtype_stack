@@ -390,6 +390,73 @@ Second line</text></questiontext>
         );
     }
 
+    public function test_cas_chat_changes_are_saved_as_a_new_question_version(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $this->save_question_with_prescribedmetadata($category->id, '');
+        $initialversion = (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $question->id]
+        );
+
+        $updatedquestionid = $this->qtype->save_cas_chat_as_new_version(
+            $question->id,
+            'Updated general feedback.',
+            'x: 2;'
+        );
+
+        $this->assertSame($initialversion + 1, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $updatedquestionid]
+        ));
+        $updatedquestiondata = question_bank::load_question_data($updatedquestionid);
+        $this->assertSame('Updated general feedback.', $updatedquestiondata->generalfeedback);
+        $this->assertSame('x: 2;', $updatedquestiondata->options->questionvariables);
+    }
+
+    public function test_tidy_question_changes_are_saved_as_a_new_question_version(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $this->save_question_with_prescribedmetadata($category->id, '');
+        $initialversion = (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $question->id]
+        );
+
+        $updatedquestionid = $this->qtype->tidy_question_as_new_version(
+            $question->id,
+            ['ans1' => 'response'],
+            ['PotResTree_1' => ['0' => '1']],
+            ['PotResTree_1' => 'answerprt']
+        );
+
+        $this->assertSame($initialversion + 1, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $updatedquestionid]
+        ));
+        $updatedquestiondata = question_bank::load_question_data($updatedquestionid);
+        $this->assertStringContainsString('[[input:response]]', $updatedquestiondata->questiontext);
+        $inputs = $updatedquestiondata->inputs;
+        $prts = $updatedquestiondata->prts;
+        $input = reset($inputs);
+        $prt = reset($prts);
+        $nodes = $prt->nodes;
+        $node = reset($nodes);
+        $this->assertSame('response', $input->name);
+        $this->assertSame('answerprt', $prt->name);
+        $this->assertEquals('1', $node->nodename);
+    }
+
     public function test_get_possible_responses_test0(): void {
 
         $qdata = test_question_maker::get_question_data('stack', 'test0');

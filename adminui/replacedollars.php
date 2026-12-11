@@ -62,6 +62,7 @@ $categories = qbank_managecategories\helper::question_category_options([$context
 $categories = reset($categories);
 
 $bulktester = new stack_bulk_tester();
+$qtype = question_bank::get_qtype('stack');
 $fixer = new qtype_stack_dollar_fixer($preview);
 $questionfields = ['questiontext', 'generalfeedback'];
 $qtypestackfields = ['specificfeedback', 'prtcorrect', 'prtpartiallycorrect', 'prtincorrect', 'questionnote'];
@@ -85,6 +86,7 @@ foreach ($categories as $key => $category) {
 
     foreach (array_keys($questionids) as $questionid) {
         $question = question_bank::load_question($questionid);
+        $questiondefinitionchanges = false;
         echo $OUTPUT->heading(format_string($question->name), 4);
 
         // Prevent time-outs.
@@ -95,9 +97,7 @@ foreach ($categories as $key => $category) {
         foreach ($questionfields as $field) {
             $changes = $fixer->fix_question_field($question, $field) || $changes;
         }
-        if ($changes && $confirm) {
-            $DB->update_record('question', $question);
-        }
+        $questiondefinitionchanges = $questiondefinitionchanges || $changes;
         $anychanges = $anychanges || $changes;
 
         // Fields in the qtype_stack_options table.
@@ -106,9 +106,7 @@ foreach ($categories as $key => $category) {
         foreach ($qtypestackfields as $field) {
             $changes = $fixer->fix_question_field($stackoptions, $field) || $changes;
         }
-        if ($changes && $confirm) {
-            $DB->update_record('qtype_stack_options', $stackoptions);
-        }
+        $questiondefinitionchanges = $questiondefinitionchanges || $changes;
         $anychanges = $anychanges || $changes;
 
         // Fields in the qtype_stack_prt_nodes table.
@@ -118,9 +116,7 @@ foreach ($categories as $key => $category) {
             foreach ($prtnodefields as $field) {
                 $changes = $fixer->fix_question_field($node, $field) || $changes;
             }
-            if ($changes && $confirm) {
-                $DB->update_record('qtype_stack_prt_nodes', $node);
-            }
+            $questiondefinitionchanges = $questiondefinitionchanges || $changes;
             $anychanges = $anychanges || $changes;
         }
 
@@ -128,10 +124,33 @@ foreach ($categories as $key => $category) {
         $hints = $DB->get_records('question_hints', ['questionid' => $question->id], 'id');
         foreach ($hints as $hint) {
             $changes = $fixer->fix_question_field($hint, 'hint');
-            if ($changes && $confirm) {
-                $DB->update_record('question_hints', $hint);
-            }
+            $questiondefinitionchanges = $questiondefinitionchanges || $changes;
             $anychanges = $anychanges || $changes;
+        }
+
+        if ($questiondefinitionchanges && $confirm) {
+            $qtype->save_question_as_new_version(
+                $questionid,
+                function(stdClass $questiondata) use ($questionfields, $qtypestackfields, $prtnodefields): void {
+                    $fixer = new qtype_stack_dollar_fixer(false, false);
+                    foreach ($questionfields as $field) {
+                        $fixer->fix_question_field($questiondata, $field);
+                    }
+                    foreach ($qtypestackfields as $field) {
+                        $fixer->fix_question_field($questiondata->options, $field);
+                    }
+                    foreach ($questiondata->prts as $prt) {
+                        foreach ($prt->nodes ?? [] as $node) {
+                            foreach ($prtnodefields as $field) {
+                                $fixer->fix_question_field($node, $field);
+                            }
+                        }
+                    }
+                    foreach ($questiondata->hints ?? [] as $hint) {
+                        $fixer->fix_question_field($hint, 'hint');
+                    }
+                }
+            );
         }
 
         // Fields in the question_attempts table.
@@ -177,6 +196,8 @@ echo $OUTPUT->footer();
 class qtype_stack_dollar_fixer {
     /** @var bool whether to output the changes made to the content. */
     protected $preview;
+    /** @var bool whether to display the changed fields. */
+    protected $output;
     // phpcs:ignore moodle.Commenting.VariableComment.Missing
     private array $replace;
     /** @var array what we want to replace $search with */
@@ -185,8 +206,9 @@ class qtype_stack_dollar_fixer {
     /**
      * Constructor.
      */
-    public function __construct($preview) {
+    public function __construct($preview, $output = true) {
         $this->preview = $preview;
+        $this->output = $output;
         $this->search = [
             s('<ins>\[</ins>'), s('<ins>\]</ins>'),
             s('<ins>\(</ins>'), s('<ins>\)</ins>'),
@@ -212,8 +234,10 @@ class qtype_stack_dollar_fixer {
             return false;
         }
 
-        echo html_writer::tag('p', stack_string('replacedollarsin', $field));
-        if ($this->preview) {
+        if ($this->output) {
+            echo html_writer::tag('p', stack_string('replacedollarsin', $field));
+        }
+        if ($this->preview && $this->output) {
             $markedup = stack_maths::replace_dollars($question->{$field}, true);
             echo html_writer::tag('pre', str_replace(
                 $this->search,

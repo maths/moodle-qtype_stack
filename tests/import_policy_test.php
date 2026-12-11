@@ -244,7 +244,10 @@ final class import_policy_test extends \qtype_stack_testcase {
         $exportformat = new \qformat_xml();
         $exportformat->setQuestions([\question_bank::load_question_data($questionid)]);
         $this->assertTrue($exportformat->exportpreprocess());
-        $xml = $exportformat->exportprocess(true);
+        // This export is only an intermediate XML fixture. The test's quiz-module
+        // context is not the question-bank export UI context, so bypass its
+        // capability check as the internal version exporter does.
+        $xml = $exportformat->exportprocess(false);
         $importfile = make_request_directory() . '/unmodified-question.xml';
         file_put_contents($importfile, $xml);
 

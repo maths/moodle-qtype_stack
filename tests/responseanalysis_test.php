@@ -721,7 +721,8 @@ final class responseanalysis_test extends qtype_stack_testcase {
         $this->create_steps($type);
         // Deploying variants creates new question versions, so attempts need not use the
         // original version returned by the question generator.
-        $oldid = $DB->get_field_sql('SELECT questionid FROM {question_attempts} ORDER BY id DESC');
+        $latestattemptid = $DB->get_field_sql('SELECT MAX(id) FROM {question_attempts}');
+        $oldid = $DB->get_field('question_attempts', 'questionid', ['id' => $latestattemptid], MUST_EXIST);
         $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
         $current = $generator->update_question($this->quizquestion, 'response_test');
         $this->assertNotEquals($oldid, $current->id);

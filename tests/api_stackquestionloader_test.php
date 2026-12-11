@@ -2154,12 +2154,6 @@ XML;
     }
 
     /**
-     * A helper function returning minimal STACK XML.
-     *
-     * @param string $extra XML to insert inside the question element.
-     * @return string
-     */
-    /**
      * A question with one PRT, prt1, whose nodes are given as [name, true next node, false next node].
      */
     private function get_prt_question_xml(array $nodes): string {

@@ -44,8 +44,10 @@ class behat_qtype_stack extends behat_base {
      * Convert page names to URLs for steps like 'When I am on the "[identifier]" "[page type]" page'.
      *
      * Recognised page names are:
-     * | pagetype            | name meaning | description                  |
-     * | Course competencies | Course name  | The course competencies page |
+     * | pagetype       | name meaning              | description                      |
+     * | analysis       | Course name > question    | The question analysis page       |
+     * | latest preview | Question name             | The latest question version preview |
+     * | latest edit    | Question name             | The latest question version edit page |
      *
      * @param string $page identifies which type of page this is, e.g. 'Course competencies'.
      * @param string $identifier identifies the particular page, e.g. 'C1'.
@@ -67,9 +69,52 @@ class behat_qtype_stack extends behat_base {
                     'questionid' => $questionid,
                     'courseid' => $courseid,
                 ]);
+
+            case 'latest preview':
+            case 'latest edit':
+                [$questionid, $contextparam, $contextid] = $this->find_latest_question_by_name($identifier);
+                $path = strtolower($page) === 'latest preview'
+                    ? '/question/bank/previewquestion/preview.php'
+                    : '/question/bank/editquestion/question.php';
+                return new moodle_url($path, ['id' => $questionid, $contextparam => $contextid]);
+
             default:
                 throw new Exception("Unrecognised page type '{$page}'");
         }
+    }
+
+    /**
+     * Find the latest question version with the given name and where it is stored.
+     *
+     * Unlike the core Behat question page resolver, this supports questions that
+     * have multiple versions with the same name.
+     *
+     * @param string $questionname the question name.
+     * @return array question id, a string 'cmid' or 'courseid', and its value.
+     */
+    protected function find_latest_question_by_name(string $questionname): array {
+        global $DB;
+
+        // The name identifies a question bank entry in these test fixtures.
+        // Moodle permits several versions with that name, so choose any version
+        // first, then use its API to find the entry's latest usable version.
+        $questions = $DB->get_records('question', ['name' => $questionname], 'id', 'id', 0, 1);
+        if (!$questions) {
+            throw new Exception('There is no question with name "' . $questionname . '".');
+        }
+
+        $questionid = reset($questions)->id;
+        $versions = \core_question\local\bank\version_options::get_version_options($questionid);
+        $questionid = reset($versions)->questionid;
+        $question = question_bank::load_question_data($questionid);
+        $context = context_helper::instance_by_id($question->contextid);
+        if ($context->contextlevel == CONTEXT_MODULE) {
+            return [$questionid, 'cmid', $context->instanceid];
+        } else if ($context->contextlevel == CONTEXT_COURSE) {
+            return [$questionid, 'courseid', $context->instanceid];
+        }
+
+        throw new coding_exception('Unsupported context level ' . $context->contextlevel);
     }
 
     /**

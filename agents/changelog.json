@@ -268,7 +268,7 @@
         {
             "id": "linear-algebra-validators",
             "type": "feature",
-            "description": "The contributed validators include [validators for linear algebra](https://docs.stack-assessment.org/en/CAS/Validator/#linear-algebra), which reject a parameter, or a complex number in a real question, before marking: matrices, sets and lists of numbers, sets and lists of column vectors, expressions in given variables, and polynomials, each with a `_c` version that allows complex numbers.",
+            "description": "The contributed validators include [validators for linear algebra](https://docs.stack-assessment.org/en/CAS/Validator/#linear-algebra), which reject a parameter, or a complex number in a real question, before marking: matrices, sets and lists of numbers, sets and lists of column vectors (entered as `c(...)`, `column_vector(...)` or an \\(n\\times 1\\) matrix), expressions in given variables, and polynomials, each with a `_c` version that allows complex numbers. [Grading by property](https://docs.stack-assessment.org/en/Topics/Linear_algebra/Grading_by_property/) explains when to use them.",
             "workaround": "Write the validator in the question variables.",
             "issue": null,
             "version": "dev"
@@ -286,6 +286,46 @@
             "type": "fix",
             "description": "The trigonometric rules loaded since 2026111800 made Maxima stop treating `sin`, `cos`, `tan`, `cot`, `sec` and `csc` as mathematical functions, so `constantp(cos(2))` was false, and `polynomialp` rejected a polynomial whose coefficients contain trigonometric values of constants.",
             "workaround": "Give `polynomialp` its own coefficient test: `polynomialp(p, [z], lambda([t], freeof(z, t)))`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "simp-complex-number-rectform",
+            "type": "fix",
+            "description": "`simp_complex_number_p` returned false for a complex number not written in the form `a+b*%i`, such as `(1+2*%i)/3`, `1/(1+%i)` or `(1+%i)^2`.",
+            "workaround": "Apply `rectform` first: `simp_complex_number_p(ev(rectform(ex), simp))`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "basic-matrix-more-functions",
+            "type": "change",
+            "description": "The keyword `[[basic-matrix]]` in an input's forbidden or allowed words now also covers `innerproduct`, `kronecker_product`, `lu_backsub`, `mat_cond`, `mat_norm`, `minor`, `newdet`, `nullity`, `orthogonal_complement`, `outermap`, `permanent`, `polytocompanion` and `submatrix`.",
+            "workaround": "List these functions by name alongside `[[basic-matrix]]`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "basic-algebra-more-functions",
+            "type": "change",
+            "description": "The keyword `[[basic-algebra]]` in an input's forbidden or allowed words now also covers `cabs`, `carg`, `linsolve`, `realroots` and `rectform`.",
+            "workaround": "List these functions by name alongside `[[basic-algebra]]`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "basic-calculus-more-functions",
+            "type": "change",
+            "description": "The keyword `[[basic-calculus]]` in an input's forbidden or allowed words now also covers the numerical integrators `quad_qags` and `romberg`.",
+            "workaround": "List these functions by name alongside `[[basic-calculus]]`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "api-prt-first-node",
+            "type": "fix",
+            "description": "The STACK API did not choose a PRT's first node from its tree as Moodle does, so it could run a PRT from a different node, and mark differently, from Moodle. The API now chooses the first node as Moodle does; it refuses a PRT with repeated node names or no root, as Moodle's import does, and marks as broken a question with a missing next node or more than one root.",
+            "workaround": "Number the root node of each PRT `0` and list it first.",
             "issue": null,
             "version": "dev"
         },

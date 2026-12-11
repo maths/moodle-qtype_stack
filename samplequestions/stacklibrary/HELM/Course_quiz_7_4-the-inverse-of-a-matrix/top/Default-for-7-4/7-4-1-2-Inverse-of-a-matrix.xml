@@ -23,7 +23,7 @@
 \[AB={@ta1@}, BA={@ta2@}.\]</li>
 <li><p>Equating \(AB=I\) yields</p>
 \[a=1, b=0, a=0, b=1/2.\]
-<p>This is a contradiction, and hence the matrix \(A\) has no inverse and is said to be a <b>singular matrix</b>.</p><p>A matrix with an inverse is said to be <b>non-singular</b>.</p>]]></text>
+<p>This is a contradiction, and hence the matrix \(A\) has no inverse and is said to be a <b>singular matrix</b>.</p><p>A matrix with an inverse is said to be <b>non-singular</b>.</p></li></ol>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

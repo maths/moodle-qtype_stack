@@ -16,7 +16,7 @@
 <li>\(-{@a1@} \le {@a1@}\) [[input:ans5]] [[validation:ans5]] [[feedback:prt5]]</li>
 <li>\({@a2@}! \le {@a1@}!\) [[input:ans6]] [[validation:ans6]] [[feedback:prt6]]</li>
 <li>\({@a1@}! \le {@a2+1@}!\) [[input:ans7]] [[validation:ans7]] [[feedback:prt7]]</li>
-<ol>]]></text>
+</ol>]]></text>
     </questiontext>
     <generalfeedback format="html">
       <text/>

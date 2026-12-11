@@ -5,7 +5,7 @@
       <text>6.2.6 (Circumference from arc length)</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>Given that the arc length between the points \(A\) and \(B\) is \(a = {@aa@}\) and \(\theta = {@theta@}\). What is the circumference of the circle? Give your answer to the nearest whole number.</p>
+      <text><![CDATA[<p>Given that the arc length between the points \(A\) and \(B\) is \(a = {@aa@}\) and \(\theta = {@theta0@}\). What is the circumference of the circle? Give your answer to the nearest whole number.</p>
 </br>
 <p><img style="display: block; margin-left: auto; margin-right: auto;" src="@@PLUGINFILE@@/Arc%20length%20question.png" alt="diagram shoing arc length of a circle" width="383" height="336" /></p>
 <p> </p>
@@ -15,7 +15,7 @@
     <generalfeedback format="html">
       <text><![CDATA[<p>Recall that the arc length between two points on the circumference of a circle is given by \(a = \frac{\theta \pi r}{180^\circ}\) therefore, rearranging we get that \(r = \frac{a \cdot 180^\circ}{\theta \pi}\). Hence the radius is given by 
 \[
-r = \frac{{@aa@} \cdot 180^\circ}{{@theta@} \cdot \pi} = {@rr@} \approx {@round(rr)@}
+r = \frac{{@aa@} \cdot 180^\circ}{{@theta0@} \cdot \pi} = {@rr@} \approx {@round(rr)@}
 \]
 Then the circumference of the circle is given by
 \[
@@ -31,9 +31,9 @@ C = 2 \cdot \pi \cdot r = {@ta1@}.
       <text>2020081700</text>
     </stackversion>
     <questionvariables>
-      <text>theta: 50+rand(30);
+      <text>theta0: 50+rand(30);
 aa: 3.53+rand(4)
-rr: (aa*180)/(theta*pi)
+rr: (aa*180)/(theta0*pi)
 
 ta1: round(2*pi*rr);</text>
     </questionvariables>

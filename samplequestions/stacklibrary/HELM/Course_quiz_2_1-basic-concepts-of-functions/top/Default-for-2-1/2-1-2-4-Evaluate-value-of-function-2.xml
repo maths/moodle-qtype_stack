@@ -44,7 +44,7 @@
  c:rand(6)+1;
 emag:rand(4)+1;
  esign:2*rand(2) -1;
- e:emag * esign;
+ e0:emag * esign;
  mb:-b;
  mc:c;
 md:-d
@@ -66,7 +66,7 @@ fx3:2*arg3^2 + 4;
 expfx3: expand(fx3);
 ta3: expfx3;
 
-arg4: x /e;
+arg4: x /e0;
 fx4:2*arg4^2+ 4;
 expfx4: expand(fx4);
 ta4: expfx4;
@@ -283,7 +283,7 @@ ta4: expfx4;
       <autosimplify>1</autosimplify>
       <feedbackstyle>1</feedbackstyle>
       <feedbackvariables>
-        <text>ta4b:(x^2+2*e^2)/(e^2/2);</text>
+        <text>ta4b:(x^2+2*e0^2)/(e0^2/2);</text>
       </feedbackvariables>
       <node>
         <name>0</name>
@@ -451,7 +451,7 @@ ta4: expfx4;
       </testinput>
       <testinput>
         <name>ans4</name>
-        <value>ev((x^2+2*e^2)/(e^2/2),simp)</value>
+        <value>ev((x^2+2*e0^2)/(e0^2/2),simp)</value>
       </testinput>
       <expected>
         <name>prt1</name>

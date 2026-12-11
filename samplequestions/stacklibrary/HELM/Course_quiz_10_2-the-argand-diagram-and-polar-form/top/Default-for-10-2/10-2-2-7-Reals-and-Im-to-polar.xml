@@ -47,9 +47,9 @@ n1:rand(2)+1;    /* pick one angle from the list above */
 modsol_i:rand(8)+1;
 argsol_i:ev(((-1)^rand(2))*(rand(2)*Pi-argset_i[n1]),simp);
 z2:ev(modsol_i*cos(argsol_i) + modsol_i*%i*sin(argsol_i),simp);
-xi:modsol_i*cos(argsol_i);
+xi0:modsol_i*cos(argsol_i);
 yi:modsol_i*sin(argsol_i);
-rval_i:sqrt(xi*xi+yi*yi);
+rval_i:sqrt(xi0*xi0+yi*yi);
 y_x: y/x;
 principaltheta_i:%pi - mod (%pi - argsol_i, 2*%pi);
 

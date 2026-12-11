@@ -22,8 +22,8 @@
 b:rand_with_step(-5,5,1);
 c:rand_with_step(-5,5,1);
 d:rand_with_step(-5,5,1);
-e:rand_with_step(-5,5,1);
-f:a*x^4 + b*x^3+c*x^2+d*x+e;
+e0:rand_with_step(-5,5,1);
+f:a*x^4 + b*x^3+c*x^2+d*x+e0;
 df:diff(f,x);
 ta1:diff(df,x);</text>
     </questionvariables>

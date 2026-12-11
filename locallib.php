@@ -125,8 +125,10 @@ function stack_string_sanitise($str) {
  */
 function stack_string_error($key, $a = null) {
     $key = stack_maths::process_lang_string(get_string($key, 'qtype_stack', $a));
-    return '<i class="icon fa fa-exclamation-circle text-danger fa-fw " title="' . $key . '" aria-label="' .
-            $key . '"></i>' . $key;
+    // The message may contain quotes (such as a field name in quotes), so escape it for the attributes.
+    $attr = s($key);
+    return '<i class="icon fa fa-exclamation-circle text-danger fa-fw " title="' . $attr . '" aria-label="' .
+            $attr . '"></i>' . $key;
 }
 
 /**

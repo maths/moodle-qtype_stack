@@ -258,6 +258,12 @@ evaluated for each variant.
   `[[define x='...'/]]`, `[[comment]]...[[/comment]]` and
   `[[lang code='en']]...[[/lang]]` (one file per block in
   `stack/cas/castext2/blocks/`).
+- **Balance the HTML tags.** Close every tag you open, nest tags properly,
+  and make each branch of an `[[if]]` block leave the same tags open. From
+  STACK 4.16.0 the question warnings check this (`html-tag-check` in
+  `agents/changelog.json`), so an unbalanced tag also fails the bulk tester
+  and stops the API's test route running the question's tests. `<p>`, `<li>`
+  and `<td>` may be left unclosed, as HTML allows.
 - **Never write `[` directly before `[[`.** Until issue #1965 is fixed, a `[`
   immediately before a placeholder or a block stops it being recognised.
   `\[[[if test='...']]` fails to parse, and the question is marked broken;
@@ -647,7 +653,10 @@ PRTs and tests. Write one statement per line, each ending with `;`.
   validation, and `3*nu` is marked correct on every seed. From STACK
   2026111800 (issue #1970) the editing form warns of such names, the bulk
   tester lists the question as failing validation, and the API's test route
-  runs none of its tests; before that there was no warning. Short names are
+  runs none of its tests; before that there was no warning. Maxima's option
+  variables, such as `radexpand` and `simpsum`, are set on purpose: from
+  STACK 4.16.0 they are exempt, but on 2026111800 the warning includes them,
+  and the API then runs no tests for the question. Short names are
   the usual cases: `mu`, `nu`, `xi`, `phi`,
   `tr`, `np`, `nm`, `fb`, `deg`, `cf`, `sgn`, `ev`. Check each name against the
   map and rename any with an `s` entry (`nu1`, `muv`).

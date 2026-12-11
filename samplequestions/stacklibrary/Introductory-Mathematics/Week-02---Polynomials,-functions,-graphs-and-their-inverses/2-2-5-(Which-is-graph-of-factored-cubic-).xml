@@ -32,7 +32,7 @@
 </tbody></table>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>Since the function has {@functionhas@}, the possible graphs are {@maybegraph[1]@} and {@maybegraph[2]@}.</p><p>Since the coefficient of \(x^3\) is {@sign@}, the correct graph is {@corr1@}.</p><p>The behaviour at \(x=\alpha\) is coming from the term {@keyterm@}, so \(\alpha={@ta2@}\).<br></p>]]></text>
+      <text><![CDATA[<p>Since the function has {@functionhas@}, the possible graphs are {@maybegraph[1]@} and {@maybegraph[2]@}.</p><p>Since the coefficient of \(x^3\) is {@sign0@}, the correct graph is {@corr1@}.</p><p>The behaviour at \(x=\alpha\) is coming from the term {@keyterm@}, so \(\alpha={@ta2@}\).<br></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -66,7 +66,7 @@ functionhas:["three real roots","two roots, with one of them repeated","one root
 functionhas:append(functionhas,functionhas)[qform]; /* set of four is repeated, then select the correct one using qform */
 candidatepairs:[qform,if (qform<5) then qform+4 else mod(qform+4,8)]; /*the two forms which differ only by sign */
 maybegraph:map(lambda([ex],assoc(ex,fntoletter)),candidatepairs);
-sign:if (qform<5) then "positive" else "negative";
+sign0:if (qform<5) then "positive" else "negative";
 keyterm:[(x-r1),(x-r1)^2,(x-r2)^3,(x-r),(x-r1),(x-r1)^2,(x-r2)^3,(x-r1)][qform];]]></text>
     </questionvariables>
     <specificfeedback format="html">

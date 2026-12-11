@@ -127,8 +127,8 @@ xmin: -1;
 ymax: bb + 1;
 ymin: aa - 1
 cc: rand_with_step(2,5,1);
-exp: y*(sinx)^cc;
-inn: int(exp, y, aa, bb);
+exp0: y*(sinx)^cc;
+inn: int(exp0, y, aa, bb);
 ta1: int(inn, x, 0, %pi);</text>
     </questionvariables>
     <specificfeedback format="html">

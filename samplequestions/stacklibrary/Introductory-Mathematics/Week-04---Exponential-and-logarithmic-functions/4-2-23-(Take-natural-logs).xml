@@ -8,7 +8,7 @@
       <text><![CDATA[<p></p><p>Solve the equation {@eq@}.&nbsp; Enter \(\ln(2)\) as <code>ln(2)</code>, for example.<br></p><p>\(x = \) [[input:ans1]]. [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>Taking logarithms of both sides of the equation {@eq@} we get \[\ln\left({@a@}^{{@lhsexp@}}\right) = \ln\left({@b@}^{{@rhsexp@}}\right),\]which, using the laws of logarithms, is equivalent to\[{@lhs@} = {@rhs@}.\]Expanding and rearranging we get the solution \[x=&nbsp; {@ta1@}.\]<br></p>]]></text>
+      <text><![CDATA[<p>Taking logarithms of both sides of the equation {@eq@} we get \[\ln\left({@a@}^{{@lhsexp@}}\right) = \ln\left({@b@}^{{@rhsexp@}}\right),\]which, using the laws of logarithms, is equivalent to\[{@lhs0@} = {@rhs0@}.\]Expanding and rearranging we get the solution \[x=&nbsp; {@ta1@}.\]<br></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -23,18 +23,18 @@ b:rand_with_prohib(2,3,[a]);
 alp:1+rand(10);
 bet:1+rand(5);
 gam:1+rand(10);
-del:1+rand(5);
+del0:1+rand(5);
 lhsexp:(alp*x + bet);
-rhsexp:(gam*x-del)
-eq:a^(alp*x + bet) = b^(gam*x-del);
-lhs:(alp*x + bet)*ln(a);
-rhs:(gam*x - del)*ln(b);
-top:-del*ln(b) - bet*ln(a);
+rhsexp:(gam*x-del0)
+eq:a^(alp*x + bet) = b^(gam*x-del0);
+lhs0:(alp*x + bet)*ln(a);
+rhs0:(gam*x - del0)*ln(b);
+top:-del0*ln(b) - bet*ln(a);
 bot:alp*ln(a) - gam*(ln(b));
-ta1:(-del*ln(b) - bet*ln(a))/(alp*ln(a) - gam*(ln(b)));
+ta1:(-del0*ln(b) - bet*ln(a))/(alp*ln(a) - gam*(ln(b)));
 
 lhs1:ln(a^(alp*x + bet));
-rhs1:ln(b^(gam*x-del));</text>
+rhs1:ln(b^(gam*x-del0));</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>

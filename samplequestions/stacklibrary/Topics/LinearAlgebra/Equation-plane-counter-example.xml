@@ -15,9 +15,9 @@
       <text><![CDATA[<p>The vector \(\mathbf{p}\) does not have to be zero for the plane to contain zero!</p>
 <p>For example, consider
 \[ \mathbf{x} = \mathbf{p} + s\mathbf{u} + t\mathbf{v}\]
-\[ \mathbf{x} = {@tap@} + s {@tau@} + t {@tav@}\]
+\[ \mathbf{x} = {@tap@} + s {@tau0@} + t {@tav@}\]
 Calculating 
-\[ \mathbf{n} = \mathbf{u} \times \mathbf{v} = {@tan@}\]
+\[ \mathbf{n} = \mathbf{u} \times \mathbf{v} = {@tan0@}\]
 we have the normal form of the plane as 
 \[  \mathbf{n}\cdot \mathbf{x} =  \mathbf{n}\cdot \mathbf{p} = {@tac@}.\]
 Since the right hand side is \(0\) we immediately see that the zero vector belongs to the plane!]]></text>
@@ -32,10 +32,10 @@ Since the right hand side is \(0\) we immediately see that the zero vector belon
     <questionvariables>
       <text>ta1:false;
 tap:matrix([1],[0],[0]);
-tau:matrix([1],[0],[0]);
+tau0:matrix([1],[0],[0]);
 tav:matrix([0],[1],[0]);
-tan:crossproduct(tau,tav);
-tac:transpose(tan).tap;</text>
+tan0:crossproduct(tau0,tav);
+tac:transpose(tan0).tap;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>
@@ -101,7 +101,7 @@ tac:transpose(tan).tap;</text>
     <input>
       <name>ansu</name>
       <type>matrix</type>
-      <tans>tau</tans>
+      <tans>tau0</tans>
       <boxsize>3</boxsize>
       <strictsyntax>1</strictsyntax>
       <insertstars>0</insertstars>
@@ -283,7 +283,7 @@ sansc:transpose(sansn).ansp;</text>
       </testinput>
       <testinput>
         <name>ansu</name>
-        <value>tau</value>
+        <value>tau0</value>
       </testinput>
       <testinput>
         <name>ansv</name>
@@ -361,7 +361,7 @@ sansc:transpose(sansn).ansp;</text>
       </testinput>
       <testinput>
         <name>ansu</name>
-        <value>tau</value>
+        <value>tau0</value>
       </testinput>
       <testinput>
         <name>ansv</name>
@@ -387,11 +387,11 @@ sansc:transpose(sansn).ansp;</text>
       </testinput>
       <testinput>
         <name>ansu</name>
-        <value>tau</value>
+        <value>tau0</value>
       </testinput>
       <testinput>
         <name>ansv</name>
-        <value>tau</value>
+        <value>tau0</value>
       </testinput>
       <expected>
         <name>prt1</name>

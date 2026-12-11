@@ -55,10 +55,10 @@ f: ((x^a)*(y^b))/(u^c);
 f_inv: 1/f;
 
 d: rand([1,2]);
-e: rand([2,3]);
+e0: rand([2,3]);
 error_x: d;
 error_y: -1*d;
-error_u: e;
+error_u: e0;
 
 f_x: diff(f, x);
 f_y: diff(f, y);

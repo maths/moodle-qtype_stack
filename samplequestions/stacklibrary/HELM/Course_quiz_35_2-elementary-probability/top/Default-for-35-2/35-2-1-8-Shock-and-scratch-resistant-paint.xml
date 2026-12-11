@@ -8,7 +8,7 @@
       <text><![CDATA[<h4 class="HELM_exercise"> Exercise </h4>
 <p> A new type of paint to be used in the manufacture of garden equipment is tested
 for impact shock resistance to damage and scratch resistance to damage. The
-results of the \({@num@}\) tests are as follows.</p>
+results of the \({@num0@}\) tests are as follows.</p>
 <br>
 Of the tests
 <ul>
@@ -56,7 +56,7 @@ resistance so that \(|A\cap B|={@ta2@}\). </li>
 gp: 20 + rand(20);
 pg: 20 + rand(20);
 pp: 3 + rand(10);
-num: gg + gp + pg + pp;
+num0: gg + gp + pg + pp;
 ta1: gg+gp+pg;
 ta2: gg
 ta3: pg + pp

@@ -28,9 +28,9 @@ Now we just multiply the remaining two brackets as normal:
     <questionvariables>
       <text>a:rand(10)+1;
 b:rand(10)+1;
-e:rand([-1,1]);
+e0:rand([-1,1]);
 f:rand([-1,1]);
-c:a*e;
+c:a*e0;
 d:b*f;
 ta:expand(2*x*(y+c*z)*(y+d*z));</text>
     </questionvariables>

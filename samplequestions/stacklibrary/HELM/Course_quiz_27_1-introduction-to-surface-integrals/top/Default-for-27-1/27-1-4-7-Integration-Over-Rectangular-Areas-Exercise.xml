@@ -120,8 +120,8 @@ zmax: aa + 1;
 wmax: bb + 1;
 cc: (bb)^2 - 1;
 dd: (cc)^5/10 + 1/10;
-exp: 5(z)^2*w*(w^2 - 1)^4;
-inn: int(exp, w, 0, bb);
+exp0: 5(z)^2*w*(w^2 - 1)^4;
+inn: int(exp0, w, 0, bb);
 ta1: 5*(aa)^3*(dd)/3</text>
     </questionvariables>
     <specificfeedback format="html">

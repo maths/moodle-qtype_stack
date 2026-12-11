@@ -5,14 +5,14 @@
       <text>28.2.2.10 second vector field divergence question</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>Find the divergence of \(\underline{F}_2 = x^{@aa@}y\underline{i} − {@bb@}xy^{@cc@}\underline{j}\), in general terms and at \(({@alpha@}, {@beta@}, {@gamma@})\).</p><br>
+      <text><![CDATA[<p>Find the divergence of \(\underline{F}_2 = x^{@aa@}y\underline{i} − {@bb@}xy^{@cc@}\underline{j}\), in general terms and at \(({@alpha0@}, {@beta0@}, {@gamma0@})\).</p><br>
 <p> In terms of \(x, y,\) and \(z\): [[input:ans1]] [[validation:ans1]]</p>
-<p> At the point  \(({@alpha@}, {@beta@}, {@gamma@})\): [[input:ans2]] [[validation:ans2]]</p>]]></text>
+<p> At the point  \(({@alpha0@}, {@beta0@}, {@gamma0@})\): [[input:ans2]] [[validation:ans2]]</p>]]></text>
     </questiontext>
     <generalfeedback format="moodle_auto_format">
       <text><![CDATA[<p>For \(\underline{F}_2 = x^{@aa@}y\underline{i} − {@bb@}xy^{@cc@}\underline{j}\), we have: \[\underline{\nabla}\underline{F}_1 = \dfrac{\partial  (x^{@aa@}y)}{\partial x} + \dfrac{\partial (-{@bb@}xy^{@cc@})}{\partial y} + \dfrac{\partial (0)}{\partial z} = {@ta1@}\].</p> 
 
-<p>To find the value at the point, we can substitute \(({@alpha@}, {@beta@}, {@gamma@})\) into the above equation: \( {@(aa*alpha^(ev(aa-1,simp))*beta-ev(bb*cc,simp)*alpha*beta^(ev(cc-1,simp))), simp=false@} + 0= {@ta2@}\)</p>]]></text>
+<p>To find the value at the point, we can substitute \(({@alpha0@}, {@beta0@}, {@gamma0@})\) into the above equation: \( {@(aa*alpha0^(ev(aa-1,simp))*beta0-ev(bb*cc,simp)*alpha0*beta0^(ev(cc-1,simp))), simp=false@} + 0= {@ta2@}\)</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -26,17 +26,17 @@
 bb:rand(3)+2;
 cc:rand(3)+2;
 
-alpha:rand(3)+2;
-beta:rand(3)+2;
-gamma:rand(3)+2;
+alpha0:rand(3)+2;
+beta0:rand(3)+2;
+gamma0:rand(3)+2;
 ta1:y*aa*x^(aa-1)-x*bb*cc*y^(cc-1);
-ta2:beta*aa*alpha^(aa-1)-alpha*bb*cc*beta^(cc-1);</text>
+ta2:beta0*aa*alpha0^(aa-1)-alpha0*bb*cc*beta0^(cc-1);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="html">
-      <text>\(\underline{F}_2 = x^{@aa@}y\underline{i} − {@bb@}xy^{@cc@}\underline{j}\), point \(({@alpha@}, {@beta@}, {@gamma@})\)</text>
+      <text>\(\underline{F}_2 = x^{@aa@}y\underline{i} − {@bb@}xy^{@cc@}\underline{j}\), point \(({@alpha0@}, {@beta0@}, {@gamma0@})\)</text>
     </questionnote>
     <questiondescription format="html">
       <text/>

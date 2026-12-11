@@ -14,7 +14,7 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>Since \( \log_a a^n = n\) by definition, we have</p>
-<p>\(\log_{{@aa@}}{@b1@} = \log_{{@aa@}}{@aa@}^{@np@} = {@np@}\),</p>
+<p>\(\log_{{@aa@}}{@b1@} = \log_{{@aa@}}{@aa@}^{@np0@} = {@np0@}\),</p>
 <p>\(\log_{{@aa@}}{@b2@} = \log_{{@aa@}}{@aa@}^{@nn@} = {@nn@}\).</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
@@ -26,18 +26,18 @@
     </stackversion>
     <questionvariables>
       <text>aa: rand([2,3,4,5,10]);
-np: rand(3)+2;
+np0: rand(3)+2;
 nn: -rand(3)-1;
-b1: (aa)^(np);
+b1: (aa)^(np0);
 b2: (aa)^(nn);
-an1:np;
+an1:np0;
 an2:nn;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\(\log_{{@aa@}}{@b1@}={@np@},\log_{{@aa@}}{@b2@}={@nn@}\)</text>
+      <text>\(\log_{{@aa@}}{@b1@}={@np0@},\log_{{@aa@}}{@b2@}={@nn@}\)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>
@@ -107,7 +107,7 @@ an2:nn;</text>
         <description/>
         <answertest>AlgEquiv</answertest>
         <sans>ans1</sans>
-        <tans>np</tans>
+        <tans>np0</tans>
         <testoptions/>
         <quiet>0</quiet>
         <truescoremode>=</truescoremode>

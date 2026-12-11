@@ -507,6 +507,11 @@ $string['languageproblemsextra']   = 'The field {$a->field} has the following la
 
 $string['alttextmissing']    = 'One or more images appears to have a missing or empty \'alt\' tag in "{$a->field}" ({$a->num}).';
 $string['todowarning']       = 'You have un-resolved todo blocks in "{$a->field}".';
+$string['htmltagproblems']   = 'The HTML tags in {$a->field} may not match: {$a->problems}. (STACK blocks, CAS expressions and LaTeX are not part of this check.)';
+$string['htmltagunclosed']   = '&lt;{$a}&gt; is not closed';
+$string['htmltagunopened']   = '&lt;/{$a}&gt; has no matching opening tag';
+$string['htmltagmisnested']  = '&lt;{$a->open}&gt; is still open at &lt;/{$a->close}&gt;';
+$string['htmltagbranches']   = 'the branches of an [[if]] block leave different tags open';
 $string['studentreadablevariables'] = 'The question variables assign to {$a->names}, which students are permitted to type. A student who types one of these names will see the value you give it. If this was unintended then rename these variables.';
 
 // Admin settings.
@@ -602,6 +607,10 @@ $string['bulktestnodeployedseeds'] = 'This question does have random variants, b
 $string['bulktestrun'] = 'Run all the question tests for all the questions in the system (slow, admin only)';
 $string['bulktesttitle'] = 'Running all the question tests in {$a}';
 $string['bulktestallincontext'] = 'Test all';
+$string['bulktestlibrarycategory'] = 'STACK library bulk test {$a} (temporary)';
+$string['bulktestlibraryimportfailed'] = 'The file could not be imported.';
+$string['bulktestlibrarynoquestions'] = 'The file contains no questions.';
+$string['bulktestlibrarytitle'] = 'Importing and testing the questions in the library {$a}';
 $string['testalltitle'] = 'Test all questions in this context';
 $string['testallincategory'] = 'Test all questions in this category';
 $string['overallresult'] = 'Overall result';
@@ -1001,6 +1010,7 @@ $string['stackInstall_testsuite_intro'] = 'This page allows you to see answer te
 $string['stackInstall_testsuite_choose'] = 'Please choose an answer test.';
 $string['stackInstall_testsuite_pass'] = 'All tests passed!';
 $string['stackInstall_testsuite_fail'] = 'Not all tests passed!';
+$string['stackInstall_testsuite_failingimport'] = 'Files which failed to import.';
 $string['stackInstall_testsuite_failingtests'] = 'Tests that failed';
 $string['stackInstall_testsuite_failingupgrades'] = 'Questions which failed on upgrade.';
 $string['stackInstall_testsuite_failingvalidation'] = 'Questions which triggered validation warnings.';

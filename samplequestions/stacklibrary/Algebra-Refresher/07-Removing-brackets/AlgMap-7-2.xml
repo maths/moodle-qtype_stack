@@ -31,8 +31,8 @@ Hence, in this example: <br>
     </stackversion>
     <questionvariables>
       <text>a:rand(10)+1;
-e:rand([-1,1]);
-b:a*e;
+e0:rand([-1,1]);
+b:a*e0;
 ta:x^2+2*b*x+b^2;</text>
     </questionvariables>
     <specificfeedback format="html">

@@ -22,7 +22,7 @@
     <generalfeedback format="html">
       <text><![CDATA[<h4 class="HELM_solution">Solution</h4>
 <ol class="HELM_parts">
-    <li> We see that the average number of misprints on a particular page is \(\lambda=\dfrac{{@a@}}{150}={@lambda@}.\) Hence, \(\text{P}(X=0) = e^{-\lambda}\dfrac{\lambda^0}{0!} = e^{-\lambda} = {@displaydp(ta1,4)@} (\text{to 4 d.p.}).\)</li>
+    <li> We see that the average number of misprints on a particular page is \(\lambda=\dfrac{{@a@}}{150}={@lambda0@}.\) Hence, \(\text{P}(X=0) = e^{-\lambda}\dfrac{\lambda^0}{0!} = e^{-\lambda} = {@displaydp(ta1,4)@} (\text{to 4 d.p.}).\)</li>
     <p></p>
     <li>\(\text{P}(X=5)=e^{-\lambda} \dfrac{\lambda^5}{5!} = {@displaydp(ta2,4)@} (\text{to 4 d.p.}).\)</li>
     <p></p>
@@ -40,11 +40,11 @@
     </stackversion>
     <questionvariables>
       <text>a:rand([750,300,450,900]);
-lambda: a/150;
-ta1: decimalplaces(float(pdf_poisson(0,lambda)),4);
-ta2: decimalplaces(float(pdf_poisson(5,lambda)),4);
-ta3: decimalplaces(float(cdf_poisson(2,lambda)),4);
-ta4: decimalplaces(float(1 - cdf_poisson(1,lambda)),4);</text>
+lambda0: a/150;
+ta1: decimalplaces(float(pdf_poisson(0,lambda0)),4);
+ta2: decimalplaces(float(pdf_poisson(5,lambda0)),4);
+ta3: decimalplaces(float(cdf_poisson(2,lambda0)),4);
+ta4: decimalplaces(float(1 - cdf_poisson(1,lambda0)),4);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text><![CDATA[<br><p></p><p></p>]]></text>

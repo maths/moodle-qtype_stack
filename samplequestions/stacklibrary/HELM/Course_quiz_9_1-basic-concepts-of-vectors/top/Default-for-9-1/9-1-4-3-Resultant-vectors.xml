@@ -33,9 +33,9 @@
 F2: rand_with_step(20,90,10);
 
 tantheta: F2/F1;
-theta: atan(tantheta);
+theta0: atan(tantheta);
 
-ta1: 180*(theta)/%pi;
+ta1: 180*(theta0)/%pi;
 ta2: sqrt((F1)^2+(F2)^2);
 ta1t: decimalplaces(ev(ta1,numer), 1);
 ta2t: decimalplaces(ev(ta2,numer), 1);</text>

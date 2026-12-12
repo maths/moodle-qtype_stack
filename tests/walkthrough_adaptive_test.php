@@ -5047,6 +5047,58 @@ final class walkthrough_adaptive_test extends qtype_stack_walkthrough_test_base 
         );
     }
 
+    public function test_input_validator_args(): void {
+        // Issue #2013: validator and feedback options with further arguments.
+
+        $q = test_question_maker::make_question('stack', 'validator_args');
+        $this->start_attempt_at_question($q, 'adaptive', 1);
+
+        // Check the initial state.
+        $this->check_current_state(question_state::$todo);
+        $this->check_current_mark(null);
+        $this->check_prt_score('firsttree', null, null);
+        $this->render();
+        $this->check_output_contains_text_input('ans1');
+        $this->check_output_contains_text_input('ans2');
+        $this->check_output_does_not_contain_input_validation();
+        $this->check_output_does_not_contain_stray_placeholders();
+
+        // The validators reject ans1 and ans3.  The feedback function adds a message to ans2, which stays valid.
+        $this->process_submission(['ans1' => 'x+z', 'ans2' => '100', 'ans3' => 'Yes.', '-submit' => 1]);
+
+        $this->check_current_mark(null);
+        $this->check_prt_score('firsttree', null, null);
+        $this->render();
+
+        $expected = 'Seed: 1; ans1: x+z [invalid]; ans2: 100 [valid]; ans3: "Yes." [invalid]; firsttree: !';
+        $this->check_response_summary($expected);
+        $this->check_output_contains_input_validation('ans1');
+        $this->check_output_contains_input_validation('ans2');
+        $this->check_output_contains_input_validation('ans3');
+        $this->check_output_does_not_contain_stray_placeholders();
+        $this->check_current_output(
+            new question_pattern_expectation('/Use only the variables x, y\./'),
+            new question_pattern_expectation('/That is larger than expected\./'),
+            new question_pattern_expectation('/Write at least 10 characters\./')
+        );
+
+        // Answers every function accepts: no messages.
+        $this->process_submission(['ans1' => 'x+y', 'ans2' => '2', 'ans3' => 'Because it is so.', '-submit' => 1]);
+
+        $this->check_current_mark(null);
+        $this->check_prt_score('firsttree', null, null);
+        $this->render();
+
+        $expected = 'Seed: 1; ans1: x+y [valid]; ans2: 2 [valid]; ans3: "Because it is so." [valid]; firsttree: !';
+        $this->check_response_summary($expected);
+        $this->check_output_does_not_contain_stray_placeholders();
+        $this->check_current_output(
+            new question_no_pattern_expectation('/Use only the variables/'),
+            new question_no_pattern_expectation('/That is larger than expected/'),
+            new question_no_pattern_expectation('/Write at least/')
+        );
+    }
+
     public function test_input_validator_texput(): void {
 
         global $USER;

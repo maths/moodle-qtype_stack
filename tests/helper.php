@@ -78,6 +78,7 @@ final class qtype_stack_test_helper extends question_test_helper {
             'block_locals', // Make sure local variables within a block are still permitted student input.
             'validator', // Test teacher-defined input validators and language.
             'validator_seed', // Test validators have access to the random seed.
+            'validator_args', // Test validators and feedback functions which take further arguments.
             'feedback', // Test teacher-defined input feedback and complex numbers.
             'ordergreat', // Test the ordergreat function at the question level, e.g. keyvals.
             'exdowncase', // Test the ordergreat function with exdowncase.
@@ -4401,6 +4402,89 @@ final class qtype_stack_test_helper extends question_test_helper {
         $newnode->truepenalty         = $q->penalty;
         $newnode->truefeedback        = "[[lang code='en,other']] true answer [[/lang]]<br> [[lang code='de']] richtig [[/lang]]" .
             "<br> [[lang code='fi']] oikea [[/lang]]";
+        $newnode->truefeedbackformat  = '1';
+        $newnode->trueanswernote      = 'firsttree-0-1';
+        $newnode->truenextnode        = '-1';
+        $prt->nodes[] = $newnode;
+
+        $q->prts[$prt->name] = new stack_potentialresponse_tree_lite($prt, $prt->value, $q);
+
+        return $q;
+    }
+
+    /**
+     * Validator and feedback options which give further arguments (issue #2013), on three input types.
+     * The further arguments are evaluated with the question variables, so vs may be used.
+     * @return qtype_stack_question.
+     */
+    public static function make_stack_question_validator_args() {
+        $q = self::make_a_stack_question();
+
+        $q->name = 'validator_args';
+        $q->questionvariables = 'ta:x+y; vs:[x,y];' .
+            'only_vars(ex, v) := if subsetp(setify(listofvars(ex)), setify(v)) then "" ' .
+            'else sconcat("Use only the variables ", simplode(map(string, v), ", "), ".");' .
+            'min_length(ex, n) := if slength(ex) >= n then "" else sconcat("Write at least ", n, " characters.");' .
+            'size_hint(ex, n) := if ev(is(abs(ex) > n), simp) then "That is larger than expected." else "";';
+        $q->questiontext = '<p>[[input:ans1]] [[validation:ans1]]</p><p>[[input:ans2]] [[validation:ans2]]</p>' .
+            '<p>[[input:ans3]] [[validation:ans3]]</p>';
+        $q->generalfeedback = '';
+        $q->questionnote = '';
+        $q->specificfeedback = '[[feedback:firsttree]]';
+        $q->penalty = 0.25; // Non-zero and not the default.
+
+        $q->inputs['ans1'] = stack_input_factory::make(
+            'algebraic',
+            'ans1',
+            'ta',
+            null,
+            ['boxWidth' => 20, 'options' => 'validator:only_vars(vs), consolidatesubscripts']
+        );
+        $q->inputs['ans2'] = stack_input_factory::make(
+            'numerical',
+            'ans2',
+            '2',
+            null,
+            ['boxWidth' => 5, 'options' => 'feedback:size_hint(10)']
+        );
+        $q->inputs['ans3'] = stack_input_factory::make(
+            'freetext',
+            'ans3',
+            '"Because it is."',
+            null,
+            ['boxWidth' => 20, 'options' => 'validator:min_length(10), manualgraded:false']
+        );
+
+        $prt = new stdClass();
+        $prt->name              = 'firsttree';
+        $prt->id                = 0;
+        $prt->value             = 1;
+        $prt->feedbackstyle     = 1;
+        $prt->feedbackvariables = '';
+        $prt->firstnodename     = '0';
+        $prt->nodes             = [];
+        $prt->autosimplify      = true;
+
+        $newnode = new stdClass();
+        $newnode->id                  = '0';
+        $newnode->nodename            = '0';
+        $newnode->description         = '';
+        $newnode->sans                = 'ans1';
+        $newnode->tans                = 'ta';
+        $newnode->answertest          = 'AlgEquiv';
+        $newnode->testoptions         = '';
+        $newnode->quiet               = false;
+        $newnode->falsescore          = '0';
+        $newnode->falsescoremode      = '=';
+        $newnode->falsepenalty        = $q->penalty;
+        $newnode->falsefeedback       = "Wrong!";
+        $newnode->falsefeedbackformat = '1';
+        $newnode->falseanswernote     = 'firsttree-0-0';
+        $newnode->falsenextnode       = '-1';
+        $newnode->truescore           = '1';
+        $newnode->truescoremode       = '=';
+        $newnode->truepenalty         = $q->penalty;
+        $newnode->truefeedback        = "OK!";
         $newnode->truefeedbackformat  = '1';
         $newnode->trueanswernote      = 'firsttree-0-1';
         $newnode->truenextnode        = '-1';

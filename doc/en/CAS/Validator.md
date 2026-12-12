@@ -27,9 +27,21 @@ Similarly, to just add a feedback message use the following in the input extra o
 
     feedback:my_bespoke_feedback
 
+### Further arguments
+
+A validator or feedback function may take further arguments after the student's answer.  Give them in brackets after the function's name, and the student's answer is passed as the first argument.  For example, with
+
+    validate_maxlength(ex, n) := if ev(is(length(ex) <= n), simp) then "" else castext("Your list has more than {#n#} elements.");
+
+in the question variables, the extra option
+
+    validator:validate_maxlength(3)
+
+calls `validate_maxlength(ans1, 3)`.  The further arguments are evaluated with the question variables, so they may refer to them, e.g. `validator:validate_vars(vs)` where the question variables define `vs:[x1,x2,x3]`.  Commas inside the brackets do not separate the input's extra options, so `validator:validate_vars([x1,x2,x3]), consolidatesubscripts` gives two options.  The `feedback` option takes further arguments in exactly the same way.
+
 Notes:
 
-1. The validator/feedback must be a pure function of a single variable. There must be no reference to the input name within the validator function definition, indeed you cannot reference an input in the question variables.
+1. The validator/feedback must be a pure function whose first argument is the student's answer, followed by any [further arguments](#further-arguments) given in the extra option. There must be no reference to the input name within the validator function definition, indeed you cannot reference an input in the question variables.
 2. If the validator function returns a non-empty string, then the student's answer will be considered invalid, and the string displayed to the student as a validation error message as part of the input validation.  Any string returned by the feedback function is displayed to the student, and validity is not changed.
 3. If the validator function returns an empty string or `true` then the student's input is considered to be valid.  The use of an empty string here for valid is designed to encourage teachers to write meaningful error messages to students!
 4. The function can reference other question variables, e.g. the teacher's answer.
@@ -193,7 +205,7 @@ As above, include the contributed validators.  Use the extra option `validator:v
 
 Linear algebra answers are often graded by a property rather than compared with one fixed answer: a vector is an eigenvector, a set of vectors is a basis, a formula defines a linear map.  A property test may hold for an answer the student should not be allowed to give.  For example, `eigenvectorp(matrix([t],[t]), matrix([2,1],[1,2]))` is `true`, and so is the same test with `%i` in place of `t`.  So a student who enters a parameter, or a complex number in a real question, can get full marks.  These validators reject such answers as invalid, with a message, before any marking takes place.
 
-Include the contributed validators as above.  The validators which take no other argument are used directly, e.g. `validator:validate_nummat`.
+Include the contributed validators as above.  The validators which take no other argument are used by name, e.g. `validator:validate_nummat`.
 
 | Validator | Accepts |
 | --- | --- |
@@ -203,13 +215,7 @@ Include the contributed validators as above.  The validators which take no other
 | `validate_numset`, `validate_numset_c` | a set of numbers, e.g. eigenvalues; `{}` is valid |
 | `validate_numlist`, `validate_numlist_c` | a list of numbers; `[]` is valid |
 
-The others need a size or a list of variables, and a validator takes only one argument.  Define your own validator in the question variables which supplies it, e.g.
-
-    stack_include_contrib("validators.mac");
-    validate_vecset3(ex) := validate_vecset(ex, 3);
-    validate_x3(ex) := validate_vars(ex, [x1, x2, x3]);
-
-and use `validator:validate_vecset3` in the input.
+The others need a size or a list of variables, given as a [further argument](#further-arguments) in the extra option, e.g. `validator:validate_vecset(3)` or `validator:validate_vars([x1,x2,x3])`.
 
 | Validator | Accepts |
 | --- | --- |

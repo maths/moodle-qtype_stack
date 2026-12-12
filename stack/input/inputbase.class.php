@@ -214,7 +214,7 @@ abstract class stack_input {
         $options = $this->get_parameter('options');
         $setoptions = [];
         if (trim($options ?? '') != '') {
-            $options = explode(',', $options);
+            $options = stack_utils::split_options($options);
             foreach ($options as $option) {
                 [$option, $arg] = stack_utils::parse_option($option);
                 // Maintain back compatibility following fix to #1792.
@@ -261,6 +261,72 @@ abstract class stack_input {
             $functionname = "is_{$currentoption}";
             $this->extraoptions[$currentoption] = stack_options::$functionname(get_class($this));
         }
+    }
+
+    /**
+     * Interpret the value of a validator or feedback option.
+     *
+     * The value is the name of a Maxima function, e.g. validate_nummat, optionally followed by
+     * further arguments in brackets, e.g. validate_vars([x1,x2,x3]).  The function is called with
+     * the student's answer as its first argument, followed by any further arguments.
+     *
+     * @param string $value the option's value.
+     * @return array|null [the function name, the further arguments as Maxima strings], or null
+     *      if the value is not of this form.
+     */
+    public static function parse_bespoke_function(string $value): ?array {
+        $value = trim($value);
+        if (!preg_match('/^[a-zA-Z](?:[0-9a-zA-Z_]*[0-9a-zA-Z])?\s*(\(.*\))?$/s', $value)) {
+            return null;
+        }
+        // The checks a question variable gets.
+        $ast = stack_ast_container::make_from_teacher_source($value, '', new stack_cas_security());
+        if (!$ast->get_valid()) {
+            return null;
+        }
+        // The structure, from the parse before the security filters wrap each call.
+        try {
+            $root = maxima_parser_utils::parse($value);
+        } catch (Throwable $e) {
+            return null;
+        }
+        // One statement, with no evaluation flags.
+        if (
+            !($root instanceof MP_Root) || count($root->items) !== 1 || !($root->items[0] instanceof MP_Statement)
+            || !empty($root->items[0]->flags)
+        ) {
+            return null;
+        }
+        $statement = $root->items[0]->statement;
+        if ($statement instanceof MP_Identifier) {
+            return [$statement->value, []];
+        }
+        // A single call: f(x)+g(y) and f(x)(y) are refused.
+        if ($statement instanceof MP_FunctionCall && $statement->name instanceof MP_Identifier) {
+            $args = [];
+            foreach ($statement->arguments as $argument) {
+                $args[] = $argument->toString();
+            }
+            return [$statement->name->value, $args];
+        }
+        return null;
+    }
+
+    /**
+     * The CAS call for a validator or feedback option: its function applied to this input's
+     * answer, followed by any further arguments given in the option.
+     *
+     * @param string $value the option's value, already checked by validate_extra_options().
+     * @return string the call, e.g. validate_vars(ans1,[x1,x2,x3]).
+     */
+    private function bespoke_function_call(string $value): string {
+        $parsed = self::parse_bespoke_function($value);
+        if ($parsed === null) {
+            // An invalid value has already been reported. Let the CAS report the call's errors.
+            return $value . '(' . $this->name . ')';
+        }
+        [$function, $args] = $parsed;
+        return $function . '(' . implode(',', array_merge([$this->name], $args)) . ')';
     }
 
     /**
@@ -448,14 +514,8 @@ abstract class stack_input {
 
                 case 'validator':
                 case 'feedback':
-                    // Perform simple checking of function names: not fully general.
-                    $good = true;
-                    if ($arg === false) {
-                        $good = true;
-                    } else if (!preg_match('/^([a-zA-Z]+|[a-zA-Z]+[0-9a-zA-Z_]*[0-9a-zA-Z]+)$/', $arg)) {
-                        $good = false;
-                    }
-                    if (!$good) {
+                    // A function name, optionally followed by further arguments in brackets.
+                    if ($arg !== false && (!is_string($arg) || self::parse_bespoke_function($arg) === null)) {
                         $this->errors[] = stack_string('inputvalidatorerr', ['opt' => $option, 'val' => $arg]);
                     }
                     break;
@@ -972,6 +1032,18 @@ abstract class stack_input {
             );
         }
 
+        // Bespoke validators and feedback, after validation_display() so that they apply to every input type.
+        foreach (['validator', 'feedback'] as $kind) {
+            [$valid, $errors, $display] = $this->bespoke_validation(
+                $kind,
+                $additionalvars,
+                $valid,
+                $errors,
+                $display,
+                $castextprocessor
+            );
+        }
+
         // Answers may not contain the ? character.  CAS-strings may, but answers may not.
         // It is very useful for teachers to be able to add in syntax hints.
         // We make sure +- -> #pm# here so that +- can be interpreted at +(-....).
@@ -1364,21 +1436,15 @@ abstract class stack_input {
                     $additionalvars['statement-qv'] = new stack_secure_loader($questionvariables['statement-qv'], 'statement');
                 }
             }
-            if ((array_key_exists('validator', $this->extraoptions) && $this->extraoptions['validator'])) {
-                $additionalvars['validator'] = stack_ast_container::make_from_teacher_source(
-                    $this->extraoptions['validator'] . '(' . $this->name . ')',
-                    '',
-                    new stack_cas_security(),
-                    []
-                );
-            }
-            if ((array_key_exists('feedback', $this->extraoptions) && $this->extraoptions['feedback'])) {
-                $additionalvars['feedback'] = stack_ast_container::make_from_teacher_source(
-                    $this->extraoptions['feedback'] . '(' . $this->name . ')',
-                    '',
-                    new stack_cas_security(),
-                    []
-                );
+            foreach (['validator', 'feedback'] as $kind) {
+                if (array_key_exists($kind, $this->extraoptions) && $this->extraoptions[$kind]) {
+                    $additionalvars[$kind] = stack_ast_container::make_from_teacher_source(
+                        $this->bespoke_function_call((string) $this->extraoptions[$kind]),
+                        '',
+                        new stack_cas_security(),
+                        []
+                    );
+                }
             }
         }
 
@@ -1528,66 +1594,65 @@ abstract class stack_input {
             }
         }
 
-        // We only call our bespoke validator when it's valid so far.
-        if ($valid && array_key_exists('validator', $additionalvars)) {
-            $rn = $additionalvars['validator'];
-            if ($rn->is_correctly_evaluated()) {
-                $rn = $rn->get_ast_clone();
-                $rn = $rn->statement;
-                if ($rn instanceof MP_Boolean && $rn->value == true) {
-                    $valid = true;
-                } else {
-                    if ($rn instanceof MP_String || $rn instanceof MP_List) {
-                        $holder = new castext2_placeholder_holder();
-                        $msg = castext2_parser_utils::postprocess_mp_parsed($rn, $castextprocessor, $holder);
-                        // No filtering here.
-                        $msg = $holder->replace($msg);
-                        if (trim($msg) !== '') {
+        return [$valid, $errors, $display, $notes];
+    }
+
+    /**
+     * Apply the result of a bespoke validator or feedback function, set by the extra option of that name.
+     *
+     * The two work identically, except for what is done with a message the function returns:
+     * a validator's message makes the answer invalid, while a feedback function's message is
+     * added to the validation display and leaves the answer's validity alone.  Neither is
+     * called on an answer already invalid.  A function the CAS cannot evaluate makes the
+     * answer invalid either way, as a fault in the question.
+     *
+     * @param string $kind 'validator' or 'feedback'.
+     * @param array $additionalvars the evaluated extra-option variables.
+     * @param bool $valid whether the answer is valid so far.
+     * @param array $errors the validation errors so far.
+     * @param string $display the validation display so far.
+     * @param castext2_processor|null $castextprocessor for a message that is CASText.
+     * @return array [$valid, $errors, $display].
+     */
+    protected function bespoke_validation($kind, $additionalvars, $valid, $errors, $display, $castextprocessor) {
+        if (!$valid || !array_key_exists($kind, $additionalvars)) {
+            return [$valid, $errors, $display];
+        }
+        $isvalidator = ($kind === 'validator');
+        $rn = $additionalvars[$kind];
+        if ($rn->is_correctly_evaluated()) {
+            $rn = $rn->get_ast_clone();
+            $rn = $rn->statement;
+            if (!($rn instanceof MP_Boolean && $rn->value == true)) {
+                if ($rn instanceof MP_String || $rn instanceof MP_List) {
+                    $holder = new castext2_placeholder_holder();
+                    $msg = castext2_parser_utils::postprocess_mp_parsed($rn, $castextprocessor, $holder);
+                    // No filtering here.
+                    $msg = $holder->replace($msg);
+                    if (trim($msg) !== '') {
+                        if ($isvalidator) {
                             $valid = false;
                             $errors[] = $msg;
+                        } else {
+                            $display .= $msg;
                         }
-                    } else {
-                        $valid = false;
-                        $errors[] = stack_string('inputvalidatorerrcouldnot');
                     }
+                } else if ($isvalidator) {
+                    // A validator must return a message, or true.
+                    $valid = false;
+                    $errors[] = stack_string('inputvalidatorerrcouldnot');
                 }
-            } else {
-                $valid = false;
-                $errors[] = stack_string('inputvalidatorerrcouldnot');
             }
-            $rnerr = $additionalvars['validator']->get_errors();
-            if (trim($rnerr) != '') {
-                $valid = false;
-                $errors[] = stack_string('inputvalidatorerrors', ['err' => $rnerr]);
-            }
+        } else {
+            $valid = false;
+            $errors[] = stack_string('inputvalidatorerrcouldnot');
         }
-
-        if ($valid && array_key_exists('feedback', $additionalvars)) {
-            $rn = $additionalvars['feedback'];
-            if ($rn->is_correctly_evaluated()) {
-                $rn = $rn->get_ast_clone();
-                $rn = $rn->statement;
-                if ($rn instanceof MP_Boolean && $rn->value == true) {
-                    $valid = true;
-                } else {
-                    if ($rn instanceof MP_String || $rn instanceof MP_List) {
-                        $holder = new castext2_placeholder_holder();
-                        $tmp = castext2_parser_utils::postprocess_mp_parsed($rn, $castextprocessor, $holder);
-                        $display .= $holder->replace($tmp);
-                    }
-                }
-            } else {
-                $valid = false;
-                $errors[] = stack_string('inputvalidatorerrcouldnot');
-            }
-            $rnerr = $additionalvars['feedback']->get_errors();
-            if (trim($rnerr) != '') {
-                $valid = false;
-                $errors[] = stack_string('inputvalidatorerrors', ['err' => $rnerr]);
-            }
+        $rnerr = $additionalvars[$kind]->get_errors();
+        if (trim($rnerr) != '') {
+            $valid = false;
+            $errors[] = stack_string('inputvalidatorerrors', ['err' => $rnerr]);
         }
-
-        return [$valid, $errors, $display, $notes];
+        return [$valid, $errors, $display];
     }
 
     // phpcs:ignore moodle.Commenting.MissingDocblock.Function

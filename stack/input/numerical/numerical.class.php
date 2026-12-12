@@ -51,6 +51,7 @@ class stack_numerical_input extends stack_input {
         'maxsf' => false,
         'align' => 'left',
         'validator' => false,
+        'feedback' => false,
         'monospace' => false,
         'manualgraded' => false,
     ];

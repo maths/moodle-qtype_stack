@@ -78,7 +78,7 @@ class stack_dropdown_input extends stack_input {
     protected function internal_construct() {
         $options = $this->get_parameter('options');
         if ($options != null && trim($options) != '') {
-            $options = explode(',', $options);
+            $options = stack_utils::split_options($options);
             foreach ($options as $option) {
                 $option = strtolower(trim($option));
 

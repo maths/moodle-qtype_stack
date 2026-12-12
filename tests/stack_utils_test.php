@@ -350,4 +350,23 @@ final class stack_utils_test extends qtype_stack_testcase {
     public function test_rational_approximation(float $n, int $accuracy, array $expected): void {
         $this->assertEquals($expected, stack_utils::rational_approximation($n, $accuracy));
     }
+
+    public function test_split_options(): void {
+        $this->assertEquals(['a', ' b:1', ' c'], stack_utils::split_options('a, b:1, c'));
+        $this->assertEquals(['a', '', 'b'], stack_utils::split_options('a,,b'));
+        // Commas inside brackets or strings do not separate options (issue #2013).
+        $this->assertEquals(['validator:validate_vars([x1,x2,x3])', ' consolidatesubscripts'],
+            stack_utils::split_options('validator:validate_vars([x1,x2,x3]), consolidatesubscripts'));
+        $this->assertEquals(['feedback:f({1,2},g(a,b))', 'simp'], stack_utils::split_options('feedback:f({1,2},g(a,b)),simp'));
+        $this->assertEquals(['validator:f("a, b\", c")', 'simp'], stack_utils::split_options('validator:f("a, b\", c"),simp'));
+        // An unclosed bracket keeps the rest of the field in one option, which is then reported as invalid.
+        $this->assertEquals(['validator:f(x,simp'], stack_utils::split_options('validator:f(x,simp'));
+    }
+
+    public function test_parse_option(): void {
+        $this->assertEquals(['simp', ''], stack_utils::parse_option('simp'));
+        $this->assertEquals(['checkvars', '1'], stack_utils::parse_option('checkvars: 1'));
+        // Split at the first colon only.
+        $this->assertEquals(['validator', 'f([a:1])'], stack_utils::parse_option('validator:f([a:1])'));
+    }
 }

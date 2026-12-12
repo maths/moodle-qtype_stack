@@ -3051,11 +3051,68 @@ final class input_algebraic_test extends qtype_stack_testcase {
 
         $this->assertEquals(
             [
-            'The name of a validator function must be a valid maxima identifier ' .
-            'in the form of letters a-zA-Z optionally followed by digits.',
+            'The validator option must name a Maxima function, made of letters a-zA-Z, digits and underscores, ' .
+            'optionally followed by further arguments in brackets, e.g. validate_vars([x1,x2,x3]).',
             ],
             $el->get_errors()
         );
+    }
+
+    /**
+     * Values of the validator and feedback options, and whether each is accepted (issue #2013).
+     * @return array
+     */
+    public static function bespoke_function_option_provider(): array {
+        return [
+            ['validate_nummat', true],
+            ['validate_x3', true],
+            ['validate_vars([x1,x2,x3])', true],
+            ['validate_vecset(3)', true],
+            ['f([x,y], 2, "a, b")', true],
+            ['f()', true],
+            ['f("a;b")', true],
+            ['bad%functionname', false],
+            ['1f', false],
+            ['f_', false],
+            ['f(', false],
+            ['f(x', false],
+            ['f(x)+g(y)', false],
+            ['f(x)(y)', false],
+            ['f(x);g(y)', false],
+        ];
+    }
+
+    /**
+     * The validator and feedback options accept the same values.
+     *
+     * @dataProvider bespoke_function_option_provider
+     * @param string $value the option's value.
+     * @param bool $good whether it should be accepted.
+     */
+    public function test_bespoke_function_option(string $value, bool $good): void {
+        foreach (['validator', 'feedback'] as $kind) {
+            $el = stack_input_factory::make('algebraic', 'ans1', 'x^2');
+            $el->set_parameter('options', $kind . ':' . $value);
+            $el->validate_extra_options();
+            $this->assertEquals($good, $el->get_errors() === [], $kind . ':' . $value);
+        }
+    }
+
+    public function test_parse_bespoke_function(): void {
+        $this->assertEquals(['validate_nummat', []], stack_input::parse_bespoke_function('validate_nummat'));
+        $this->assertEquals(['validate_vars', ['[x1,x2,x3]']], stack_input::parse_bespoke_function('validate_vars([x1, x2, x3])'));
+        $this->assertEquals(['f', ['[x,y]', '2']], stack_input::parse_bespoke_function(' f([x,y], 2) '));
+        $this->assertNull(stack_input::parse_bespoke_function('f(x)+g(y)'));
+    }
+
+    public function test_bespoke_function_option_with_other_options(): void {
+        // A comma inside the brackets does not end the option.
+        $el = stack_input_factory::make('algebraic', 'ans1', 'x1+x2');
+        $el->set_parameter('options', 'validator:validate_vars([x1,x2]), consolidatesubscripts');
+        $el->validate_extra_options();
+        $this->assertEquals([], $el->get_errors());
+        $this->assertEquals('validate_vars([x1,x2])', $el->get_extra_option('validator'));
+        $this->assertTrue($el->get_extra_option('consolidatesubscripts'));
     }
 
     public function test_missing_validator_(): void {

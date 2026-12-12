@@ -320,6 +320,22 @@
             "workaround": "",
             "issue": 1967,
             "version": "dev"
+        },
+        {
+            "id": "validator-arguments",
+            "type": "feature",
+            "description": "The `validator` and `feedback` extra options of an input may give further arguments in brackets after the function's name, e.g. `validator:validate_vars([x1,x2,x3])`, which calls `validate_vars(ans1, [x1,x2,x3])`. The arguments are evaluated with the question variables. Commas inside the brackets do not separate extra options. The `feedback` option is now available on every input which has `validator`: numerical, varmatrix, string, freetext and json inputs too.",
+            "workaround": "Define a one-argument wrapper in the question variables, e.g. `validate_x3(ex) := validate_vars(ex, [x1,x2,x3]);`, and use `validator:validate_x3`.",
+            "issue": 2013,
+            "version": "dev"
+        },
+        {
+            "id": "freetext-json-validator-ignored",
+            "type": "fix",
+            "description": "The `validator` extra option on a freetext or json input was accepted but never applied, so an answer the validator rejects was valid.",
+            "workaround": "Check the answer in the PRT instead.",
+            "issue": null,
+            "version": "dev"
         }
     ]
 }

@@ -322,6 +322,14 @@
             "version": "dev"
         },
         {
+            "id": "parsons-return-drag",
+            "type": "fix",
+            "description": "With `forceFallback` enabled, a step dragged into a Parsons proof can now be dragged back to the available list. `forceFallback` is now on by default, so drag and drop uses Sortable's pointer-based dragging unless the author sets it to false.",
+            "workaround": "Double-click the step in the proof to return it to the available list.",
+            "issue": 1994,
+            "version": "dev"
+        },
+        {
             "id": "bracket-before-castext-block",
             "type": "fix",
             "description": "A `[` immediately before a CASText block stops the block being recognised: `\\[[[if ...]]` fails to parse, and `\\[[[input:ans1]]\\]` parses as raw text, so the input silently disappears. The same holds for every block with a closing tag.",
@@ -330,12 +338,27 @@
             "version": ""
         },
         {
+            "id": "api-strict-moodle-compatibility",
+            "type": "feature",
+            "description": "The API `/test` route accepts `strictMoodleCompatibility: true` to check whether a question's XML is portable to Moodle's importer and to apply import normalisations that affect its tests. The sample API bulk-test page can send this mode for a whole folder.",
+            "workaround": "On an older API, import the XML into a Moodle test site to check Moodle-import compatibility.",
+            "issue": 1967,
+            "version": "dev"
+        },
+        {
+            "id": "api-diff-used-defaults",
+            "type": "feature",
+            "description": "The API `/diff` response supplies `useddefaults` structured by question, input name, PRT name and node name, and test case, input and expected-result names. Empty objects are omitted and defaulted identifiers are included in their object.",
+            "workaround": "",
+            "issue": 1967,
+            "version": "dev"
+        },
+        {
             "id": "question-report-json-cli",
             "type": "feature",
             "description": "`php cli/questiontestreport.php --questionid=n` reports on one question as JSON, for improving it in the light of the students' attempts: the bulk test report on the question, as `cli/bulktestall.php --json` gives it, and for each quiz using it the students' responses, as the \"JSON data\" tab of the response analysis page gives them. `--list-quizzes` lists those quizzes, as the page's list does; `--quizid=m` reports on one quiz, and `--no-bulktest` leaves out the bulk test. Students are identified only by their `userid`. See [JSON data from the command line](https://docs.stack-assessment.org/en/STACK_question_admin/Reporting/#json-data-from-the-command-line).",
             "workaround": "Copy the text of the \"JSON data\" tab of the response analysis page, and run `cli/bulktestall.php --json --id=n`, which tests the questions from that one onwards.",
             "issue": null,
-            "version": "dev"
         }
     ]
 }

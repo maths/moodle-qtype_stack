@@ -49,12 +49,21 @@ class TestController {
         // TO-DO: Validate.
         $data = $request->getParsedBody();
         current_language($data['lang'] ?? null);
+        $strictmoodlecompatibility = filter_var(
+            $data['strictMoodleCompatibility'] ?? false,
+            FILTER_VALIDATE_BOOLEAN
+        );
 
-        ['question' => $question, 'testcases' => $testcases] = StackQuestionLoader::loadxml($data["questionDefinition"], true);
+        ['question' => $question, 'testcases' => $testcases, 'warnings' => $loaderwarnings] = StackQuestionLoader::loadxml(
+            $data["questionDefinition"],
+            true,
+            $strictmoodlecompatibility
+        );
         $question->castextprocessor = new \castext2_qa_processor(new \stack_outofcontext_process());
 
         $testresponse = new StackTestResponse();
         $testresponse->name = $question->name;
+        $testresponse->warnings = implode(' ', $loaderwarnings);
 
         // We want to flag if the question is missing general feedback, has deployed seeds,
         // has random variants and/or has tests. It's up to the front end to decide what to do with that info.
@@ -104,7 +113,10 @@ class TestController {
             return $response->withHeader('Content-Type', 'application/json');
         }
         // A newer stamp is only a warning: the tests still run.
-        $testresponse->warnings = $question->validate_stackversion_newer();
+        $testresponse->warnings = trim(implode(' ', array_filter([
+            $testresponse->warnings,
+            $question->validate_stackversion_newer(),
+        ])));
 
         // Create test results for each deployed seed. If no random variants, then use 'noseed' as
         // array index.
@@ -127,7 +139,11 @@ class TestController {
                     // Load a fresh question for each seed, as the bulk tester does. A question
                     // keeps its variables, runtime errors and graded responses, so reusing one
                     // would test every seed against the variant of the first.
-                    ['question' => $seedquestion] = StackQuestionLoader::loadxml($data["questionDefinition"], true);
+                    ['question' => $seedquestion] = StackQuestionLoader::loadxml(
+                        $data["questionDefinition"],
+                        true,
+                        $strictmoodlecompatibility
+                    );
                     $seedquestion->castextprocessor = new \castext2_qa_processor(new \stack_outofcontext_process());
                     // A question without random variants gets the same seed whatever is deployed, as in Moodle.
                     StackSeedHelper::initialize_seed($seedquestion, (int) $seed);
@@ -186,8 +202,10 @@ class TestController {
             }
         }
 
-        // If we don't have any tests, check to see if the model answers give a score of 1.
-        if (count($testcases) === 0 && count($question->prts) > 0) {
+        // When a question has inputs but no saved tests,
+        // run an unsaved test using the model answers. This also checks input-only
+        // questions, which need not contain a PRT.
+        if ($testcases === [] && $question->inputs !== []) {
             $inputs = [];
             foreach ($question->inputs as $inputname => $input) {
                 $inputs[$inputname] = $input->get_teacher_answer_testcase();

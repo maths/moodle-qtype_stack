@@ -10,6 +10,8 @@ Users interact with the strings, dragging them into a tree structure.  Note, a l
 
 ## Basic usage
 
+In a standard proof, drag a step from the available list into the proof. To remove it, drag it back to the available list. Double-clicking a step also moves it between the two lists.
+
 Here is a basic example of use:
 
 #### Question variables
@@ -52,13 +54,15 @@ The `[[parsons]]` block is a wrapper for the JavaScript library "Sortable.js", o
 [[/parsons]]
 ````
 
-A list of all Sortable.js options can be found on the [SortableJS GitHub](https://github.com/SortableJS/Sortable#options), currently these are set at the default option for `"animation"` which controls the animation speed.
+A list of all Sortable.js options can be found on the [SortableJS GitHub](https://github.com/SortableJS/Sortable#options), STACK changes two of the defaults: `"animation"`, which controls the animation speed, and `"forceFallback"`, which makes Sortable use its own pointer-based dragging instead of the browser's native drag and drop.
 
 ````
 {
     "animation": 50,
+    "forceFallback": true,
 }
 ````
+Pointer-based dragging behaves the same with a mouse and on touch screens. To use the browser's native drag and drop, set `"forceFallback": false`.
 Most other Sortable options can be modified, except for `ghostClass`, `group` and `onSort` as these are required to be set for basic functionality.
 
 Note that if you enter an unknown sortable option or if an attempt to pass `ghostClass`, `group`, or `onSort` is made, then these will simply be ignored. A warning will be displayed on the question page to signify this situation.

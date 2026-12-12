@@ -389,15 +389,25 @@ set differs from the teacher's answer's variables, write a validator.
 
 **Validators.** The extra option `validator:validate_vars` calls a function
 the question variables define. It returns `""` (or `true`) for valid and a
-message for invalid.
+message for invalid. The extra option `feedback` works the same way, but its
+message is shown without making the answer invalid.
 
 - It runs only after STACK's own validation has passed, and always with
   `simp:false`. A set literal is then not put into canonical order, so
   `subsetp(setify(listofvars(ex)), {x1,x2,x3})` rejects the correct `x2+x1`.
   Wrap such tests in `ev(..., simp)`, or test membership with
   `every(lambda([v], member(v, [x1,x2,x3])), listofvars(ex))`.
-- It takes one argument, the student's answer, and must not name an input. It
-  can use the other question variables, such as the teacher's answer.
+- Its first argument is the student's answer, which STACK supplies. Further
+  arguments may follow the name in the option, on STACK versions with the
+  change-log entry `validator-arguments`:
+  `validator:validate_vars([x1,x2,x3])` calls `validate_vars` with the
+  student's answer, then `[x1,x2,x3]`.
+- Never name an input, in the function or in the option's arguments. No other
+  input has a value when the function runs, so another input's name is an
+  unknown symbol, not that student's answer. (With `validator-arguments`,
+  STACK refuses to save a question whose option names an input.) The function
+  and its arguments can use the question variables, such as the teacher's
+  answer.
 - Students cannot type the name of a question variable unless the input lists
   it in `<allowwords>`, so an allowed variable name should not also be a
   question variable.

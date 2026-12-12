@@ -37,11 +37,15 @@ in the question variables, the extra option
 
     validator:validate_maxlength(3)
 
-calls `validate_maxlength(ans1, 3)`.  The further arguments are evaluated with the question variables, so they may refer to them, e.g. `validator:validate_vars(vs)` where the question variables define `vs:[x1,x2,x3]`.  Commas inside the brackets do not separate the input's extra options, so `validator:validate_vars([x1,x2,x3]), consolidatesubscripts` gives two options.  The `feedback` option takes further arguments in exactly the same way.
+calls `validate_maxlength` with the student's answer as its first argument and `3` as its second.  The further arguments are evaluated with the question variables, so they may refer to them, e.g. `validator:validate_vars(vs)` where the question variables define `vs:[x1,x2,x3]`.  Commas inside the brackets do not separate the input's extra options, so `validator:validate_vars([x1,x2,x3]), consolidatesubscripts` gives two options.  The `feedback` option takes further arguments in exactly the same way.
+
+Do not name an input, either in the function's definition or in the option's arguments.  STACK passes the student's answer to the function for you, as its first argument.  When the function runs, no other input has a value, so the name of another input is just an unknown symbol, not the student's answer to that input.  For example, `validator:validate_maxlength(ans2)` on the input `ans1` would not see the student's answer to `ans2`, so STACK refuses to save a question whose `validator` or `feedback` option names an input.
+
+The option is a single call, with the student's answer inserted as the first argument, so it cannot apply a function which returns a validator.  To use such a "function factory", build the validator in the question variables and name it in the option, e.g. `make_check(v) := buildq([v], lambda([ex], validate_vars(ex, v)));` and `chk: make_check([x1,x2]);` with `validator:chk`.
 
 Notes:
 
-1. The validator/feedback must be a pure function whose first argument is the student's answer, followed by any [further arguments](#further-arguments) given in the extra option. There must be no reference to the input name within the validator function definition, indeed you cannot reference an input in the question variables.
+1. The validator/feedback must be a pure function whose first argument is the student's answer, followed by any [further arguments](#further-arguments) given in the extra option. Do not name any input, either within the function definition or in the further arguments: the student's answer is the first argument, and no other input has a value when the function runs.  (The question variables may not define an input's name.)
 2. If the validator function returns a non-empty string, then the student's answer will be considered invalid, and the string displayed to the student as a validation error message as part of the input validation.  Any string returned by the feedback function is displayed to the student, and validity is not changed.
 3. If the validator function returns an empty string or `true` then the student's input is considered to be valid.  The use of an empty string here for valid is designed to encourage teachers to write meaningful error messages to students!
 4. The function can reference other question variables, e.g. the teacher's answer.

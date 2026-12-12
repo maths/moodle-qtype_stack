@@ -355,8 +355,10 @@ final class stack_utils_test extends qtype_stack_testcase {
         $this->assertEquals(['a', ' b:1', ' c'], stack_utils::split_options('a, b:1, c'));
         $this->assertEquals(['a', '', 'b'], stack_utils::split_options('a,,b'));
         // Commas inside brackets or strings do not separate options (issue #2013).
-        $this->assertEquals(['validator:validate_vars([x1,x2,x3])', ' consolidatesubscripts'],
-            stack_utils::split_options('validator:validate_vars([x1,x2,x3]), consolidatesubscripts'));
+        $this->assertEquals(
+            ['validator:validate_vars([x1,x2,x3])', ' consolidatesubscripts'],
+            stack_utils::split_options('validator:validate_vars([x1,x2,x3]), consolidatesubscripts')
+        );
         $this->assertEquals(['feedback:f({1,2},g(a,b))', 'simp'], stack_utils::split_options('feedback:f({1,2},g(a,b)),simp'));
         $this->assertEquals(['validator:f("a, b\", c")', 'simp'], stack_utils::split_options('validator:f("a, b\", c"),simp'));
         // An unclosed bracket keeps the rest of the field in one option, which is then reported as invalid.

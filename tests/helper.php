@@ -4425,9 +4425,14 @@ final class qtype_stack_test_helper extends question_test_helper {
             'only_vars(ex, v) := if subsetp(setify(listofvars(ex)), setify(v)) then "" ' .
             'else sconcat("Use only the variables ", simplode(map(string, v), ", "), ".");' .
             'min_length(ex, n) := if slength(ex) >= n then "" else sconcat("Write at least ", n, " characters.");' .
-            'size_hint(ex, n) := if ev(is(abs(ex) > n), simp) then "That is larger than expected." else "";';
+            'size_hint(ex, n) := if ev(is(abs(ex) > n), simp) then "That is larger than expected." else "";' .
+            // A function factory: the validator is built in the question variables, and named in the option.
+            'make_vars_check(v) := buildq([v], lambda([ex], only_vars(ex, v)));' .
+            'chk: make_vars_check([x]);' .
+            'note_vars(ex, v, msg) := if subsetp(setify(listofvars(ex)), setify(v)) then "" else msg;';
         $q->questiontext = '<p>[[input:ans1]] [[validation:ans1]]</p><p>[[input:ans2]] [[validation:ans2]]</p>' .
-            '<p>[[input:ans3]] [[validation:ans3]]</p>';
+            '<p>[[input:ans3]] [[validation:ans3]]</p><p>[[input:ans4]] [[validation:ans4]]</p>' .
+            '<p>[[input:ans5]] [[validation:ans5]]</p>';
         $q->generalfeedback = '';
         $q->questionnote = '';
         $q->specificfeedback = '[[feedback:firsttree]]';
@@ -4453,6 +4458,21 @@ final class qtype_stack_test_helper extends question_test_helper {
             '"Because it is."',
             null,
             ['boxWidth' => 20, 'options' => 'validator:min_length(10), manualgraded:false']
+        );
+        $q->inputs['ans4'] = stack_input_factory::make(
+            'algebraic',
+            'ans4',
+            'x',
+            null,
+            ['boxWidth' => 20, 'options' => 'validator:chk']
+        );
+        // A function call as an argument, and a string argument containing a comma and a colon.
+        $q->inputs['ans5'] = stack_input_factory::make(
+            'algebraic',
+            'ans5',
+            'x+y',
+            null,
+            ['boxWidth' => 20, 'options' => 'feedback:note_vars(append([x], [y]), "Hint: use x, or y.")']
         );
 
         $prt = new stdClass();

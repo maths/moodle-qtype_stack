@@ -279,11 +279,6 @@ abstract class stack_input {
         if (!preg_match('/^[a-zA-Z](?:[0-9a-zA-Z_]*[0-9a-zA-Z])?\s*(\(.*\))?$/s', $value)) {
             return null;
         }
-        // The checks a question variable gets.
-        $ast = stack_ast_container::make_from_teacher_source($value, '', new stack_cas_security());
-        if (!$ast->get_valid()) {
-            return null;
-        }
         // The structure, from the parse before the security filters wrap each call.
         try {
             $root = maxima_parser_utils::parse($value);
@@ -299,17 +294,54 @@ abstract class stack_input {
         }
         $statement = $root->items[0]->statement;
         if ($statement instanceof MP_Identifier) {
-            return [$statement->value, []];
-        }
-        // A single call: f(x)+g(y) and f(x)(y) are refused.
-        if ($statement instanceof MP_FunctionCall && $statement->name instanceof MP_Identifier) {
+            $function = $statement->value;
+            $args = [];
+        } else if ($statement instanceof MP_FunctionCall && $statement->name instanceof MP_Identifier) {
+            // A single call: f(x)+g(y) and f(x)(y) are refused above or here.
+            $function = $statement->name->value;
             $args = [];
             foreach ($statement->arguments as $argument) {
                 $args[] = $argument->toString();
             }
-            return [$statement->name->value, $args];
+        } else {
+            return null;
         }
-        return null;
+        // The call which will run, with a stand-in for the answer, gets the checks a question variable gets:
+        // so a forbidden function is refused here, as the function or in an argument.
+        $call = $function . '(' . implode(',', array_merge(['ex'], $args)) . ')';
+        $ast = stack_ast_container::make_from_teacher_source($call, '', new stack_cas_security());
+        if (!$ast->get_valid()) {
+            return null;
+        }
+        return [$function, $args];
+    }
+
+    /**
+     * The inputs named in the value of a validator or feedback option.
+     *
+     * The option must not name an input.  The student's answer is passed to the function as its
+     * first argument, and no other input has a value when the function runs, so another input's
+     * name would be an unknown symbol, not the student's answer to that input.
+     *
+     * @param string $value the option's value.
+     * @param string[] $inputnames the names of the question's inputs.
+     * @return string[] the input names used in the function's name or its further arguments, sorted.
+     */
+    public static function bespoke_function_inputs(string $value, array $inputnames): array {
+        $parsed = self::parse_bespoke_function($value);
+        if ($parsed === null) {
+            // An invalid value is reported elsewhere.
+            return [];
+        }
+        [$function, $args] = $parsed;
+        $used = [$function => true];
+        foreach ($args as $arg) {
+            $usage = maxima_parser_utils::variable_usage_finder(maxima_parser_utils::parse($arg));
+            $used = array_merge($used, $usage['read'], $usage['write'], $usage['calls'], $usage['declares']);
+        }
+        $named = array_values(array_intersect($inputnames, array_keys($used)));
+        sort($named);
+        return $named;
     }
 
     /**
@@ -317,7 +349,7 @@ abstract class stack_input {
      * answer, followed by any further arguments given in the option.
      *
      * @param string $value the option's value, already checked by validate_extra_options().
-     * @return string the call, e.g. validate_vars(ans1,[x1,x2,x3]).
+     * @return string the call, e.g. validate_vars(ans1,[x1,x2,x3]) for the input ans1.
      */
     private function bespoke_function_call(string $value): string {
         $parsed = self::parse_bespoke_function($value);

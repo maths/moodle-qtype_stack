@@ -3071,6 +3071,12 @@ final class input_algebraic_test extends qtype_stack_testcase {
             ['f([x,y], 2, "a, b")', true],
             ['f()', true],
             ['f("a;b")', true],
+            ['f(makelist(k,k,1,3))', true],
+            ['f(lambda([t],t^2))', true],
+            // The security checks apply to the function and to its arguments.
+            ['system', false],
+            ['only_vars(system("ls"))', false],
+            ['f(eval_string("1"))', false],
             ['bad%functionname', false],
             ['1f', false],
             ['f_', false],
@@ -3103,6 +3109,28 @@ final class input_algebraic_test extends qtype_stack_testcase {
         $this->assertEquals(['validate_vars', ['[x1,x2,x3]']], stack_input::parse_bespoke_function('validate_vars([x1, x2, x3])'));
         $this->assertEquals(['f', ['[x,y]', '2']], stack_input::parse_bespoke_function(' f([x,y], 2) '));
         $this->assertNull(stack_input::parse_bespoke_function('f(x)+g(y)'));
+        // Arguments reach the CAS unchanged.
+        $this->assertEquals(
+            ['f', ['"a, b: c"', '-1/2', '%pi', 'lambda([t],t^2)']],
+            stack_input::parse_bespoke_function('f("a, b: c", -1/2, %pi, lambda([t],t^2))')
+        );
+    }
+
+    public function test_bespoke_function_inputs(): void {
+        // A validator or feedback option may not name an input.
+        $inputs = ['ans1', 'ans2', 'x'];
+        $this->assertEquals([], stack_input::bespoke_function_inputs('validate_nummat', $inputs));
+        $this->assertEquals([], stack_input::bespoke_function_inputs('validate_vars([x1,x2])', $inputs));
+        $this->assertEquals([], stack_input::bespoke_function_inputs('f(vs, "ans2", 3)', $inputs));
+        $this->assertEquals([], stack_input::bespoke_function_inputs('f(ans10, ans1x)', $inputs));
+        $this->assertEquals(['ans2'], stack_input::bespoke_function_inputs('validate_maxlength(ans2)', $inputs));
+        $this->assertEquals(['ans1'], stack_input::bespoke_function_inputs('f(ans1)', $inputs));
+        $this->assertEquals(['ans2'], stack_input::bespoke_function_inputs('f(length(ans2) + 1)', $inputs));
+        $this->assertEquals(['ans1', 'ans2', 'x'], stack_input::bespoke_function_inputs('f([ans2, x], ans1)', $inputs));
+        $this->assertEquals(['ans2'], stack_input::bespoke_function_inputs('ans2', $inputs));
+        $this->assertEquals(['x'], stack_input::bespoke_function_inputs('f(lambda([x], x^2))', $inputs));
+        // An invalid value is reported elsewhere.
+        $this->assertEquals([], stack_input::bespoke_function_inputs('f(ans2)+g(ans1)', $inputs));
     }
 
     public function test_bespoke_function_option_with_other_options(): void {

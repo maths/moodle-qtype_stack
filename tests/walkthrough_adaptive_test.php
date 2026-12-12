@@ -5063,14 +5063,17 @@ final class walkthrough_adaptive_test extends qtype_stack_walkthrough_test_base 
         $this->check_output_does_not_contain_input_validation();
         $this->check_output_does_not_contain_stray_placeholders();
 
-        // The validators reject ans1 and ans3.  The feedback function adds a message to ans2, which stays valid.
-        $this->process_submission(['ans1' => 'x+z', 'ans2' => '100', 'ans3' => 'Yes.', '-submit' => 1]);
+        // The validators reject ans1, ans3 and ans4.  The feedback functions add messages to ans2 and ans5,
+        // which stay valid.
+        $this->process_submission(['ans1' => 'x+z', 'ans2' => '100', 'ans3' => 'Yes.', 'ans4' => 'x+y',
+            'ans5' => 'x+z', '-submit' => 1]);
 
         $this->check_current_mark(null);
         $this->check_prt_score('firsttree', null, null);
         $this->render();
 
-        $expected = 'Seed: 1; ans1: x+z [invalid]; ans2: 100 [valid]; ans3: "Yes." [invalid]; firsttree: !';
+        $expected = 'Seed: 1; ans1: x+z [invalid]; ans2: 100 [valid]; ans3: "Yes." [invalid]; ' .
+            'ans4: x+y [invalid]; ans5: x+z [valid]; firsttree: !';
         $this->check_response_summary($expected);
         $this->check_output_contains_input_validation('ans1');
         $this->check_output_contains_input_validation('ans2');
@@ -5079,23 +5082,28 @@ final class walkthrough_adaptive_test extends qtype_stack_walkthrough_test_base 
         $this->check_current_output(
             new question_pattern_expectation('/Use only the variables x, y\./'),
             new question_pattern_expectation('/That is larger than expected\./'),
-            new question_pattern_expectation('/Write at least 10 characters\./')
+            new question_pattern_expectation('/Write at least 10 characters\./'),
+            new question_pattern_expectation('/Use only the variables x\./'),
+            new question_pattern_expectation('/Hint: use x, or y\./')
         );
 
         // Answers every function accepts: no messages.
-        $this->process_submission(['ans1' => 'x+y', 'ans2' => '2', 'ans3' => 'Because it is so.', '-submit' => 1]);
+        $this->process_submission(['ans1' => 'x+y', 'ans2' => '2', 'ans3' => 'Because it is so.', 'ans4' => 'x',
+            'ans5' => 'x+y', '-submit' => 1]);
 
         $this->check_current_mark(null);
         $this->check_prt_score('firsttree', null, null);
         $this->render();
 
-        $expected = 'Seed: 1; ans1: x+y [valid]; ans2: 2 [valid]; ans3: "Because it is so." [valid]; firsttree: !';
+        $expected = 'Seed: 1; ans1: x+y [valid]; ans2: 2 [valid]; ans3: "Because it is so." [valid]; ' .
+            'ans4: x [valid]; ans5: x+y [valid]; firsttree: !';
         $this->check_response_summary($expected);
         $this->check_output_does_not_contain_stray_placeholders();
         $this->check_current_output(
             new question_no_pattern_expectation('/Use only the variables/'),
             new question_no_pattern_expectation('/That is larger than expected/'),
-            new question_no_pattern_expectation('/Write at least/')
+            new question_no_pattern_expectation('/Write at least/'),
+            new question_no_pattern_expectation('/Hint: use x/')
         );
     }
 

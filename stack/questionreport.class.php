@@ -992,7 +992,11 @@ class stack_question_report {
      */
     public static function create_for_quiz(object $question, int $quizcontextid, ?array $quizzes = null): stack_question_report {
         if ($quizzes === null) {
-            $quizzes = self::get_relevant_quizzes((int) $question->id, (int) $question->contextid);
+            if (property_exists($question, 'contextid')) {
+                $quizzes = self::get_relevant_quizzes((int) $question->id, (int) $question->contextid);
+            } else {
+                $quizzes = self::get_relevant_quizzes((int) $question->id, $quizcontextid);
+            }
         }
         if (!array_key_exists($quizcontextid, $quizzes)) {
             throw new stack_exception('The question with id ' . $question->id .

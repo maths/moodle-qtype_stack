@@ -446,7 +446,8 @@ abstract class stack_input {
                     }
                     break;
 
-                case 'validator' || 'feedback':
+                case 'validator':
+                case 'feedback':
                     // Perform simple checking of function names: not fully general.
                     $good = true;
                     if ($arg === false) {

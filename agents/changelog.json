@@ -336,6 +336,14 @@
             "workaround": "Check the answer in the PRT instead.",
             "issue": null,
             "version": "dev"
+        },
+        {
+            "id": "atvalidator-arguments",
+            "type": "feature",
+            "description": "The option of the `Validator` answer test takes the same values as an input's `validator` option: a function's name, optionally followed by further arguments, e.g. `validate_vars([x1,x2,x3])`, which applies `validate_vars` to the student's answer, then `[x1,x2,x3]`. Here the arguments may name inputs.",
+            "workaround": "Define a one-argument function in the question variables, e.g. `validate_x3(ex) := validate_vars(ex, [x1,x2,x3]);`, and name it in the option.",
+            "issue": 2013,
+            "version": "dev"
         }
     ]
 }

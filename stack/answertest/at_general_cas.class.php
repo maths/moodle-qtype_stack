@@ -134,6 +134,13 @@ class stack_answertest_general_cas extends stack_anstest {
         if (stack_ans_test_controller::process_atoptions($this->atname)) {
             if ($this->atoption->is_correctly_evaluated()) {
                 $ops = stack_ast_container::make_from_teacher_source($this->atoption->get_value());
+            } else if ($this->atname === 'Validator') {
+                // A call with further arguments becomes a function of the student's answer.
+                $ops = stack_ast_container::make_from_teacher_source(
+                    stack_ans_test_controller::validator_option($this->atoption->get_inputform(true, 0)),
+                    '',
+                    new stack_cas_security()
+                );
             } else {
                 $ops = clone $this->atoption;
             }

@@ -3381,6 +3381,11 @@ class stack_answertest_test_data {
         ['Validator', 'first', '[1,2,3]', 'null', 0, 'ATValidator_res_not_string.', ''],
         ['Validator', 'validate_nofunctions', 'x^2+sin(1)', 'null', 1, '', ''],
         ['Validator', 'validate_nofunctions', 'f(x)', 'null', 0, '', ''],
+        // Further arguments: f(a) means f applied to the student's answer, then a (issue #2013).
+        ['Validator', 'stack_multi_validator([validate_nofunctions])', 'x^2+sin(1)', 'null', 1, '', ''],
+        ['Validator', 'stack_multi_validator([validate_nofunctions])', 'f(x)', 'null', 0, '', ''],
+        ['Validator', 'stack_seq_validator([validate_nofunctions])', 'f(x)', 'null', 0, '', ''],
+        ['Validator', 'validate_nofunctions()', 'x^2+sin(1)', 'null', 1, '', ''],
 
         ];
 

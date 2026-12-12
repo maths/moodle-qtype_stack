@@ -79,6 +79,7 @@ final class qtype_stack_test_helper extends question_test_helper {
             'validator', // Test teacher-defined input validators and language.
             'validator_seed', // Test validators have access to the random seed.
             'validator_args', // Test validators and feedback functions which take further arguments.
+            'validator_at', // Test the Validator answer test with further arguments.
             'feedback', // Test teacher-defined input feedback and complex numbers.
             'ordergreat', // Test the ordergreat function at the question level, e.g. keyvals.
             'exdowncase', // Test the ordergreat function with exdowncase.
@@ -4507,6 +4508,68 @@ final class qtype_stack_test_helper extends question_test_helper {
         $newnode->truefeedback        = "OK!";
         $newnode->truefeedbackformat  = '1';
         $newnode->trueanswernote      = 'firsttree-0-1';
+        $newnode->truenextnode        = '-1';
+        $prt->nodes[] = $newnode;
+
+        $q->prts[$prt->name] = new stack_potentialresponse_tree_lite($prt, $prt->value, $q);
+
+        return $q;
+    }
+
+    /**
+     * The Validator answer test with further arguments (issue #2013).
+     * The option uses a question variable named ex, which the answer test must not hide, and the input ans2,
+     * which has a value in a PRT.
+     * @return qtype_stack_question.
+     */
+    public static function make_stack_question_validator_at() {
+        $q = self::make_a_stack_question();
+
+        $q->name = 'validator_at';
+        $q->questionvariables = 'ta:x+y; ex:[x,y];' .
+            'only_vars(e, v) := if subsetp(setify(listofvars(e)), setify(v)) then "" ' .
+            'else "Use only the listed variables.";';
+        $q->questiontext = '<p>[[input:ans1]] [[validation:ans1]]</p><p>[[input:ans2]] [[validation:ans2]]</p>';
+        $q->generalfeedback = '';
+        $q->questionnote = '';
+        $q->specificfeedback = '[[feedback:vtree]]';
+        $q->penalty = 0.25; // Non-zero and not the default.
+
+        $q->inputs['ans1'] = stack_input_factory::make('algebraic', 'ans1', 'ta', null, ['boxWidth' => 20]);
+        $q->inputs['ans2'] = stack_input_factory::make('algebraic', 'ans2', 'z', null, ['boxWidth' => 20]);
+
+        $prt = new stdClass();
+        $prt->name              = 'vtree';
+        $prt->id                = 0;
+        $prt->value             = 1;
+        $prt->feedbackstyle     = 1;
+        $prt->feedbackvariables = '';
+        $prt->firstnodename     = '0';
+        $prt->nodes             = [];
+        $prt->autosimplify      = true;
+
+        $newnode = new stdClass();
+        $newnode->id                  = '0';
+        $newnode->nodename            = '0';
+        $newnode->description         = '';
+        $newnode->sans                = 'ans1';
+        $newnode->tans                = 'null';
+        $newnode->answertest          = 'Validator';
+        $newnode->testoptions         = 'only_vars(append(ex, listofvars(ans2)))';
+        $newnode->quiet               = false;
+        $newnode->falsescore          = '0';
+        $newnode->falsescoremode      = '=';
+        $newnode->falsepenalty        = $q->penalty;
+        $newnode->falsefeedback       = '';
+        $newnode->falsefeedbackformat = '1';
+        $newnode->falseanswernote     = 'vtree-0-F';
+        $newnode->falsenextnode       = '-1';
+        $newnode->truescore           = '1';
+        $newnode->truescoremode       = '=';
+        $newnode->truepenalty         = $q->penalty;
+        $newnode->truefeedback        = '';
+        $newnode->truefeedbackformat  = '1';
+        $newnode->trueanswernote      = 'vtree-0-T';
         $newnode->truenextnode        = '-1';
         $prt->nodes[] = $newnode;
 

@@ -412,6 +412,9 @@ message is shown without making the answer invalid.
   it in `<allowwords>`, so an allowed variable name should not also be a
   question variable.
 - An error inside the validator makes the answer invalid.
+- The answer test `Validator` applies a validator in a PRT. Its option takes
+  the same values, further arguments included; there the arguments may name
+  inputs, which have values when the PRT runs.
 - STACK supplies `stack_multi_validator`, `stack_seq_validator` and
   `validate_nofunctions` (`stack/maxima/validator.mac`).
 

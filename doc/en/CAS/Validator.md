@@ -57,7 +57,7 @@ Notes:
 
 A single validator function can be re-used on multiple inputs within a single question. If you regularly copy validator functions from question to question please consider contributing this as a function to the core of STACK (see below for details). We expect to collect and support regularly used validators in future.
 
-Validator functions basically test for a particular property.  Validator functions can be re-used to create an answer test. See the documentation on [`ATValidator`](../Authoring/Answer_Tests/Other.md).
+Validator functions basically test for a particular property.  Validator functions can be re-used to create an answer test, with further arguments given in the same way. See the documentation on [`ATValidator`](../Authoring/Answer_Tests/Other.md).
 
 ## Combining validators
 

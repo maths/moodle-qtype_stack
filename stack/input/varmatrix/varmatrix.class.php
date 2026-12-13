@@ -42,6 +42,7 @@ class stack_varmatrix_input extends stack_input {
         'consolidatesubscripts' => false,
         'checkvars' => 0,
         'validator' => false,
+        'feedback' => false,
         'monospace' => false,
         'manualgraded' => false,
     ];

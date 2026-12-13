@@ -2527,6 +2527,19 @@ class qtype_stack extends question_type {
             $stackinput = $stackinputfactory->make($inputtype, $inputname, $modelans, null, $parameters, false);
             $stackinput->validate_extra_options();
             $errors[$inputname . 'options'] = $stackinput->get_errors();
+            // A validator or feedback option may not name an input, as its function or in its further arguments.
+            foreach (['validator', 'feedback'] as $kind) {
+                $value = $stackinput->get_extra_option($kind);
+                if (is_string($value)) {
+                    $named = stack_input::bespoke_function_inputs($value, array_keys($inputs));
+                    if ($named) {
+                        $errors[$inputname . 'options'][] = stack_string(
+                            'inputvalidatornamesinput',
+                            ['opt' => $kind, 'inputs' => implode(', ', $named)]
+                        );
+                    }
+                }
+            }
         }
 
         // 3) Validate all prts.

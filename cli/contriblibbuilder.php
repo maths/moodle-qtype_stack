@@ -99,7 +99,9 @@ $root = stack_cas_contrib_library_tools::stack_root();
 
 try {
     if ($options['src'] !== '') {
-        $dir = realpath($options['src']);
+        // A relative path is from the STACK folder: Moodle's set-up changes the working directory.
+        $src = $options['src'];
+        $dir = realpath(strpos($src, '/') === 0 ? $src : $root . '/' . $src);
         if ($dir === false) {
             cli_error('No such folder: ' . $options['src']);
         }

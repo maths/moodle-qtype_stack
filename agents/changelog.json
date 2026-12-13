@@ -376,6 +376,14 @@
             "workaround": "Define a one-argument function in the question variables, e.g. `validate_x3(ex) := validate_vars(ex, [x1,x2,x3]);`, and name it in the option.",
             "issue": 2013,
             "version": "dev"
+        },
+        {
+            "id": "stack-require",
+            "type": "feature",
+            "description": "`stack_require(\"<library>\", [\"<function>\", ...])` in question variables loads only the named functions of a contributed library, with the functions they depend on, rather than the whole library: for example `stack_require(\"rand_matrix\", [\"rand_diagonalizable\"]);`. Several libraries may be named in one statement. It reads the copy of the library installed with STACK. The libraries it can load are in `stack/contribsrc/`, listed in the documentation under contributed libraries; the first is `rand_matrix`. When a question includes the whole of such a library, the edit form and the bulk tester suggest the `stack_require` line to use instead.",
+            "workaround": "Load the whole library with `stack_include_contrib(\"<library>.mac\")` or `stack_include(\"contribl://<library>.mac\")`. These still work for every library, including those in `stack/contribsrc/`.",
+            "issue": 1746,
+            "version": "dev"
         }
     ]
 }

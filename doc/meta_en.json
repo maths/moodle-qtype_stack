@@ -793,7 +793,7 @@
             {
                 "file": "rand_matrix.md",
                 "title": "Contributed library: rand_matrix - STACK Documentation",
-                "description": "Reference documentation for the contributed library rand_matrix: its functions and their arguments."
+                "description": "Functions for generating structured random matrices: invertible, orthogonal, diagonalisable, defective, triangular and diagonal, with integer entries."
             }
         ]
         }

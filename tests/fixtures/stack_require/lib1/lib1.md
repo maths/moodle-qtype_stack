@@ -7,7 +7,9 @@ The documentation file containing this introductory segment was generated during
 
 ```
 php cli/contriblibbuilder.php lib1 --src=tests/fixtures/stack_require/lib1
-``` 
+```
+
+
 ---
 
 ## lib1a_fun1(mode)<a id='lib1a_fun1'></a>
@@ -25,6 +27,7 @@ A function generating a "string". Demonstrating requirement through documentatio
 | Return type | description |
 | ----------- | ------------|
 | string | a string that concatenates plenty of things |
+
 ---
 
 
@@ -34,12 +37,14 @@ A value defined in lib1a, when required triggers the preamble of lib1a changing 
 The same value defined in lib1b when loaded without any lib1a items will have differnt texput behaviour.
 Note that we do not need to annotate the requirement for the value define elsewhere in lib1, it will be
 automatically detected by the tooling.
+
 ---
 
 
 ## lib1b_value1<a id='lib1b_value1'></a>
 
 A value defined in lib1b, as long as nothing in lib1a is present will not have a texput override.
+
 ---
 
 

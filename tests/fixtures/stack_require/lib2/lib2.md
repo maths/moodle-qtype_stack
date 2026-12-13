@@ -2,6 +2,7 @@
 # Documentation for lib2 contrib library
 
 
+
 ---
 
 ## lib2_fun2(mode)<a id='lib2_fun2'></a>
@@ -19,6 +20,7 @@ A function generating a "string". Demonstrating inline requirement annotation.
 | Return type | description |
 | ----------- | ------------|
 | string | a string that concatenates plenty of things |
+
 ---
 
 

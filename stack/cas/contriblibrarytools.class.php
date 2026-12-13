@@ -1125,7 +1125,7 @@ class stack_cas_contrib_library_tools {
             ', do not edit here. -->';
         $doc .= "\n# Documentation for $name contrib library\n\n";
         foreach ($files['intro'] as $content) {
-            $doc .= $content;
+            $doc .= rtrim($content) . "\n";
         }
 
         $po = stack_parser_options::get_cas_config();
@@ -1177,12 +1177,15 @@ class stack_cas_contrib_library_tools {
                 $com = preg_replace('#@(?:external|inert)([ \t]+[a-zA-Z0-9_%]+)+#', ' ', $com);
                 $r = self::comment_annotations($com);
                 $itemdoc .= trim($r['remainder'] . "\n\n" . $r['param-block'] . "\n\n" . $r['return-block']);
-                $itemdoc .= "\n---\n\n\n";
+                // A blank line first: "---" straight after a line of text or a table row
+                // would make that line a heading.
+                $itemdoc .= "\n\n---\n\n\n";
                 $items[$dname] = $itemdoc;
             }
         }
 
-        $doc .= "\n---\n\n";
+        // A blank line first, as after each item.
+        $doc .= "\n\n---\n\n";
         $keys = array_keys($items);
         sort($keys);
         foreach ($keys as $key) {
@@ -1474,7 +1477,7 @@ class stack_cas_contrib_library_tools {
                         $adesc = '';
                     }
                     if ($optional) {
-                        $adesc = 'Optional. ' . $adesc;
+                        $adesc = 'Optional. ' . ucfirst($adesc);
                     }
                     $r['params'][] = $aname;
                     $r['param-block'] .= "| $aname | " . $matches[2][$i] . ' | ';

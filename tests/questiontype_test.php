@@ -1269,4 +1269,19 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $errors = $this->qtype->validate_fromform($fromform, []);
         $this->assertStringNotContainsString('may not name an input', implode(' ', (array) ($errors['ans1options'] ?? [])));
     }
+
+    public function test_validate_fromform_parsons_input_needs_block(): void {
+        // A parsons input needs a [[parsons]] block naming it (issue #2015).
+        $this->resetAfterTest();
+        $missing = stack_string('parsonsinputnoblock', 'ans1');
+
+        $fromform = (array) test_question_maker::get_question_form_data('stack', 'test1');
+        $fromform['ans1type'] = 'parsons';
+        $errors = $this->qtype->validate_fromform($fromform, []);
+        $this->assertStringContainsString($missing, implode(' ', (array) ($errors['questiontext'] ?? [])));
+
+        $fromform['questiontext']['text'] .= ' [[parsons input="ans1"]]{# stackjson_stringify(steps) #}[[/parsons]]';
+        $errors = $this->qtype->validate_fromform($fromform, []);
+        $this->assertStringNotContainsString($missing, implode(' ', (array) ($errors['questiontext'] ?? [])));
+    }
 }

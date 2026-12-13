@@ -376,6 +376,14 @@
             "workaround": "Define a one-argument function in the question variables, e.g. `validate_x3(ex) := validate_vars(ex, [x1,x2,x3]);`, and name it in the option.",
             "issue": 2013,
             "version": "dev"
+        },
+        {
+            "id": "parsons-input-without-block",
+            "type": "feature",
+            "description": "A Parsons input needs a `[[parsons input=\"ans1\"]]` block naming it in the question text: without one the input is hidden, so students have nothing to drag, yet the question tests still pass. The editing form now refuses to save such a question, and the question warnings (the dashboard, the bulk tester and import) report it.",
+            "workaround": "Check that the question text has a `[[parsons]]` block whose `input` names each Parsons input.",
+            "issue": 2015,
+            "version": "dev"
         }
     ]
 }

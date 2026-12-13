@@ -2360,6 +2360,25 @@ class qtype_stack extends question_type {
             }
         }
 
+        // A parsons input needs a [[parsons]] block naming it, or students have nothing to drag.
+        $parsonsblocks = null;
+        foreach ($inputs as $inputname => $counts) {
+            if (($fromform[$inputname . 'type'] ?? '') !== 'parsons' || $counts[self::INPUTS] == 0) {
+                continue;
+            }
+            if ($parsonsblocks === null) {
+                try {
+                    $parsonsblocks = castext2_parser_utils::get_parsons_block_inputs($fromform['questiontext']['text']);
+                } catch (Throwable $e) {
+                    // A question text which does not parse is reported by its own check.
+                    break;
+                }
+            }
+            if (!in_array($inputname, $parsonsblocks, true)) {
+                $errors['questiontext'][] = stack_string('parsonsinputnoblock', $inputname);
+            }
+        }
+
         if (empty($inputs) && !empty($prts)) {
             $errors['questiontext'][] = stack_string('noprtsifnoinputs');
         }

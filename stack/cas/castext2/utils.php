@@ -705,4 +705,30 @@ class castext2_parser_utils {
         // Not a case.
         return false;
     }
+
+    /**
+     * The inputs named by the [[parsons]] blocks in a CASText.
+     * @param string|null $castext the CASText, e.g. a question text.
+     * @return string[] the values of the blocks' input parameters, sorted, each once.
+     */
+    public static function get_parsons_block_inputs(?string $castext): array {
+        if ($castext === '' || $castext === null) {
+            return [];
+        }
+
+        $ast  = self::parse($castext);
+        $root = stack_cas_castext2_special_root::make($ast);
+        $names = [];
+
+        $collectinputs = function ($node) use (&$names) {
+            if ($node instanceof stack_cas_castext2_parsons && isset($node->params['input'])) {
+                $names[] = trim((string) $node->params['input']);
+            }
+            return true;
+        };
+        $root->callbackRecurse($collectinputs);
+        $names = array_unique($names);
+        sort($names);
+        return $names;
+    }
 }

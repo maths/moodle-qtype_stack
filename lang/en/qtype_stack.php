@@ -483,6 +483,7 @@ $string['pleaseananswerallparts'] = 'Please answer all parts of the question.';
 $string['pleasecheckyourinputs'] = 'Please verify that what you entered was interpreted as expected.';
 $string['singlechargotmorethanone'] = 'You can only enter a single character here.';
 $string['parsons_got_unrecognised_value'] = 'Invalid state for Parson\'s input.';
+$string['parsonsinputnoblock'] = 'The question text has no <code>[[parsons input="{$a}"]]</code> block for the Parsons input <code>{$a}</code>, so students have nothing to drag.';
 $string['invalid_json'] = 'Invalid JSON passed';
 
 $string['true'] = 'True';

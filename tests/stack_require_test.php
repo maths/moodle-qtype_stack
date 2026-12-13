@@ -678,4 +678,72 @@ final class stack_require_test extends qtype_stack_testcase {
 
         stack_cas_contrib_library_tools::set_contribsrc_dir(null);
     }
+
+    /**
+     * Every library in `stack/contribsrc/` has a manifest, a whole-library file and
+     * documentation that match what the builder would write now.
+     */
+    public function test_contribsrc_outputs_up_to_date(): void {
+        foreach (glob(stack_cas_contrib_library_tools::contribsrc_dir() . '/*', GLOB_ONLYDIR) as $dir) {
+            $name = basename($dir);
+            $this->assertEquals([], stack_cas_contrib_library_tools::stale_outputs($name),
+                "Library $name: these files are stale or edited by hand. " .
+                "Rebuild with: php cli/contriblibbuilder.php $name");
+        }
+    }
+
+    /**
+     * The staleness check fails when a source is edited without rebuilding, or a
+     * generated file edited by hand, and passes after rebuilding.
+     */
+    public function test_stale_outputs_detected(): void {
+        $root = make_request_directory();
+        $src = $root . '/stack/contribsrc';
+        mkdir($src . '/tmplib', 0777, true);
+        file_put_contents($src . '/tmplib/tmplib.mac', "/** Adds one. */\ntmplib_f(x):=x+1;\n");
+        $rebuild = function () use ($root, $src) {
+            stack_cas_contrib_library_tools::set_contribsrc_dir($src);
+            foreach (stack_cas_contrib_library_tools::build_library('tmplib') as $path => $content) {
+                if (!is_dir(dirname($root . '/' . $path))) {
+                    mkdir(dirname($root . '/' . $path), 0777, true);
+                }
+                file_put_contents($root . '/' . $path, $content);
+            }
+        };
+
+        $rebuild();
+        $this->assertEquals([], stack_cas_contrib_library_tools::stale_outputs('tmplib', $root));
+
+        // A source edited without rebuilding.
+        file_put_contents($src . '/tmplib/tmplib.mac', "/** Adds two. */\ntmplib_f(x):=x+2;\n");
+        stack_cas_contrib_library_tools::set_contribsrc_dir($src);
+        $this->assertEquals([
+            'stack/contribsrc/tmplib/tmplib.stacklib',
+            'stack/maxima/contrib/tmplib.mac',
+            'doc/en/CAS/ContribLibraries/tmplib.md',
+        ], stack_cas_contrib_library_tools::stale_outputs('tmplib', $root));
+
+        $rebuild();
+        $this->assertEquals([], stack_cas_contrib_library_tools::stale_outputs('tmplib', $root));
+
+        // A generated file edited by hand.
+        file_put_contents($root . '/stack/maxima/contrib/tmplib.mac', "tmplib_f(x):=x+3;\n");
+        $this->assertEquals(['stack/maxima/contrib/tmplib.mac'],
+            stack_cas_contrib_library_tools::stale_outputs('tmplib', $root));
+
+        stack_cas_contrib_library_tools::set_contribsrc_dir(null);
+    }
+
+    /**
+     * An item that uses another only inside `castext(...)` requires it, and no item
+     * requires itself.
+     */
+    public function test_castext_dependencies(): void {
+        $manifest = stack_cas_contrib_library_tools::generate_manifest('genmanifest: ctdeps.mac', null, [
+            'ctdeps.mac' => "ctdeps_a(x):=x+1;\n" .
+                "ctdeps_b(x):=castext(\"{@ctdeps_a(x)@} and {@ctdeps_b@}\");\n",
+        ]);
+        $this->assertEquals(['local/ctdeps_a'], $manifest['contents']['ctdeps_b']['requires']);
+        $this->assertEquals([], $manifest['contents']['ctdeps_a']['requires']);
+    }
 }

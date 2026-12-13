@@ -253,9 +253,12 @@ class stack_cas_contrib_library_tools {
             if ($node instanceof MP_FunctionCall) {
                 if ($node->name->toString() === 'castext') {
                     // Compile and do usage check.
+                    // Only the usage matters here, but blocks such as LaTeX injection
+                    // need a context name for their error messages.
                     $compiled = castext2_parser_utils::compile(
                         $node->arguments[0]->value,
-                        castext2_parser_utils::RAWFORMAT
+                        castext2_parser_utils::RAWFORMAT,
+                        ['context' => 'library']
                     );
                     $used = maxima_parser_utils::variable_usage_finder($compiled);
                     foreach ($used['read'] as $key => $duh) {
@@ -1198,6 +1201,26 @@ class stack_cas_contrib_library_tools {
             'doc/en/CAS/ContribLibraries/' . $name . '.md' => self::build_documentation($name, $files),
             'doc/en/CAS/ContribLibraries/index.md' => self::build_documentation_index(),
         ];
+    }
+
+    /**
+     * Which of a library's generated files differ from what the builder would write
+     * now: its manifest, `stack/maxima/contrib/<name>.mac`, and its documentation.
+     * Used by the unit test that stops a release shipping a stale or hand-edited file.
+     * @param string $name the library name.
+     * @param string|null $root the folder holding the files, by default the STACK root.
+     * @return array the paths, relative to the root, that are missing or differ.
+     */
+    public static function stale_outputs(string $name, ?string $root = null): array {
+        $root = $root ?? self::stack_root();
+        $stale = [];
+        foreach (self::build_library($name) as $path => $content) {
+            $file = $root . '/' . $path;
+            if (!is_readable($file) || file_get_contents($file) !== $content) {
+                $stale[] = $path;
+            }
+        }
+        return $stale;
     }
 
     /**

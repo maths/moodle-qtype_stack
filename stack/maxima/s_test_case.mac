@@ -62,6 +62,9 @@ if emptyp(contrib_files) then print("WARNING: you need to redefine the stackloca
 /* linearalgebra_contrib.mac is a copy of the core linear algebra functions for STACK before 4.9.0.   */
 /* All files are loaded into one session, so loading it would replace the current core definitions. */
 contrib_files:sublist(contrib_files, lambda([ex], ssearch("linearalgebra_contrib.mac", ex) = false))$
+/* A test file does not load its library, so load the libraries first, whatever order directory() gives. */
+contrib_files:append(sublist(contrib_files, lambda([ex], ssearch("_test.mac", ex) = false)),
+                     sublist(contrib_files, lambda([ex], ssearch("_test.mac", ex) # false)))$
 
 local_files:["geometry.mac", "validator.mac", "linearalgebra_core_test.mac"]$
 local_files:map(lambda([ex], sconcat(stacklocation, "/stack/maxima/", ex)), local_files)$

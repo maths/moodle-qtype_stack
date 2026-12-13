@@ -542,6 +542,7 @@ final class stack_require_test extends qtype_stack_testcase {
         $address = 'genmanifest: unres.mac';
         $manifest = stack_cas_contrib_library_tools::generate_manifest($address, null, [
             'unres.mac' => "/* @external unres_external */\n" .
+                "/**\n * A documented inert function.\n * @inertfunction[] unres_documented(x, y)\n */\n" .
                 "unres_helper(x):=x+1;\n" .
                 "unres_main(g, x, [k]) := block([loc, fn: lambda([y], y)],\n" .
                 "  /* @require otherlib/otherlib_fn */\n" .
@@ -550,7 +551,7 @@ final class stack_require_test extends qtype_stack_testcase {
                 "  inner(z) := z,\n" .
                 "  define(defined_fn(z), z),\n" .
                 "  fn(2), g(x), loc(k), inner(3), defined_fn(4),\n" .
-                "  unres_helper(x), otherlib_fn(x), unres_external(x), unres_inert(x),\n" .
+                "  unres_helper(x), otherlib_fn(x), unres_external(x), unres_inert(x), unres_documented(x, 1),\n" .
                 "  expand(x), stack_validate_listofvars(x),\n" .
                 "  expnad(x)\n" .
                 ");\n",

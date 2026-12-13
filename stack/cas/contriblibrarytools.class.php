@@ -279,7 +279,7 @@ class stack_cas_contrib_library_tools {
         };
 
         // Names the library's author declares in any comment of any file, on the same line
-        // as the annotation: `@external` for
+        // as the annotation (or with `@inertfunction`, below): `@external` for
         // a function defined elsewhere (a Maxima function STACK does not list), `@inert`
         // for one deliberately left undefined, used as data. Either counts as resolved
         // throughout the library.
@@ -291,6 +291,12 @@ class stack_cas_contrib_library_tools {
                 foreach (preg_split('/\s+/', trim($list)) as $name) {
                     $externals[$name] = true;
                 }
+            }
+            // STACK's documentation annotation for an inert function, `@inertfunction[] name(args)`,
+            // declares it too.
+            preg_match_all('#@inertfunction\[[^\]]*\]\s*([a-zA-Z0-9_%]+)\s*\(#', $src, $matches);
+            foreach ($matches[1] as $name) {
+                $externals[$name] = true;
             }
         }
         // Every item of this library resolves a call to it.
@@ -1210,6 +1216,66 @@ class stack_cas_contrib_library_tools {
     }
 
     /**
+     * Builds `doc/meta_en.json` with its "ContribLibraries" section, inside "CAS",
+     * listing the title and description of every generated page. The rest of the file
+     * is maintained by hand, so only the text of that section is replaced, as
+     * `cli/stack_maxima_compiler.php` does for the "Library" section.
+     * @return string the whole file.
+     */
+    public static function build_documentation_metadata(): string {
+        $metafile = self::stack_root() . '/doc/meta_en.json';
+        $meta = file_get_contents($metafile);
+
+        $entries = [[
+            'file' => 'index.md',
+            'title' => 'Contributed libraries for stack_require - STACK Documentation',
+            'description' => 'Contributed libraries that stack_require can load function by function, ' .
+                'with the reference documentation of each.',
+        ]];
+        $names = [];
+        foreach (glob(self::contribsrc_dir() . '/*', GLOB_ONLYDIR) as $dir) {
+            $names[] = basename($dir);
+        }
+        sort($names, SORT_STRING);
+        foreach ($names as $name) {
+            $description = "Reference documentation for the contributed library $name: its functions and their arguments.";
+            $intro = self::contribsrc_dir() . '/' . $name . '/' . $name . '_intro.md';
+            if (is_readable($intro)) {
+                // The first sentence of the introduction, as plain text for an HTML attribute.
+                $text = preg_split('/\n\s*\n/', trim(file_get_contents($intro)))[0];
+                $text = preg_replace('/^#.*$/m', '', $text);
+                $text = preg_replace('/\[([^\]]*)\]\([^)]*\)/', '$1', $text);
+                $text = str_replace(["\x60", '"', '<', '>'], ['', "'", '', ''], $text);
+                $text = trim(preg_replace('/\s+/', ' ', $text));
+                $text = preg_split('/(?<=[.!?]) (?=[A-Z])/', $text)[0];
+                if (strlen($text) > 160) {
+                    $text = explode("\n", wordwrap($text, 157, "\n"))[0] . '...';
+                }
+                if ($text !== '') {
+                    $description = $text;
+                }
+            }
+            $entries[] = [
+                'file' => $name . '.md',
+                'title' => "Contributed library: $name - STACK Documentation",
+                'description' => $description,
+            ];
+        }
+
+        // Match the section up to its closing bracket, ignoring any brackets inside strings.
+        $pattern = '/"CAS"\s*:\s*\[.*?\n([ \t]*)"ContribLibraries"\s*:\s*(\[(?:[^\[\]"]++|"(?:[^"\\\\]|\\\\.)*+"|(?2))*+\])/s';
+        $matches = [];
+        if (preg_match($pattern, $meta, $matches, PREG_OFFSET_CAPTURE) !== 1) {
+            throw new stack_exception('stack_cas_contrib_library_tools: no "ContribLibraries" section in "CAS" ' .
+                'in doc/meta_en.json.');
+        }
+        $json = json_encode($entries, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        // Keep to the indentation already used in the file.
+        $json = str_replace("\n", "\n" . $matches[1][0], $json);
+        return substr_replace($meta, $json, $matches[2][1], strlen($matches[2][0]));
+    }
+
+    /**
      * Builds every output of a library in `stack/contribsrc/`, without writing anything.
      * Used by the builder, and by the test that checks the committed files are up to date.
      * @param string $name the library name.
@@ -1223,6 +1289,7 @@ class stack_cas_contrib_library_tools {
             'stack/maxima/contrib/' . $name . '.mac' => self::build_include_file($name, $files, $manifest),
             'doc/en/CAS/ContribLibraries/' . $name . '.md' => self::build_documentation($name, $files),
             'doc/en/CAS/ContribLibraries/index.md' => self::build_documentation_index(),
+            'doc/meta_en.json' => self::build_documentation_metadata(),
         ];
     }
 

@@ -11,22 +11,23 @@ Firstly, we take all the source code of the library, possibly multiple files of 
 ```
 /**
  * A function
- * @param[integer] a param
- */@return[boolean] returns something
+ * @param[integer] x, a param
+ * @return[boolean] returns something
+ */
 predicatex(x) := if ev(is(x < 1),simp) then true else foobar(x);
 
 /**
  * A function
- * @param[integer] a param
- */@return[boolean] returns something
+ * @param[integer] x, a param
+ * @return[boolean] returns something
+ */
 foobar(x) := block([simp:true],
 	/* @require lib2/fun1 lib2/fun2 */
 	return is(fun1(x) < fun2(x))
 );
 
-/* The source can also contain test-cases, those are naturally not included in the included content. 
- * However, if you intend to support the use of `stack_include` as well you will probably keep
- * the tests in a separate file.
+/* Tests are not part of the included content. In a library in `stack/contribsrc/`
+ * they must be in a separate `_test.mac` file: see "Unit tests for libraries" below.
  */
 s_test_case(simp) := is(foobar(3)=false);
 ```
@@ -79,17 +80,86 @@ After which requiring the identifier `toolboxX` would bring in all the reference
 
 
 
+## Where libraries live
+
+Each library has a folder of its own, `stack/contribsrc/<name>/`, holding its sources and its generated manifest:
+
+```
+stack/contribsrc/rand_matrix/
+    rand_matrix.mac          the code: functions and variables
+    rand_matrix_test.mac     the tests
+    rand_matrix_intro.md     optional: an introduction for the documentation
+    rand_matrix.stacklib     generated: the manifest
+```
+
+A library may have several code files and several test files. Name every file with the library's name as a prefix. A file whose name ends in `_test.mac` is a test file; every other `.mac` file is code. The files are read in this order, which decides the order of the generated files: `<name>.mac` first, then the other code files alphabetically, then `<name>_test.mac`, then the other test files alphabetically.
+
+From the sources the builder generates, besides the manifest:
+
+* `stack/maxima/contrib/<name>.mac`: the whole library, every code file concatenated after a header saying it is generated. This is the file `stack_include("contribl://<name>.mac")` and `stack_include_contrib("<name>.mac")` load, so a library moved into `contribsrc/` keeps working for questions that include it whole.
+* `doc/en/CAS/ContribLibraries/<name>.md`, its reference documentation, and `doc/en/CAS/ContribLibraries/index.md`, the list of libraries.
+* The "ContribLibraries" section of `doc/meta_en.json`: the title and description of each of those pages. The description is the first sentence of `<name>_intro.md`, if the library has one. The rest of `meta_en.json` is maintained by hand.
+
+Never edit a generated file. Edit the sources in `contribsrc/` and rebuild.
+
 ## The command line tool
 
-If you are creating a library, you will need to use the command line tool to process your code into the manifest. This means that you need to have a functioning STACK installation and access to the command line in it. If you have such a thing then the general procedure is as follows:
+The builder needs a working STACK installation inside Moodle, since it reads Moodle's `config.php`. From the STACK folder:
 
- 1. Place the raw code files of your library and any possible primary documentation fragment into a directory under the STACK source code tree, e.g., under `/stack/maxima/contrib/`. Prefereably, name all files with your library name as a prefix.
- 2. Then execute the command line tool by giving it as arguments, your librarys name and after that all the files it is constructed from. The code files being `.mac` files with content that could be placed directly to question variables and the documentation fragment being a `.md` file with a section of text to be included in the generated documentation. The tool, `cli/contriblibbuilder.php`, may require you to provide full paths to the input files.
- ```
-cd .../stack/
-php cli/contriblibbuilder.php libraryname /.../libraryname.mac /.../libraryname_tests.mac /.../libraryname.md
- ```
- 3. The result will be written to `stack/maxima/contrib/libraryname.stacklib` and `doc/en/CAS/ContribLibraries/libraryname.md`. And is immediately usable in that STACK installation.
+```
+php cli/contriblibbuilder.php <name>
+```
+
+It reads `stack/contribsrc/<name>/` and writes the generated files listed above. Then it lists any function call it cannot account for (see "Checking function calls" below). To build a library kept somewhere else, such as a test fixture, give its folder; only the manifest and the documentation are written, into that folder:
+
+```
+php cli/contriblibbuilder.php lib1 --src=tests/fixtures/stack_require/lib1
+```
+
+Run the builder after every change to a library's sources, and commit the generated files with the sources. A unit test fails if they differ (see "Keeping generated files up to date").
+
+### Moving an existing library into `contribsrc/`
+
+1. `git mv` the library and its test file from `stack/maxima/contrib/` to `stack/contribsrc/<name>/`.
+2. Run the builder.
+3. `git diff stack/maxima/contrib/<name>.mac` should show only the new header line: questions that include the library whole see no change.
+4. Read the manifest's `requires` lists, and run the tests (below).
+
+## Checking function calls
+
+A dependency the builder misses would fail silently: the call would stay unevaluated when a question runs. So the builder lists every function an item or a test calls that nothing accounts for, and a unit test fails until each one is resolved. A call is accounted for if it is to:
+
+* an item of the same library, or of a library named in an `@require` annotation;
+* a parameter of the function, a `block` local, a `lambda` argument, or a function the item defines itself;
+* a function STACK knows: in the security map, or defined in STACK's own Maxima code (`stack/maxima/*.mac` and `*.lisp`).
+
+Otherwise, declare it with an annotation in any comment of the library, its names on the same line:
+
+* `/* @external name1 name2 */` for a Maxima function STACK does not list;
+* `/* @inert name1 name2 */` for a function deliberately left undefined and used as data, which needs no documentation;
+* `@inertfunction[] name(args)` in a documentation comment, for an inert function that should appear in the documentation, as in `stack/maximasrc`.
+
+Functions from another contributed library, such as `validate_numeric` in `validators.mac`, are not STACK's own: declare them with `@require`. Often the warning is simply a misspelt name.
+
+## Libraries being developed
+
+`stack_require("<name>", [...])` checks that the library's manifest is up to date: the same source files, with the same checksums. If the manifest is missing or older than the sources, the library is built from its sources when the question compiles, so a library can be used while it is being written. This is slower, once per request, and the question's edit form and the bulk tester warn the author:
+
+```
+Library "rand_matrix" has no up-to-date manifest, so it is built from its sources when this question compiles. [...]
+```
+
+A library that cannot be built is an error, and the question cannot be saved until it is fixed. The healthcheck page lists every library in `contribsrc/` with the state of its manifest.
+
+## Keeping generated files up to date
+
+The unit test `test_contribsrc_outputs_up_to_date` rebuilds every library in memory and fails if any generated file differs from the committed one: the manifest, `stack/maxima/contrib/<name>.mac`, the documentation or its metadata. This stops a release shipping a stale manifest or a hand-edited generated file. The message names the command to run.
+
+A question compiled before a library changed keeps the old code in its compiled cache until it is recompiled, as with `stack_include`.
+
+## Suggesting `stack_require` to authors
+
+When a question's variables include the whole of a library that is in `contribsrc/`, its edit form and the bulk tester suggest the exact `stack_require` line to use instead. The line lists the library's items the question's own code uses anywhere: question and feedback variables, PRT nodes, every CASText field, and inputs' `validator` and `feedback` options. It leaves out items the question defines itself, and the library's internal dependencies, which `stack_require` brings in. Names built at run time, for example with `concat`, cannot be seen. So after changing, check the question's tests still pass. An include whose items are never used gets its own warning.
 
 ## Prototyping without the tool
 
@@ -123,7 +193,14 @@ stack_require(
 
 ## Unit tests for libraries
 
-The library code can contain definitions of the the function `s_test_case(simp)`, each of them representing a test case returning `true` if it passess, you might return a `"string"` with some information if it does not. The [STACK PHPUnit](./Unit_tests.md) test suite contains logic that will run all such test cases of all library manifests present in the normal location, and will report on any failures.
+A library's tests go in its `_test.mac` files, in one of two forms. A file uses one form only.
+
+* **Definition form:** each test is a definition `s_test_case(simp) := ...`, returning `true` if it passes. You may return a `"string"` with some information if it does not. Each test runs twice, with `simp` true and false. A test file in this form may contain only such tests.
+* **Call form:** the form `stack/maxima/s_test_case.mac` runs, also used by libraries in `stack/maxima/contrib/`. The file is a script: `load("<name>.mac")`, any set-up, and calls `s_test_case(expression, expected)`, `s_test_case_simp(expression, expected)` (compared with `simp:true`) or `s_test_case_error(...)`. The script runs under `simp:false`. As in `s_test_case.mac`, the whole script runs first, then each test call again. A `stack_randseed(n)` before any other statement fixes the random numbers; the builder records it as the script's seed, because questions may not call `stack_randseed`.
+
+    Because the whole script runs before the tests are evaluated, every random value a test checks depends on everything earlier in the file. Editing or adding one test can change another test's expected value.
+
+The [STACK PHPUnit](./Unit_tests.md) test suite runs the tests of every library in `stack/contribsrc/`, from their manifests, and reports any failures. `s_test_case.mac` also runs the call-form tests in `stack/contribsrc/*/*_test.mac`.
 
 If you wish to execute those tests you will need the full PHPUnit setup with functioning Maxima connected to it in some way. If you have that setup you may use the group `qtype_stack_require` to only execute tests related to these types of libraries, the tests will naturally also run with the normal `qtype_stack`-group. Basically, running the tests in the following way may speed up your process quite a lot:
 
@@ -131,3 +208,4 @@ If you wish to execute those tests you will need the full PHPUnit setup with fun
 vendor/bin/phpunit --group qtype_stack_require
 ```
 
+The example libraries used by these tests are in `tests/fixtures/stack_require/`.

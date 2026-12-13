@@ -13,6 +13,7 @@ STACK uses the computer algebra system (CAS) [Maxima](Maxima_background.md).  Th
 * [Randomly generated objects](Random.md).
 * [Maxima plot2d](Maxima_plot.md).
 * [Buggy rules](Buggy_rules.md) implements rules which are not always valid!
+* [Contributed libraries](ContribLibraries/index.md) which `stack_require` can load function by function.
 
 ## Working offline
 

@@ -22,7 +22,8 @@ define('CLI_SCRIPT', true);
  * Writes, regenerating each in full:
  * - `stack/contribsrc/<name>/<name>.stacklib`, the manifest;
  * - `stack/maxima/contrib/<name>.mac`, the whole library for `stack_include`;
- * - `doc/en/CAS/ContribLibraries/<name>.md` and `index.md`, the documentation.
+ * - `doc/en/CAS/ContribLibraries/<name>.md` and `index.md`, the documentation;
+ * - the "ContribLibraries" section of `doc/meta_en.json`, the documentation's metadata.
  *
  * With `--src=<folder>` it builds a library kept elsewhere in the STACK tree, such
  * as the test fixtures, and writes only `<name>.stacklib` and `<name>.md` into that

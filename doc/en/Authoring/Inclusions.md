@@ -48,7 +48,7 @@ The included material must follow all the rules of normal STACK keyvals.
 5. Include the library of every contributed function you call, wherever you call it: in the question variables, the feedback variables and test cases.  Without the inclusion the call does not cause an error: it remains unevaluated, and answer tests or test cases fail without saying why.
 
 !!! note
-    We do not do "tree-shaking" at this point to remove unnecessary code.  If you include a massive library of functions that you do not use the question will still have to load those functions into the CAS and that may take some time.  If you have libraries, used in many questions, please consider contributing these to the core of STACK.
+    `stack_include()` does no "tree-shaking" to remove unnecessary code.  If you include a massive library of functions that you do not use the question will still have to load those functions into the CAS and that may take some time.  For libraries in STACK's `stack/contribsrc/` folder, use `stack_require()` instead to load only the functions you use: see "Loading only the functions you use" below.  If you have libraries, used in many questions, please consider contributing these to the core of STACK.
 
 To include external CAS code call the `stack_include()` - function with a string argument.  The argument must be a raw string, containing the URL of the code.  You cannot reference a variable containing such a string. For example,
 
@@ -76,6 +76,23 @@ Notes:
 2. We intend to move commonly used contributed code into the core in due course.  At that point we will localise language strings for automatic translation.
 3. Please contact the developers about naming conventions.  For example, external validators should start the function name with `validator_`.
 4. If you wish to use the libraries locally, on your server, prepend the file name with `contribl://`, e.g. `stack_include("contribl://matchlib.mac");` will load the local file, not the file on GitHub.  This is mostly for local development, before code is pushed to the master branch.  We advise against this for live questions.
+
+### Loading only the functions you use: `stack_require()`
+
+Some contributed libraries are kept in STACK's `stack/contribsrc/` folder, with a manifest listing what each function needs.  From these, `stack_require()` loads only the functions you name, and whatever they depend on.  For example,
+
+    stack_require("rand_matrix", ["rand_diagonalizable"]);
+    M: rand_diagonalizable(3, 2);
+
+loads `rand_diagonalizable` and the one function it calls, rather than the 19 functions of `rand_matrix.mac`.  The question compiles faster, and its compiled code is smaller.  Name several libraries in one statement:
+
+    stack_require("rand_matrix", ["rand_diag", "rand_orth"], "otherlib", ["other_function"]);
+
+The libraries available, and their functions, are listed in [contributed libraries](../CAS/ContribLibraries/index.md).  `stack_require()` uses the copy of the library installed with STACK, not GitHub.  These libraries can also still be included whole with `stack_include_contrib()` or `contribl://`.
+
+When a question includes the whole of such a library, its edit form and the bulk tester suggest the `stack_require()` line to use instead, listing the functions the question uses.  It looks at the question's own code everywhere: question and feedback variables, PRTs, the question text and feedback, and inputs' validators.  It cannot see a function whose name is built while the question runs, for example with `concat`, so check the question tests still pass after changing.  If the question uses none of the library's functions, the warning says so instead.
+
+More details, for those writing libraries, are in [granular inclusions](../Developer/Granular_inclusions.md).
 
 ### Sandbox testing
 

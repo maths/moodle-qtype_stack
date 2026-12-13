@@ -68,9 +68,10 @@ validate_interval_syntax(ex):= block(
 /*  For a single number, use the numerical input with the       */
 /*  realnum option instead of a validator.                      */
 /*                                                              */
-/*  A validator takes one argument, so a validator which takes  */
-/*  a size or a list of variables is wrapped in the question    */
-/*  variables, e.g. validate_vecset3(ex) := validate_vecset(ex, 3); */
+/*  A validator which takes a size or a list of variables is    */
+/*  given them as further arguments in the input's option, e.g. */
+/*  validator:validate_vecset(3) or                             */
+/*  validator:validate_vars([x1,x2,x3]).                        */
 /****************************************************************/
 
 /* Is x a number, possibly complex?  simp_complex_number_p((1+2*%i)/3) is false, so test the parts. */

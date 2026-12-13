@@ -84,10 +84,10 @@ After which requiring the identifier `toolboxX` would bring in all the reference
 If you are creating a library, you will need to use the command line tool to process your code into the manifest. This means that you need to have a functioning STACK installation and access to the command line in it. If you have such a thing then the general procedure is as follows:
 
  1. Place the raw code files of your library and any possible primary documentation fragment into a directory under the STACK source code tree, e.g., under `/stack/maxima/contrib/`. Prefereably, name all files with your library name as a prefix.
- 2. Then execute the command line tool by giving it as arguments, your librarys name and after that all the files it is constructed from. The code files being `.mac` files with content that could be placed directly to question variables and the documentation fragment being a `.md` file with a section of text to be included in the generated documentation. The tool, `cli/contriblibrarybuilder.php`, may require you to provide full paths to the input files.
+ 2. Then execute the command line tool by giving it as arguments, your librarys name and after that all the files it is constructed from. The code files being `.mac` files with content that could be placed directly to question variables and the documentation fragment being a `.md` file with a section of text to be included in the generated documentation. The tool, `cli/contriblibbuilder.php`, may require you to provide full paths to the input files.
  ```
 cd .../stack/
-php cli/contriblibrarybuilder.php libraryname /.../libraryname.mac /.../libraryname_tests.mac /.../libraryname.md
+php cli/contriblibbuilder.php libraryname /.../libraryname.mac /.../libraryname_tests.mac /.../libraryname.md
  ```
  3. The result will be written to `stack/maxima/contrib/libraryname.stacklib` and `doc/en/CAS/ContribLibraries/libraryname.md`. And is immediately usable in that STACK installation.
 

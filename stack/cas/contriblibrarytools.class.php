@@ -204,7 +204,10 @@ class stack_cas_contrib_library_tools {
         };
 
         // A filter for detecting usage inside CASText and to stop nested inclusions.
-        $deepreffilter = function ($node) use (&$ids, $results) {
+        // `$currentid` is the identifier being processed, so that it does not require
+        // itself, or null when processing tests.
+        $currentid = null;
+        $deepreffilter = function ($node) use (&$ids, &$currentid, $results) {
             if ($node instanceof MP_FunctionCall) {
                 if ($node->name->toString() === 'castext') {
                     // Compile and do usage check.
@@ -214,12 +217,12 @@ class stack_cas_contrib_library_tools {
                     );
                     $used = maxima_parser_utils::variable_usage_finder($compiled);
                     foreach ($used['read'] as $key => $duh) {
-                        if ($id != $key && isset($results['contents'][$key])) {
+                        if ($currentid !== $key && isset($results['contents'][$key])) {
                             $ids['local/' . $key] = 'local/' . $key;
                         }
                     }
                     foreach ($used['calls'] as $key => $duh) {
-                        if ($id != $key && isset($results['contents'][$key])) {
+                        if ($currentid !== $key && isset($results['contents'][$key])) {
                             $ids['local/' . $key] = 'local/' . $key;
                         }
                     }
@@ -233,6 +236,7 @@ class stack_cas_contrib_library_tools {
         // Now that the local identifiers are known do local requirement identification.
         foreach ($results['contents'] as $id => $value) {
             $ids = [];
+            $currentid = $id;
             $fakeast = new MP_Root($value['ast']);
             $fakeast->callbackRecurse($commentfilter);
             $fakeast->callbackRecurse($deepreffilter);
@@ -259,6 +263,7 @@ class stack_cas_contrib_library_tools {
         }
 
         // Also process the tests.
+        $currentid = null;
         for ($i = 0; $i < count($results['tests']); $i++) {
             $ids = [];
             $fakeast = new MP_Root([$results['tests'][$i]['ast']]);

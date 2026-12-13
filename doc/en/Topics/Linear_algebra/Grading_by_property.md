@@ -50,13 +50,12 @@ Question variables:
 
     stack_include_contrib("vectorspaces.mac");
     stack_include_contrib("validators.mac");
-    validate_vecset3(ex) := validate_vecset(ex, 3);
     tl: [[1,-1,0],[0,1,-1]];
     ta1: {c(1,-1,0), c(0,1,-1)};
 
-Use the extra option `validator:validate_vecset3` in the input.  Feedback variables:
+Use the extra option `validator:validate_vecset(3)` in the input.  Feedback variables:
 
-    sl: map(lambda([v], list_matrix_entries(vec_convert(v))), listify(ans1));
+    sl: make_list_of_lists(ans1);
     sp: subspace_equivp(sl, tl);
     ind: lin_indp(sl);
 
@@ -75,12 +74,11 @@ The empty set is linearly independent, and `{}` passes the validator: it is the 
 
 ## A linear map entered as formulas
 
-Ask for a linear map \(T:\mathbb{R}^2\to\mathbb{R}^2\) whose null space is spanned by \((1,-1)\).  The student enters one formula per component, in two algebraic inputs, in the variables `x1` and `x2`.  Use the extra options `validator:validate_x2, consolidatesubscripts` in each, so that a stray parameter such as \(t\,x_1\) is invalid and `x_1` is read as `x1`.
+Ask for a linear map \(T:\mathbb{R}^2\to\mathbb{R}^2\) whose null space is spanned by \((1,-1)\).  The student enters one formula per component, in two algebraic inputs, in the variables `x1` and `x2`.  Use the extra options `validator:validate_vars([x1,x2]), consolidatesubscripts` in each, so that a stray parameter such as \(t\,x_1\) is invalid and `x_1` is read as `x1`.
 
 Question variables:
 
     stack_include_contrib("validators.mac");
-    validate_x2(ex) := validate_vars(ex, [x1, x2]);
     X: [x1, x2];
     ta1: x1+x2;
     ta2: 0;

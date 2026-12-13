@@ -58,8 +58,14 @@ class stack_cas_contrib_library_tools {
     public static function generate_manifest(string $address, $oldhashes = null, $overridecontent = null) {
         static $cache = [];
 
-        if (isset($cache[$address])) {
-            return $cache[$address];
+        // With the content given, the address alone does not identify the result:
+        // the same files, edited, must give a new manifest.
+        $cachekey = $address;
+        if ($overridecontent !== null) {
+            $cachekey .= ' ' . sha1(serialize($overridecontent));
+        }
+        if (isset($cache[$cachekey])) {
+            return $cache[$cachekey];
         }
 
         $results = [
@@ -421,22 +427,86 @@ class stack_cas_contrib_library_tools {
         }
 
 
+        $cache[$cachekey] = $results;
+        // A later call with the address alone gets the latest result, as unit tests
+        // rely on: they generate with given content, then `stack_require` the address.
         $cache[$address] = $results;
 
         return $results;
     }
 
 
+    /** @var array manifests loaded or built in this request, by library name. */
+    private static $librarycache = [];
+
+    /** @var array the status of each library's manifest in this request, by library name. */
+    private static $statuscache = [];
+
+    /** @var string|null a folder to use in place of `stack/contribsrc/`, for unit tests. */
+    private static $contribsrcoverride = null;
+
     /**
-     * Loads a named library manifest from local storage .
+     * For unit tests: use another folder in place of `stack/contribsrc/`, or null to
+     * go back to it. Clears what this request has cached about libraries.
+     * @param string|null $dir the folder.
+     */
+    public static function set_contribsrc_dir(?string $dir): void {
+        self::$contribsrcoverride = $dir === null ? null : rtrim($dir, '/');
+        self::$librarycache = [];
+        self::$statuscache = [];
+    }
+
+    /**
+     * Whether a library's manifest is up to date with its sources: the same source
+     * files, with the same SHA-1 as recorded in the manifest.
+     * @param string $name the library name.
+     * @return string `current`, `stale` (sources changed since the build), `missing`
+     *      (sources but no manifest) or `nofolder` (no such library).
+     */
+    public static function manifest_status(string $name): string {
+        if (isset(self::$statuscache[$name])) {
+            return self::$statuscache[$name];
+        }
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $name)) {
+            throw new stack_exception('stack_cas_contrib_library_tools: bad libraryname ' . $name);
+        }
+        $dir = self::contribsrc_dir() . '/' . $name;
+        if (!is_dir($dir)) {
+            return self::$statuscache[$name] = 'nofolder';
+        }
+        $filename = $dir . '/' . $name . '.stacklib';
+        if (!is_readable($filename)) {
+            return self::$statuscache[$name] = 'missing';
+        }
+        $manifest = json_decode(file_get_contents($filename), true);
+        $files = self::library_files($name);
+        $current = [];
+        foreach (array_merge($files['code'], $files['tests']) as $path => $content) {
+            $current[$path] = ['sha1' => sha1($content)];
+        }
+        $recorded = $manifest['src'] ?? null;
+        if (!is_array($recorded)) {
+            return self::$statuscache[$name] = 'stale';
+        }
+        ksort($current);
+        ksort($recorded);
+        return self::$statuscache[$name] = ($current == $recorded) ? 'current' : 'stale';
+    }
+
+    /**
+     * Loads a named library's manifest from `stack/contribsrc/<name>/`.
+     *
+     * If the manifest is missing, or older than its sources, the library is built
+     * from its sources instead, so that a library being developed can be used at
+     * once. That is slower, and `validate_warnings()` in `question.php` tells the
+     * author. A build that fails throws, and `stack_require` reports it as an error.
+     *
      * @param string the name of the library.
-     * @return the manifets for that library or `false` should that library not be available.
+     * @return the manifest for that library or `false` should that library not be available.
      */
     public static function fetch_library(string $name) {
-        static $cache = [];
-
-        if (isset($cache[$name])) {
-            return $cache[$name];
+        if (isset(self::$librarycache[$name])) {
+            return self::$librarycache[$name];
         }
 
         // Confirm that this is a library name and not an attempt to explore the filesystem.
@@ -444,20 +514,20 @@ class stack_cas_contrib_library_tools {
             throw new stack_exception('stack_cas_contrib_library_tools: bad libraryname ' . $name);
         }
 
-        // First try local: each library has its own folder in `stack/contribsrc/`,
-        // holding its sources and its generated manifest.
-        $filename = self::contribsrc_dir() . '/' . $name . '/' . $name . '.stacklib';
-        $contents = is_readable($filename) ? file_get_contents($filename) : false;
-        if ($contents !== false) {
-            $cache[$name] = json_decode($contents, true);
-            return $cache[$name];
-        } else {
-            $cache[$name] = false;
-
-            // TODO: try fetching from github?
+        switch (self::manifest_status($name)) {
+            case 'nofolder':
+                // TODO: try fetching from github?
+                self::$librarycache[$name] = false;
+                break;
+            case 'current':
+                $filename = self::contribsrc_dir() . '/' . $name . '/' . $name . '.stacklib';
+                self::$librarycache[$name] = json_decode(file_get_contents($filename), true);
+                break;
+            default:
+                // Missing or stale: build from the sources.
+                self::$librarycache[$name] = self::build_manifest(self::library_files($name));
         }
-
-        return $cache[$name];
+        return self::$librarycache[$name];
     }
 
     /**
@@ -872,7 +942,7 @@ class stack_cas_contrib_library_tools {
      * @return string the absolute path, without a trailing slash.
      */
     public static function contribsrc_dir(): string {
-        return dirname(__DIR__) . '/contribsrc';
+        return self::$contribsrcoverride ?? dirname(__DIR__) . '/contribsrc';
     }
 
     /**
@@ -914,12 +984,20 @@ class stack_cas_contrib_library_tools {
         if (!is_dir($dir)) {
             throw new stack_exception('stack_cas_contrib_library_tools: no library folder ' . $dir);
         }
-        $root = self::stack_root() . '/';
+        $root = realpath(self::stack_root());
         $real = realpath($dir);
-        if ($real === false || strpos($real . '/', realpath($root) . '/') !== 0) {
+        if ($real === false) {
+            throw new stack_exception('stack_cas_contrib_library_tools: no library folder ' . $dir);
+        }
+        $override = self::$contribsrcoverride === null ? false : realpath(self::$contribsrcoverride);
+        if (strpos($real . '/', $root . '/') === 0) {
+            $rel = substr($real, strlen($root) + 1);
+        } else if ($override !== false && strpos($real . '/', $override . '/') === 0) {
+            // A unit test's folder, set with set_contribsrc_dir(): paths from the folder's name.
+            $rel = basename($real);
+        } else {
             throw new stack_exception('stack_cas_contrib_library_tools: library folder outside STACK ' . $dir);
         }
-        $rel = substr($real, strlen(realpath($root)) + 1);
 
         $code = [];
         $tests = [];

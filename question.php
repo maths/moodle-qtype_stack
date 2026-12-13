@@ -28,6 +28,7 @@ require_once(__DIR__ . '/stack/input/factory.class.php');
 require_once(__DIR__ . '/stack/cas/keyval.class.php');
 require_once(__DIR__ . '/stack/cas/castext2/castext2_evaluatable.class.php');
 require_once(__DIR__ . '/stack/cas/cassecurity.class.php');
+require_once(__DIR__ . '/stack/cas/contriblibrarytools.class.php');
 
 global $CFG;
 if (!isset($CFG->stackapi)) {
@@ -2194,6 +2195,17 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             $warnings[] = stack_string_error('studentreadablevariables', ['names' => implode(', ', $readable)]);
         }
 
+        // 5a. Libraries built from their sources when the question compiles.
+        // `stack_require` builds a library whose manifest is missing or older than its sources.
+        // That is expected while a library is being developed, but slower, and a release
+        // should never need it. A warning, not an error: the question works.
+        foreach ($this->get_cached('requires-libs') ?? [] as $lib) {
+            $status = stack_cas_contrib_library_tools::manifest_status($lib);
+            if ($status === 'missing' || $status === 'stale') {
+                $warnings[] = stack_string_error('stackrequirebuiltfromsource', ['lib' => $lib]);
+            }
+        }
+
         // 6. Language warning checks.
         // Put language warning checks last (see guard clause below).
         // Check multi-language versions all have the same languages.
@@ -2470,6 +2482,8 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             if (isset($c['includes'])) {
                 $cc['includes']['keyval'] = $c['includes'];
             }
+            // The libraries `stack_require` loads from, so that their manifests can be checked.
+            $cc['requires-libs'] = $c['requires-libs'] ?? [];
         }
 
         // Collect the language codes in use. For our purposes the question-text
@@ -2485,6 +2499,8 @@ class qtype_stack_question extends question_graded_automatically_with_countback
                 break;
             }
         }
+        // Always set, even with no question variables: a missing key makes get_cached() recompile.
+        $cc['requires-libs'] = $cc['requires-libs'] ?? [];
         $cc['required'] = [];
         $cc['prt-preamble'] = [];
         $cc['prt-contextvariables'] = [];
@@ -2507,6 +2523,12 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             $cc['prt-definition'][$name] = $r['def'];
             $cc['prt-trace'][$name] = $r['trace'];
             $units = $units || $r['units'];
+            if (isset($r['requires-libs'])) {
+                $cc['requires-libs'] = array_values(array_unique(array_merge(
+                    $cc['requires-libs'] ?? [],
+                    $r['requires-libs']
+                )));
+            }
             if (isset($r['includes'])) {
                 if (!isset($cc['includes'])) {
                     $cc['includes'] = $r['includes'];

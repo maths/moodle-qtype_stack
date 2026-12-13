@@ -475,9 +475,16 @@ class maxima_parser_utils {
                                 // Now the libnames were already converted and initial manifests retrieved,
                                 // so now we try to collect items from them.
                                 try {
-                                    list($morecode, $preamble, $moreloads) = stack_cas_contrib_library_tools::fetch_requirements(
+                                    $fetched = stack_cas_contrib_library_tools::fetch_requirements(
                                         $lib->value, $root->position['requires-manifests'], $ids, $loaded
                                     );
+                                    if (count($fetched) === 1) {
+                                        // A failure is returned as a message, not thrown.
+                                        $node->name->value = 'failed_stack_require';
+                                        $errors[] = 'stack_require: error ' . $fetched[0];
+                                        return true;
+                                    }
+                                    list($morecode, $preamble, $moreloads) = $fetched;
                                     $loaded = array_merge($loaded, $moreloads);
                                     $srccode .= $morecode . $preamble;
                                 } catch (stack_exception $e) {
@@ -494,11 +501,21 @@ class maxima_parser_utils {
                                 // Simply remove the include statement and inject the parsed ones
                                 // in its place, tag the statements with a source detail to help error tracking.
                                 $replacement = [];
+                                // The named libraries this statement loaded from, its own and those
+                                // they require, so that `validate_warnings()` can check their manifests.
+                                $libs = [];
+                                foreach (array_keys($loaded) as $key) {
+                                    $libname = explode('/', $key, 2)[0];
+                                    if (preg_match('/^[a-zA-Z0-9_]+$/', $libname)) {
+                                        $libs[$libname] = $libname;
+                                    }
+                                }
                                 foreach ($node->parentnode->parentnode->items as $i) {
                                     if ($i === $node->parentnode) {
                                         foreach ($src->items as $item) {
                                             $item->position['included-from'] = 'inclusion #' . $includecount;
                                             $item->position['included-src'] = $node->toString();
+                                            $item->position['required-libs'] = array_values($libs);
                                             $item->parentnode = $node->parentnode->parentnode;
                                             $replacement[] = $item;
                                         }

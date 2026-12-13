@@ -574,4 +574,108 @@ final class stack_require_test extends qtype_stack_testcase {
         ]);
         $this->assertEquals(['unrest_g'], $manifest['tests'][0]['unresolved']);
     }
+
+    /**
+     * Makes a library in a temporary folder used in place of `stack/contribsrc/`.
+     * @param array $files file name => content, in the library's folder.
+     * @param bool $manifest whether to build and write its manifest.
+     * @return string the library's folder.
+     */
+    private function make_temporary_library(string $name, array $files, bool $manifest): string {
+        $root = make_request_directory();
+        mkdir($root . '/' . $name);
+        foreach ($files as $file => $content) {
+            file_put_contents($root . '/' . $name . '/' . $file, $content);
+        }
+        stack_cas_contrib_library_tools::set_contribsrc_dir($root);
+        if ($manifest) {
+            $built = stack_cas_contrib_library_tools::build_manifest(
+                stack_cas_contrib_library_tools::library_files($name));
+            file_put_contents($root . '/' . $name . '/' . $name . '.stacklib',
+                stack_cas_contrib_library_tools::manifest_json($built));
+            // Forget what was read while building.
+            stack_cas_contrib_library_tools::set_contribsrc_dir($root);
+        }
+        return $root . '/' . $name;
+    }
+
+    /**
+     * A question requiring a library: its warnings.
+     * @param string $questionvariables
+     * @return string the warnings, joined.
+     */
+    private function question_warnings(string $questionvariables): string {
+        $q = \test_question_maker::make_question('stack', 'test0');
+        $q->questionvariables = $questionvariables;
+        return implode(' ', $q->validate_warnings());
+    }
+
+    /**
+     * Fresh, missing and stale manifests: the status, that the library loads either
+     * way, and the warning when it is built from its sources.
+     */
+    public function test_manifest_status_and_fallback(): void {
+        $this->resetAfterTest();
+        $qv = 'stack_require("tmplib", ["tmplib_f"]); a:tmplib_f(2);';
+        $warning = 'Library "tmplib" has no up-to-date manifest';
+        $files = ['tmplib.mac' => "tmplib_f(x):=x+1;\n"];
+
+        // Fresh: the manifest is used, no warning.
+        $dir = $this->make_temporary_library('tmplib', $files, true);
+        $this->assertEquals('current', stack_cas_contrib_library_tools::manifest_status('tmplib'));
+        $kv = new stack_cas_keyval($qv);
+        $this->assertTrue($kv->get_valid(), implode(', ', $kv->get_errors()));
+        $this->assertStringNotContainsString($warning, $this->question_warnings($qv));
+
+        // Stale: one source edited after the build.
+        file_put_contents($dir . '/tmplib.mac', "tmplib_f(x):=x+2;\n");
+        stack_cas_contrib_library_tools::set_contribsrc_dir(dirname($dir));
+        $this->assertEquals('stale', stack_cas_contrib_library_tools::manifest_status('tmplib'));
+        $manifest = stack_cas_contrib_library_tools::fetch_library('tmplib');
+        $this->assertStringContainsString('x+2', $manifest['contents']['tmplib_f']['code']);
+        $this->assertStringContainsString($warning, $this->question_warnings($qv));
+
+        // Stale: a source file added after the build.
+        file_put_contents($dir . '/tmplib.mac', "tmplib_f(x):=x+1;\n");
+        file_put_contents($dir . '/tmplib_extra.mac', "tmplib_g(x):=x;\n");
+        stack_cas_contrib_library_tools::set_contribsrc_dir(dirname($dir));
+        $this->assertEquals('stale', stack_cas_contrib_library_tools::manifest_status('tmplib'));
+
+        // Missing: built from the sources.
+        unlink($dir . '/tmplib.stacklib');
+        stack_cas_contrib_library_tools::set_contribsrc_dir(dirname($dir));
+        $this->assertEquals('missing', stack_cas_contrib_library_tools::manifest_status('tmplib'));
+        $kv = new stack_cas_keyval($qv);
+        $this->assertTrue($kv->get_valid(), implode(', ', $kv->get_errors()));
+        $this->assertStringContainsString($warning, $this->question_warnings($qv));
+
+        // No folder at all.
+        $this->assertEquals('nofolder', stack_cas_contrib_library_tools::manifest_status('nosuchlib'));
+        $this->assertFalse(stack_cas_contrib_library_tools::fetch_library('nosuchlib'));
+
+        stack_cas_contrib_library_tools::set_contribsrc_dir(null);
+    }
+
+    /**
+     * A library that cannot be built from its sources is an error, not a warning, and
+     * so is a library or an item that does not exist.
+     */
+    public function test_failed_build_is_an_error(): void {
+        $this->make_temporary_library('tmpbad', ['tmpbad.mac' => "tmpbad_f(x):=x+;\n"], false);
+        $kv = new stack_cas_keyval('stack_require("tmpbad", ["tmpbad_f"]);');
+        $this->assertFalse($kv->get_valid());
+        $this->assertStringContainsString('stack_require: error', implode(', ', $kv->get_errors()));
+
+        $kv = new stack_cas_keyval('stack_require("nosuchlib", ["f"]);');
+        $this->assertFalse($kv->get_valid());
+        $this->assertStringContainsString('Failed to load library nosuchlib', implode(', ', $kv->get_errors()));
+
+        $this->make_temporary_library('tmpgood', ['tmpgood.mac' => "tmpgood_f(x):=x;\n"], true);
+        $kv = new stack_cas_keyval('stack_require("tmpgood", ["tmpgood_nosuch"]);');
+        $this->assertFalse($kv->get_valid());
+        $this->assertStringContainsString('Failed to find requirement from library tmpgood/tmpgood_nosuch',
+            implode(', ', $kv->get_errors()));
+
+        stack_cas_contrib_library_tools::set_contribsrc_dir(null);
+    }
 }

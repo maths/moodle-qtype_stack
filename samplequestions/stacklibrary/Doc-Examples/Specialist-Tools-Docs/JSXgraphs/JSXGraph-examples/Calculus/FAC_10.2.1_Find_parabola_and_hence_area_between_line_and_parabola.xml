@@ -13,7 +13,7 @@
   JXG.Options.axis.ticks.insertTicks = false;
   JXG.Options.axis.ticks.ticksDistance = 200;
   JXG.Options.text.fontSize = 16; 
-  var board = JXG.JSXGraph.initBoard(divid, {boundingbox: {#BB#}, axis: true, showCopyright: false, showNavigation:false});
+  var board = JXG.JSXGraph.initBoard(divid, {title: 'Graph of a parabola and a line', boundingbox: {#BB#}, axis: true, showCopyright: false, showNavigation:false});
   var f = board.jc.snippet('{#quad#}', true, 'x', true);
   var plotf = board.create('functiongraph', [f,{#BB[1]#},{#BB[3]#}],{strokeColor:'#003399',strokeWidth:2});
   var g = board.jc.snippet('{#line#}', true, 'x', true);

@@ -10,7 +10,7 @@
 the order of integration is changed, the volume remains unaltered.<p>
 
 [[jsxgraph  width="400px" height="300px"  ]]
-      const board = JXG.JSXGraph.initBoard('jxgbox', {
+      const board = JXG.JSXGraph.initBoard('jxgbox', {title: 'Triangular prism', 
             boundingbox: [-5, 5, 5, -5],
             axis: false,
             showNavigation: false

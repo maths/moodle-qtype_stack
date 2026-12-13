@@ -37,6 +37,7 @@ class stack_freetext_input extends stack_string_input {
         'hideanswer' => false,
         'allowempty' => false,
         'validator' => false,
+        'feedback' => false,
         'align' => 'left',
         'monospace' => false,
         'manualgraded' => true,

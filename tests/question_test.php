@@ -24,6 +24,7 @@ use question_attempt_step;
 use question_state;
 use qbehaviour_adaptivemultipart_part_result;
 use question_classified_response;
+use stack_input_factory;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -262,6 +263,55 @@ final class question_test extends qtype_stack_testcase {
         $this->assertEquals($expected, $partscores);
     }
 
+    public function test_get_input_state_reuses_validation_across_responses(): void {
+
+        $q = $this->get_test_stack_question('test3');
+        $q->start_attempt(new question_attempt_step(), 4);
+
+        $previous = ['ans1' => 'x^3', 'ans1_val' => 'x^3', 'ans2' => 'x^4', 'ans3' => 'x'];
+        $current = ['ans1' => 'x^3', 'ans1_val' => 'x^3', 'ans2' => 'x^5', 'ans3' => 'x'];
+
+        // Grading switches between the previous and the current response for each PRT.
+        $first = $q->get_input_state('ans1', $previous);
+        $this->assertSame($first, $q->get_input_state('ans1', $current));
+        $this->assertSame($first, $q->get_input_state('ans1', $previous));
+
+        // A change to the input's own fields is validated again.
+        $changed = $q->get_input_state('ans1', ['ans1' => 'x^5', 'ans1_val' => 'x^3'] + $current);
+        $this->assertNotSame($first, $changed);
+        $this->assertEquals('x^5', $changed->contentsmodified);
+
+        $old = $q->get_input_state('ans2', $previous);
+        $new = $q->get_input_state('ans2', $current);
+        $this->assertNotSame($old, $new);
+        $this->assertEquals('x^4', $old->contentsmodified);
+        $this->assertEquals('x^5', $new->contentsmodified);
+
+        // The validation web service passes the raw value of one input, which is not an array of fields.
+        $raw = $q->get_input_state('ans1', 'x^3', true);
+        $this->assertEquals(\stack_input::VALID, $raw->status);
+        $this->assertEquals('x^3', $raw->contentsmodified);
+    }
+
+    public function test_get_prt_result_reuses_evaluation_across_responses(): void {
+
+        $q = $this->get_test_stack_question('test3');
+        $q->start_attempt(new question_attempt_step(), 4);
+
+        $previous = ['ans1' => 'x^3', 'ans1_val' => 'x^3', 'ans2' => 'x^4', 'ans2_val' => 'x^4',
+            'ans3' => 'x', 'ans3_val' => 'x', 'ans4' => 'true'];
+        $current = ['ans3' => 'x^2', 'ans3_val' => 'x^2'] + $previous;
+
+        $first = $q->get_prt_result('odd', $previous, false);
+        $this->assertEquals(1, $first->get_score());
+        $q->get_prt_result('odd', $current, false);
+        $this->assertSame($first, $q->get_prt_result('odd', $previous, false));
+        $this->assertNotSame(
+            $q->get_prt_result('oddeven', $previous, false),
+            $q->get_prt_result('oddeven', $current, false)
+        );
+    }
+
     public function test_classify_response_test0(): void {
 
         $q = test_question_maker::make_question('stack', 'test0');
@@ -306,6 +356,46 @@ final class question_test extends qtype_stack_testcase {
         $this->assertEquals($expected, $q->get_question_session_keyval_representation());
     }
 
+    public function test_validate_warnings_student_readable_variables(): void {
+
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questionvariables = "stack_reset_vars(true);\na:1+1;\nnu:rand([2,3,5]);\nmu:3*nu;";
+        $expected = stack_string_error('studentreadablevariables', ['names' => 'mu, nu']);
+
+        $this->assertContains($expected, $q->validate_warnings());
+    }
+
+    public function test_validate_warnings_no_student_readable_variables(): void {
+
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questionvariables = "stack_reset_vars(true);\na:1+1;\nnu1:rand([2,3,5]);";
+        $warnings = implode(' ', $q->validate_warnings());
+
+        $this->assertStringNotContainsString('students are permitted to type', $warnings);
+    }
+
+    public function test_validate_warnings_block_local_student_readable_variables(): void {
+
+        // A block local, with or without an initial value, is not visible to students.
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questionvariables = "stack_reset_vars(true);\na:block([nu:2,mu],mu:nu+1,mu);\n" .
+            "f(x):=block([scalarmatrixp:false],x . x);";
+        $warnings = implode(' ', $q->validate_warnings());
+
+        $this->assertStringNotContainsString('students are permitted to type', $warnings);
+    }
+
+    public function test_validate_warnings_loop_student_readable_variables(): void {
+
+        // The control variable of a loop is local to the loop, so it is not visible to students.
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questionvariables = "stack_reset_vars(true);\nss:0;\nfor i:1 thru 3 do ss:ss+i;\n" .
+            "for nu in [1,2] do ss:ss+nu;";
+        $warnings = implode(' ', $q->validate_warnings());
+
+        $this->assertStringNotContainsString('students are permitted to type', $warnings);
+    }
+
     public function test_question_addrow(): void {
 
         $q = test_question_maker::make_question('stack', 'addrow');
@@ -326,5 +416,195 @@ final class question_test extends qtype_stack_testcase {
             . 'which is not supported after STACK version 4.2.  Please edit this question.';
 
             $this->assertEquals($expected, $q->validate_against_stackversion(context_system::instance()));
+    }
+
+    public function test_question_addrow_new_stamp(): void {
+
+        // The addrow check is date specific: a question last edited after 2018060601 may use addrow.
+        $q = test_question_maker::make_question('stack', 'addrow');
+        $q->stackversion = '2018060601';
+        $expected = 'This question uses texdecorate in the Question variables, which changed in STACK version ' .
+             '2018080600 and is no longer supported.';
+
+        $this->assertEquals($expected, $q->validate_against_stackversion(context_system::instance()));
+    }
+
+    public function test_question_addrow_missing_stamp(): void {
+
+        // A missing stamp is an error, and counts as older than every version.
+        $q = test_question_maker::make_question('stack', 'addrow');
+        $q->stackversion = null;
+        $errors = $q->validate_against_stackversion(context_system::instance());
+        $this->assertStringStartsWith('This question does not have a valid STACK version number (found "").', $errors);
+        $this->assertStringContainsString('This question uses addrow in the Question variables', $errors);
+    }
+
+    /**
+     * Code which tests for the vector operators c or r, and whether the upgrade check flags it.
+     *
+     * @return array[] code for a question which includes a linear algebra library, and whether it is flagged.
+     */
+    public static function vector_alias_upgrade_cases(): array {
+        return [
+            'safe_op string' => ['ok(v):=is(safe_op(v) = "c");', true],
+            'safe_op string, row' => ['ok(v):=is(safe_op(v)="r");', true],
+            'safe_op not equal' => ['bad(v):=is(safe_op(v) # "c");', true],
+            'op name' => ['ok(v):=is(op(v) = c);', true],
+            'op name, nested' => ['ok(L):=every(lambda([v], is(op(first(v)) = c)), L);', true],
+            'op name, reversed' => ['ok(v):=is(r = op(v));', true],
+            'operatorp' => ['ok(v):=operatorp(v, c);', true],
+            'operatorp, list' => ['ok(v):=operatorp(v, [c, r]);', true],
+            'get_ops' => ['ok(v):=member(c, get_ops(v));', true],
+            'column_vector' => ['ok(v):=is(safe_op(v) = "column_vector");', false],
+            'constant c' => ['p:a*x^2+b*x+c;q:subst(c=1, p);', false],
+            'vector constructor' => ['ta:{c(1,2),c(3,4)};', false],
+            'other operator' => ['ok(v):=is(op(v) = cos);', false],
+            'string with c' => ['msg:"Enter c(1,2)";', false],
+        ];
+    }
+
+    /**
+     * @dataProvider vector_alias_upgrade_cases
+     * @param string $code question variables, after the library is included.
+     * @param bool $flagged whether the upgrade check should flag the question variables.
+     */
+    public function test_question_vector_alias_upgrade(string $code, bool $flagged): void {
+
+        $expected = 'This question appears to test for the vector operator c or r, in the Question variables.';
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questionvariables = 'stack_include("contribl://vectorspaces.mac");' . "\n" . $code;
+        $errors = $q->validate_against_stackversion(context_system::instance());
+        if ($flagged) {
+            $this->assertStringContainsString($expected, $errors);
+        } else {
+            $this->assertEquals('', $errors);
+        }
+
+        // The check is date specific: questions last edited with STACK 2026111800 or later are not flagged.
+        $q->stackversion = '2026111800';
+        $this->assertEquals('', $q->validate_against_stackversion(context_system::instance()));
+    }
+
+    public function test_question_vector_alias_upgrade_needs_library(): void {
+
+        // Without the linear algebra functions, c(...) stays c(...), so tests for c still work.
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questionvariables = 'ok(v):=is(safe_op(v) = "c");';
+        $this->assertEquals('', $q->validate_against_stackversion(context_system::instance()));
+
+        // Calling stack_linear_algebra_declare directly has the same effect as including a library.
+        $q->questionvariables = 'stack_linear_algebra_declare(true);' . "\n" . 'ok(v):=is(safe_op(v) = "c");';
+        $this->assertStringContainsString('test for the vector operator c or r, in the Question variables.',
+            $q->validate_against_stackversion(context_system::instance()));
+    }
+
+    public function test_question_vector_alias_upgrade_prt(): void {
+
+        // A PRT node which compares the operator of an answer with c, in a question which uses a library.
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questionvariables = 'stack_include("contribl://matrix.mac");';
+        $nodes = $q->prts['firsttree']->get_nodes();
+        $nodes[0]->sans = 'safe_op(ans1)';
+        $nodes[0]->tans = 'c';
+        $q->prts['firsttree']->set_nodes($nodes);
+        $this->assertStringContainsString('test for the vector operator c or r, in the TAns (firsttree-1).',
+            $q->validate_against_stackversion(context_system::instance()));
+
+        // The same node, with the answer string "c", is flagged by the field check.
+        $nodes[0]->tans = '"c"';
+        $q->prts['firsttree']->set_nodes($nodes);
+        $this->assertStringContainsString('test for the vector operator c or r, in the TAns (firsttree-1).',
+            $q->validate_against_stackversion(context_system::instance()));
+    }
+
+    public function test_question_bad_stamp(): void {
+
+        $q = test_question_maker::make_question('stack', 'test2');
+        $this->assertEquals('', $q->validate_against_stackversion(context_system::instance()));
+
+        foreach (['', ' ', '4.13.1', 'v2026080600'] as $stamp) {
+            $q->stackversion = $stamp;
+            $this->assertStringStartsWith(
+                'This question does not have a valid STACK version number',
+                $q->validate_against_stackversion(context_system::instance())
+            );
+        }
+    }
+
+    public function test_question_addrow_other_fields(): void {
+
+        // The fixture uses addrow in the feedback variables.  Add it to a node's TAns and an input's teacher answer.
+        $q = test_question_maker::make_question('stack', 'addrow');
+        $q->questionvariables = 'm:matrix([1,2],[3,4]);';
+        $nodes = $q->prts['firsttree']->get_nodes();
+        $nodes[0]->tans = 'addrow(m,1,1,1)';
+        $q->prts['firsttree']->set_nodes($nodes);
+        $q->inputs['ans1'] = stack_input_factory::make('algebraic', 'ans1', 'addrow(m,1,1,1)');
+        $expected = '';
+        foreach (['Feedback variables (firsttree)', 'TAns (firsttree-1)', 'Teacher answer (ans1)'] as $field) {
+            $expected .= 'This question uses addrow in the ' . $field . ', which changed in STACK version ' .
+                '2018060601 and is no longer supported. An alternative is rowadd. ';
+        }
+        $expected = trim($expected);
+
+        $this->assertEquals($expected, $q->validate_against_stackversion(context_system::instance()));
+    }
+
+    public function test_question_logbase_whole_name(): void {
+
+        $q = test_question_maker::make_question('stack', 'test2');
+        $q->questionvariables = 'p:lg(27,3);q:ev(p,lg=logbasesimp);';
+        $this->assertEquals('', $q->validate_against_stackversion(context_system::instance()));
+
+        $q->questionvariables = 'p:logbase(27,3);';
+        $expected = 'This question uses logbase in the Question variables, which changed in STACK version ' .
+             '2019031300 and is no longer supported. An alternative is lg.';
+        $this->assertEquals($expected, $q->validate_against_stackversion(context_system::instance()));
+    }
+
+    public function test_question_logbase_castext(): void {
+
+        // In CAS text only the CAS code is checked, not prose or comments.
+        $q = test_question_maker::make_question('stack', 'test2');
+        $q->generalfeedback = '<p>We used to write logbase, now we write lg.</p>[[comment]]logbase(27,3)[[/comment]]';
+        $this->assertEquals('', $q->validate_against_stackversion(context_system::instance()));
+
+        $expected = 'This question uses logbase in the General feedback, which changed in STACK version ' .
+             '2019031300 and is no longer supported. An alternative is lg.';
+        $q->generalfeedback = '<p>So \\(\\log_3(27) = {@logbase(27,3)@}\\).</p>';
+        $this->assertEquals($expected, $q->validate_against_stackversion(context_system::instance()));
+
+        $q->generalfeedback = '[[if test="is(logbase(27,3)=3)"]]<p>Yes.</p>[[/if]]';
+        $this->assertEquals($expected, $q->validate_against_stackversion(context_system::instance()));
+    }
+
+    public function test_question_newer_stamp(): void {
+
+        $q = test_question_maker::make_question('stack', 'test2');
+        $q->stackversion = (string) ((int) get_config('qtype_stack', 'version') + 1);
+        $this->assertEquals('', $q->validate_against_stackversion(context_system::instance()));
+        $this->assertStringNotContainsString(
+            'which is newer than the version of STACK on this site',
+            $q->validate_for_bulk(context_system::instance())
+        );
+        $this->assertStringContainsString(
+            'which is newer than the version of STACK on this site',
+            $q->validate_stackversion_newer()
+        );
+
+        $q->stackversion = get_config('qtype_stack', 'version');
+        $this->assertEquals('', $q->validate_stackversion_newer());
+    }
+
+    public function test_random_variants_check(): void {
+        // This test decides both whether a question can be deployed and whether its note may be empty.
+        $this->assertTrue((bool) qtype_stack_question::random_variants_check('a:rand(5);'));
+        $this->assertTrue((bool) qtype_stack_question::random_variants_check('a:rand_with_prohib(-3,3,[0]);'));
+        $this->assertTrue((bool) qtype_stack_question::random_variants_check('p:random_permutation([1,2,3]);'));
+        $this->assertTrue((bool) qtype_stack_question::random_variants_check('[ta,mc]:multiselqn(L,2,[1]);'));
+        $this->assertTrue((bool) qtype_stack_question::random_variants_check('s:stack_seed;'));
+        $this->assertFalse((bool) qtype_stack_question::random_variants_check('a:5;'));
+        // A word that merely contains "rand" is not a random function.
+        $this->assertFalse((bool) qtype_stack_question::random_variants_check('operand:x+1;'));
     }
 }

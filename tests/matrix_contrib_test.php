@@ -106,6 +106,11 @@ final class matrix_contrib_test extends \qtype_stack_testcase {
         $nodes[0]->answertest = 'AlgEquiv';
         $question->prts['firsttree']->set_nodes($nodes);
         $this->assertEquals('', $question->validate_against_stackversion(\context_system::instance()));
+        // The library's block locals, such as block([..., scalarmatrixp:false], ...), are not the question's variables.
+        $keyval = new \stack_cas_keyval($question->questionvariables, new \stack_options(), 123);
+        $this->assertTrue($keyval->get_valid());
+        $this->assertArrayNotHasKey('scalarmatrixp', $keyval->get_variable_usage()['write']);
+        $this->assertStringNotContainsString('students are permitted to type', implode(' ', $question->validate_warnings()));
         $question->start_attempt(new \question_attempt_step(), 1);
         foreach (['matrix([1,0,3],[0,1,4])' => 1, 'matrix([1,0,3],[0,2,4])' => 0] as $answer => $score) {
             $response = $question->inputs['ans1']->maxima_to_response_array($answer);

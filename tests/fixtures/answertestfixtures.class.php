@@ -279,7 +279,7 @@ class stack_answertest_test_data {
         ],
         [
             'AlgEquiv', '', 'sin([1/8,1/6, 1/4, 1/3, 1/2, 1]*%pi)', '[sqrt(2-sqrt(2))/2,1/2,1/sqrt(2),sqrt(3)/2,1,0]',
-            -3, '(ATList_wrongentries 1).', '', '',
+            1, '', '', '',
         ],
         [
             'AlgEquiv', '', 'trigeval(sin([1/8,1/6, 1/4, 1/3, 1/2, 1]*%pi))', '[sqrt(2-sqrt(2))/2,1/2,1/sqrt(2),sqrt(3)/2,1,0]',
@@ -313,8 +313,12 @@ class stack_answertest_test_data {
         ['AlgEquiv', '', '[1,2,4]', '[1,2,3]', 0, '(ATList_wrongentries 3).', ''],
         ['AlgEquiv', '', '[1,x>2]', '[1,2<x]', 1, '', ''],
         [
-            'AlgEquiv', '', '[1,2,[2-x<0,{1,2,2,2, 1,3}]]', '[1,2,[2-x<0,{1,2}]]', 0,
-            '(ATList_wrongentries 3: (ATList_wrongentries 2: ATSet_wrongsz)).', '',
+            'AlgEquiv', '', '[1,2,[2-x<0,{1,2,2,2,1,3}]]', '[1,2,[2-x<0,{1,2}]]', 0,
+            '(ATList_wrongentries 3: (ATList_wrongentries 2: ATSet_wrongentries)).', '',
+        ],
+        [
+            'AlgEquiv', '', '[1,2,[2-x<0,{1,2,2,2,1,3}]]', '[1,2,[2-x<0,{1,2,3}]]', 1,
+            '', '',
         ],
         [
             'AlgEquiv', '', '[(k+8)/(k^2+4*k-12),-(2*k+6)/(k^2+4*k-12)]', '[(k+8)/(k^2+4*k-12),-(2*k+6)/(k^2+4*k-12)]',
@@ -341,6 +345,14 @@ class stack_answertest_test_data {
         ['AlgEquiv', '', 'x', '{1,2,3}', 0, 'ATAlgEquiv_SA_not_set.', 'Sets'],
         ['AlgEquiv', '', 'co(1,2)', '{1,2,3}', 0, 'ATAlgEquiv_SA_not_set.', ''],
         ['AlgEquiv', '', '{1,2}', '{1,2,3}', 0, 'ATSet_wrongsz.', ''],
+        ['AlgEquiv', '', '{5, -3, 5*(1+i)-5*i}', '{5, -3}', 1, '', ''],
+        // Two forms of one element are equivalent to a set with that one element.
+        ['AlgEquiv', '', '{5,5*(1+%i)-5*%i}', '{5}', 1, '', ''],
+        ['AlgEquiv', '', '{sqrt(2)+1,1/(sqrt(2)-1)}', '{1+sqrt(2)}', 1, '', ''],
+        ['AlgEquiv', '', '{5,5*(1+%i)-5*%i}', '{5,-3}', 0, 'ATSet_wrongentries.', ''],
+        ['AlgEquiv', '', '{5,5*(1+%i)-5*%i,7}', '{5,-3}', 0, 'ATSet_wrongentries.', ''],
+        ['AlgEquiv', '', '{}', '{}', 1, '', ''],
+        ['AlgEquiv', '', '{}', '{1}', 0, 'ATSet_wrongsz.', ''],
         ['AlgEquiv', '', '{2/4, 1/3}', '{1/2, 1/3}', 1, '', ''],
         ['AlgEquiv', '', '{A[1],A[2],A[4]}', '{A[1],A[2],A[3]}', 0, 'ATSet_wrongentries.', ''],
         ['AlgEquiv', '', '{A[1],A[2],A[3]}', '{A[1],A[2],A[3]}', 1, '', ''],
@@ -350,15 +362,10 @@ class stack_answertest_test_data {
         ['AlgEquiv', '', '{x-1=0,x>1 and 5>x}', '{x>1 and x<5,x=2}', 0, 'ATSet_wrongentries.', ''],
         ['AlgEquiv', '', '{x-1=0,x>1 and 5>x}', '{x>1 and x<3,x=1}', 0, 'ATSet_wrongentries.', ''],
         [
-            'AlgEquiv', '', '{-sqrt(2)/sqrt(3)}', '{-2/sqrt(6)}', -3, 'ATSet_wrongentries.',
-            'Equivalence for elements of sets is different from expressions: see docs.',
+            'AlgEquiv', '', '{-sqrt(2)/sqrt(3)}', '{-2/sqrt(6)}', 1, '',
+            'Elements of sets which are expressions are compared with algebraic_equivalence: see docs.',
         ],
-        [
-            'AlgEquiv', '', '{[-sqrt(2)/sqrt(3),0],[2/sqrt(6),0]}', '{[2/sqrt(6),0],[-2/sqrt(6),0]}', -3,
-            'ATSet_wrongentries.', '',
-        ],
-        // Without sets the following examples should be equal.
-        ['AlgEquiv', '', '{5/4*%e^(%i*%pi/6)}', '{5*sqrt(3)/8+5/8*%i}', -3, 'ATSet_wrongentries.', ''],
+        ['AlgEquiv', '', '{5/4*%e^(%i*%pi/6)}', '{5*sqrt(3)/8+5/8*%i}', 1, '', ''],
         ['AlgEquiv', '', 'map(expand,{5/4*%e^(%i*%pi/6)})', '{5*sqrt(3)/8+5/8*%i}', 1, '', ''],
         ['AlgEquiv', '', 'ratsimp({5/4*%e^(%i*%pi/6)})', 'ratsimp({5*sqrt(3)/8+5/8*%i})', 1, '', ''],
 
@@ -374,13 +381,24 @@ class stack_answertest_test_data {
             'AlgEquiv', '', 'ev(radcan((n+1)^((n+2)/(n+1))/(n+2)),radexpand:all,simp)',
             'ev(radcan(1/(n+2)*((n+1)^(1/(n+1)))^(n+2)),radexpand:all,simp)', 1, '', '',
         ],
-        // We don't simplify here.
-        ['AlgEquiv', '', '{(2-2^(5/2))/2,(2^(5/2)+2)/2}', '{1-2^(3/2),2^(3/2)+1}', 0, 'ATSet_wrongentries.', ''],
+        ['AlgEquiv', '', '{(2-2^(5/2))/2,(2^(5/2)+2)/2}', '{1-2^(3/2),2^(3/2)+1}', 1, '', ''],
         ['AlgEquiv', '', 'ev(radcan({(2-2^(5/2))/2,(2^(5/2)+2)/2}),simp)', '{1-2^(3/2),2^(3/2)+1}', 1, '', ''],
-        ['AlgEquiv', '', '{(x-a)^6000}', '{(a-x)^6000}', 0, 'ATSet_wrongentries.', ''],
+        ['AlgEquiv', '', '{(x-a)^6000}', '{(a-x)^6000}', 1, '', ''],
+        ['AlgEquiv', '', '{(x-a)^6000}', '{(a-x)^5999}', 0, 'ATSet_wrongentries.', ''],
+        ['AlgEquiv', '', '{1/2+sqrt(5)/2,1/2-sqrt(5)/2}', '{(1+sqrt(5))/2,(1-sqrt(5))/2}', 1, '', ''],
+        ['AlgEquiv', '', '{2/(sqrt(5)-1),-2/(1+sqrt(5))}', '{(1+sqrt(5))/2,(1-sqrt(5))/2}', 1, '', ''],
+        // Two forms of one element: the sizes match, but the second element of the teacher's set is missing.
+        ['AlgEquiv', '', '{1/2+sqrt(5)/2,(1+sqrt(5))/2}', '{(1+sqrt(5))/2,(1-sqrt(5))/2}', 0, 'ATSet_wrongentries.', ''],
+        ['AlgEquiv', '', '{-4*(1+%i),-4+4*%i,3}', '{-4-4*%i,-4+4*%i,3}', 1, '', ''],
+        ['AlgEquiv', '', '{-4*(1+%i),-4+4*%i,2}', '{-4-4*%i,-4+4*%i,3}', 0, 'ATSet_wrongentries.', ''],
         [
             'AlgEquiv', '', '{(k+8)/(k^2+4*k-12),-(2*k+6)/(k^2+4*k-12)}', '{(k+8)/(k^2+4*k-12),-(2*k+6)/(k^2+4*k-12)}',
             1, '', '',
+        ],
+        // Extra simplification.
+        [
+            'AlgEquiv', '', '{[-sqrt(2)/sqrt(3),0],[2/sqrt(6),0]}', '{[2/sqrt(6),0],[-2/sqrt(6),0]}', -3,
+            'ATSet_wrongentries.', '',
         ],
 
         ['AlgEquiv', '', 'matrix([1,2],[2,3])', 'matrix([1,2],[2,3])', 1, '', 'Matrices'],
@@ -658,10 +676,54 @@ class stack_answertest_test_data {
 
         ['AlgEquiv', '', 'sqrt(12)', '2*sqrt(3)', 1, '', 'Surds'],
         ['AlgEquiv', '', 'sqrt(11+6*sqrt(2))', '3+sqrt(2)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt(2*log(26)+4-2*log(2))', 'sqrt(2*log(13)+4)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt(19+6*sqrt(10))', '3+sqrt(10)', 1, '', ''],
+        ['AlgEquiv', '', '3+sqrt(10)-sqrt(19+6*sqrt(10))', '0', 1, '', ''],
+        ['AlgEquiv', '', '4*sqrt(19+6*sqrt(10))', '4*sqrt(10)+12', 1, '', 'Denestable nested radicals (issue 1966)'],
+        ['AlgEquiv', '', 'sqrt((57+sqrt(3185))/2)', '(sqrt(65)+7)/2', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt((57-sqrt(3185))/2)', '(sqrt(65)-7)/2', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt((42-sqrt(1508))/2)', '(sqrt(29)-sqrt(13))/sqrt(2)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt((41+sqrt(1105))/2)', '(sqrt(65)+sqrt(17))/2', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt((38-sqrt(1440))/2)', '(2*sqrt(5)-3*sqrt(2))/sqrt(2)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt((24-sqrt(512))/2)', '-((2^(3/2)-4)/sqrt(2))', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt((28-sqrt(208))/2)', 'sqrt(13)-1', 1, '', ''],
+        [
+            'AlgEquiv', '', 'sqrt(-(2*sqrt(10)*sqrt(6*sqrt(10)+19))+6*sqrt(10)+29)', '3', 1, '',
+            'Radicals nested three deep (issue 1966)',
+        ],
+        ['AlgEquiv', '', 'sqrt(11+6*sqrt(2+sqrt(19+6*sqrt(10))-sqrt(10)-3))', '3+sqrt(2)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt(2+4*sqrt(19+6*sqrt(10)))', '2+sqrt(10)', -3, '', ''],
+        ['AlgEquiv', '', 'sqrt(2+4*sqrt(19+6*sqrt(10)))-sqrt(10)', '2', -3, '', ''],
+        [
+            'AlgEquiv', '',
+            'sqrt(-(2*sqrt(10)*sqrt(6*sqrt(10)+19))+2^(3/2)*sqrt(6*sqrt(10)+19)-2^(3/2)*sqrt(10)+6*sqrt(10)+31)-sqrt(2)',
+            '3', -3, '', 'sqrtdenest(expand(radcan(sqrtdenest(a)))) gives 3.',
+        ],
+        [
+            'AlgEquiv', '',
+            'sqrtdenest(expand(radcan(sqrtdenest(' .
+                'sqrt(-(2*sqrt(10)*sqrt(6*sqrt(10)+19))+2^(3/2)*sqrt(6*sqrt(10)+19)-2^(3/2)*sqrt(10)+6*sqrt(10)+31)-sqrt(2)' .
+                '))))',
+            '3', 1, '', '',
+        ],
+        ['AlgEquiv', '', 'sqrt(2+4*sqrt(19+6*sqrt(10)))', '3+sqrt(10)', 0, '', ''],
+        ['AlgEquiv', '', '(sqrt(5)+1)/4', 'cos(%pi/5)', 1, '', 'Exact values of trig functions (issue 1966, ntrig)'],
+        ['AlgEquiv', '', '(sqrt(5)-1)/4', 'sin(%pi/10)', 1, '', ''],
+        ['AlgEquiv', '', '(sqrt(5)-1)/4', 'cos(2*%pi/5)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt(10+2*sqrt(5))/4', 'cos(%pi/10)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt(10+2*sqrt(5))/4', 'sin(2*%pi/5)', 1, '', ''],
+        ['AlgEquiv', '', '-(sqrt(5)+1)/4', 'cos(4*%pi/5)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt(10-2*sqrt(5))/4', 'sin(%pi/5)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt(5-2*sqrt(5))', 'tan(%pi/5)', 1, '', ''],
+        ['AlgEquiv', '', '(sqrt(6)+sqrt(2))/4', 'cos(%pi/12)', 1, '', ''],
+        ['AlgEquiv', '', '(sqrt(6)-sqrt(2))/4', 'sin(%pi/12)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt(2+sqrt(3))/2', 'cos(%pi/12)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt(2+sqrt(2))/2', 'cos(%pi/8)', 1, '', ''],
+        ['AlgEquiv', '', '(sqrt(5)-1)/4', 'cos(%pi/5)', 0, '', ''],
+        ['AlgEquiv', '', 'sqrt(5+2*sqrt(5))/(2*sqrt(2))', 'cos(%pi/10)', 0, '', ''],
+        ['AlgEquiv', '', '(sqrt(6)-sqrt(2))/4', 'cos(%pi/12)', 0, '', ''],
         ['AlgEquiv', '', '(19601-13860*sqrt(2))^(7/4)', '(5*sqrt(2)-7)^7', 1, '', ''],
         ['AlgEquiv', '', '(19601-13861*sqrt(2))^(7/4)', '(5*sqrt(2)-7)^7', 0, '', ''],
-        ['AlgEquiv', '', '(19601-13861*sqrt(2))^(7/4)', '(5*sqrt(2)-7)^7', 0, '', ''],
-        ['AlgEquiv', '', 'sqrt(2*log(26)+4-2*log(2))', 'sqrt(2*log(13)+4)', 1, '', ''],
         [
             'AlgEquiv', '', 'sqrt(2)*sqrt(3)+2*(sqrt(2/3))*x-(2/3)*(sqrt(2/3))*x^2+(4/9)*(sqrt(2/3))*x^3',
             '4*sqrt(6)*x^3/27-(2*sqrt(6)*x^2)/9+(2*sqrt(6)*x)/3+sqrt(6)', 1, '', '',
@@ -676,6 +738,10 @@ class stack_answertest_test_data {
             'AlgEquiv', '', 'radcan(trigrat({x = -1/2 + sqrt(1/4 + 4/3), x = (-1/2 - sqrt(1/4 + 4/3))}))',
             'radcan(trigrat({x = (-3 + sqrt(9 + 48))/6, x = (-3 - sqrt(9 + 48))/6}))', 1, '', '',
         ],
+        ['AlgEquiv', '', '(1+sqrt(2))^2', '2*sqrt(2)+3', 1, '', ''],
+        ['AlgEquiv', '', 'sin((1+sqrt(2))^2)', 'sin(2*sqrt(2)+3)', 1, '', ''],
+        ['AlgEquiv', '', 'log((1+sqrt(2))^2)', 'log(2*sqrt(2)+3)', -3, '', ''],
+        ['AlgEquiv', '', 'ratsimp(logcontract(ln((1+sqrt(2))^2)-ln(2*sqrt(2)+3)))', '0', 1, '', ''],
 
         ['AlgEquiv', '', '(n+1)*n!', '(n+1)!', 1, '', 'Factorials and binomials'],
         ['AlgEquiv', '', 'n/n!', '1/(n-1)!', 1, '', ''],
@@ -1499,8 +1565,40 @@ class stack_answertest_test_data {
         ['Sets', '', '{1,2,1}', '{1,2}', 1, 'ATSets_duplicates.', 'Duplicate entries'],
         ['Sets', '', '{1,2,1+1}', '{1,2}', 1, 'ATSets_duplicates.', ''],
         ['Sets', '', '{1,2,1+1}', '{1,2,3}', 0, 'ATSets_duplicates. ATSets_missingentries.', ''],
-        // We accept these are "different" as we can't simplify this without expanding.
-        ['Sets', '', '{(x-a)^6000}', '{(a-x)^6000}', 0, 'ATSets_wrongentries. ATSets_missingentries.', ''],
+        ['Sets', '', '{5, -3, 5*(1+i)-5*i}', '{5, -3}', 1, 'ATSets_duplicates.', ''],
+        ['Sets', '', '{(x-a)^6000}', '{(a-x)^6000}', 1, '', ''],
+        ['Sets', '', '{(x-a)^6000}', '{(a-x)^5999}', 0, 'ATSets_wrongentries. ATSets_missingentries.', ''],
+        ['Sets', '', '{}', '{}', 1, '', ''],
+        ['Sets', '', '{}', '{1}', 0, 'ATSets_missingentries.', ''],
+        ['Sets', '', '{1}', '{}', 0, 'ATSets_wrongentries.', ''],
+        // Elements which are expressions are compared with algebraic_equivalence.
+        ['Sets', '', '{1/2+sqrt(5)/2,1/2-sqrt(5)/2}', '{(1+sqrt(5))/2,(1-sqrt(5))/2}', 1, '', ''],
+        ['Sets', '', '{1/2+sqrt(5)/2,7}', '{(1+sqrt(5))/2,(1-sqrt(5))/2}', 0, 'ATSets_wrongentries. ATSets_missingentries.', ''],
+        ['Sets', '', '{-sqrt(2)/sqrt(3)}', '{-2/sqrt(6)}', 1, '', ''],
+        ['Sets', '', '{x*(x+1),2}', '{x^2+x,2}', 1, '', ''],
+        ['Sets', '', '{%i*(1+%i)}', '{%i-1}', 1, '', ''],
+        ['Sets', '', '{-4*(1+%i),-4+4*%i,3}', '{-4-4*%i,-4+4*%i,3}', 1, '', ''],
+        ['Sets', '', '{-4*(1+%i),-4+4*%i,2}', '{-4-4*%i,-4+4*%i,3}', 0, 'ATSets_wrongentries. ATSets_missingentries.', ''],
+        // Two forms of one element are duplicates, which do not make the answer wrong.
+        ['Sets', '', '{5,5*(1+%i)-5*%i}', '{5}', 1, 'ATSets_duplicates.', ''],
+        ['Sets', '', '{sqrt(2)+1,1/(sqrt(2)-1)}', '{1+sqrt(2)}', 1, 'ATSets_duplicates.', ''],
+        ['Sets', '', '{(x-1)*(x+1),x^2-1,x^2+1}', '{x^2-1,x^2+1}', 1, 'ATSets_duplicates.', ''],
+        ['Sets', '', '{x*(x+1),x^2+x}', '{x^2+x}', 1, 'ATSets_duplicates.', ''],
+        ['Sets', '', '{x>1,x-1>0}', '{x>1}', 1, 'ATSets_duplicates.', ''],
+        ['Sets', '', '{5,5*(1+%i)-5*%i}', '{5,-3}', 0, 'ATSets_duplicates. ATSets_missingentries.', ''],
+        [
+            'Sets', '', '{5,5*(1+%i)-5*%i,7}', '{5,-3}', 0,
+            'ATSets_duplicates. ATSets_wrongentries. ATSets_missingentries.', '',
+        ],
+        [
+            'Sets', '', '{1/2+sqrt(5)/2,(1+sqrt(5))/2}', '{(1+sqrt(5))/2,(1-sqrt(5))/2}', 0,
+            'ATSets_duplicates. ATSets_missingentries.', '',
+        ],
+        // Elements which are not expressions are only compared structurally.
+        ['Sets', '', '{x=1,1/2+sqrt(5)/2}', '{x=1,(1+sqrt(5))/2}', 1, '', ''],
+        ['Sets', '', '{[2/4,1]}', '{[1/2,1]}', 1, '', ''],
+        ['Sets', '', '{[-sqrt(2)/sqrt(3),0]}', '{[-2/sqrt(6),0]}', 0, 'ATSets_wrongentries. ATSets_missingentries.', ''],
+        ['Sets', '', '{x-1=0,x>1 and 5>x}', '{x>1 and x<5,x=2}', 0, 'ATSets_wrongentries. ATSets_missingentries.', ''],
 
         ['Expanded', '', '1/0', '0', -1, 'ATExpanded_STACKERROR_SAns.', ''],
         ['Expanded', '', 'x>2', 'x^2-2*x+1', 0, 'ATExpanded_SA_not_expression.', ''],
@@ -3287,6 +3385,11 @@ class stack_answertest_test_data {
         ['Validator', 'first', '[1,2,3]', 'null', 0, 'ATValidator_res_not_string.', ''],
         ['Validator', 'validate_nofunctions', 'x^2+sin(1)', 'null', 1, '', ''],
         ['Validator', 'validate_nofunctions', 'f(x)', 'null', 0, '', ''],
+        // Further arguments: f(a) means f applied to the student's answer, then a (issue #2013).
+        ['Validator', 'stack_multi_validator([validate_nofunctions])', 'x^2+sin(1)', 'null', 1, '', ''],
+        ['Validator', 'stack_multi_validator([validate_nofunctions])', 'f(x)', 'null', 0, '', ''],
+        ['Validator', 'stack_seq_validator([validate_nofunctions])', 'f(x)', 'null', 0, '', ''],
+        ['Validator', 'validate_nofunctions()', 'x^2+sin(1)', 'null', 1, '', ''],
 
         ];
 

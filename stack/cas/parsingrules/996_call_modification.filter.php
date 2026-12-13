@@ -213,9 +213,9 @@ class stack_ast_filter_996_call_modification implements stack_cas_astfilter {
                     return false;
                 }
                 if ($node->name instanceof MP_Atom && ($node->name->value === 'apply' || isset($mapfuns[$node->name->value]))) {
-                    // @codingStandardsIgnoreStart
+                    // phpcs:disable
                     // In the case of a pattern apply(foo,...) => (%_C(foo),%_C(apply),apply(foo,...)).
-                    // @codingStandardsIgnoreEnd
+                    // phpcs:enable
                     $check = new MP_FunctionCall(new MP_Identifier(self::IDCHECK), [$node->arguments[0]]);
                     if (isset($node->parentnode->items) && $node->parentnode->items[1]->toString() !== $check->toString()) {
                         $node->parentnode->items = array_merge(
@@ -236,9 +236,23 @@ class stack_ast_filter_996_call_modification implements stack_cas_astfilter {
             }
             return true;
         };
-        // @codingStandardsIgnoreStart
-        while (!$ast->callbackRecurse($process)) { }
-        // @codingStandardsIgnoreEnd
+        // A rewrite returns false, and the walk starts again until a walk changes nothing.
+        // A rewrite never reaches beyond the top-level statement it is in, so for a root
+        // the walk restarts at that statement instead of the whole code. Restarting at the
+        // root makes the time grow quadratically with the size of the code (e.g. questions
+        // with large stack_include libraries). The order of the rewrites is the same.
+        if ($ast instanceof MP_Root) {
+            foreach (array_keys($ast->items) as $i) {
+                do {
+                    $item = $ast->items[$i];
+                    $item->parentnode = $ast;
+                } while ($process($item) !== true || $item->callbackRecurse($process) !== true);
+            }
+        } else {
+            // phpcs:disable
+            while (!$ast->callbackRecurse($process)) { }
+            // phpcs:enable
+        }
 
         return $ast;
     }

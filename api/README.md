@@ -55,7 +55,7 @@ The STACK service implemented in this repository provides a stateless REST-API w
 - POST /validate: Validate a user's input
 - POST /download: Serves a file for questions that have download links
 - POST /test: Run a questions tests against all deployed variants
-- POST /diff: Return a YAML dump with the difference between the submitted question and API defaults
+- POST /diff: Return the difference between the submitted question and API defaults, together with the defaults used
 
 ### Render route
 
@@ -108,9 +108,9 @@ The following keys can be contained inside the input configuration options. The 
 - `syntaxHintType`: If the Syntax hint should be displayed as a placeholder, or as initial value. Supported for the types `algebraic, numerical, string, units`
 - `options`: Key-Value Object containing the options for choice like input types. Supportet for the types `checkbox, dropdown, radio`
 - `matrixbrackets`: The desired matrix bracket style. One of `matrixroundbrackets`, `matrixsquarebrackets`, `matrixcurlybrackets`, `matrixbarbrackets`, `matrixnobrackets`. Supported for the types `matrix` and  `varmatrix`
-- `casValueType`: The Maxima constructor returned by a matrix input: `matrix`, `c`, `r`, or `aug_matrix`. Supported for the types `matrix` and `varmatrix`.
-- `blocks`: For a fixed `matrix` input with `casValueType: "aug_matrix"`, an ordered array of blocks, each with `type` (`matrix`, `c`, or `r`) and `columns` (its width). Use the widths to place separators between blocks; `width` and `height` describe the complete grid.
-- `blockTypes`: For a `varmatrix` input with `casValueType: "aug_matrix"`, the ordered block constructors (`matrix`, `c`, or `r`). Block widths are supplied by the student's response; column-vector blocks must have one column and row-vector blocks require one row.
+- `casValueType`: The Maxima constructor returned by a matrix input: `matrix`, `column_vector`, `row_vector`, or `aug_matrix`. Supported for the types `matrix` and `varmatrix`.
+- `blocks`: For a fixed `matrix` input with `casValueType: "aug_matrix"`, an ordered array of blocks, each with `type` (`matrix`, `column_vector`, or `row_vector`) and `columns` (its width). Use the widths to place separators between blocks; `width` and `height` describe the complete grid.
+- `blockTypes`: For a `varmatrix` input with `casValueType: "aug_matrix"`, the ordered block constructors (`matrix`, `column_vector`, or `row_vector`). Block widths are supplied by the student's response; column-vector blocks must have one column and row-vector blocks require one row.
 - `blockSeparator`: For an augmented `varmatrix` input, the separator between blocks in each row: `|`.
 - `width`: Width of the input matrix. Supported for the `matrix` type.
 - `height` Height of the input matrix. Supported for the `matrix` type.
@@ -170,12 +170,14 @@ The `POST /test` route is used to run a question's test cases.
 
 - `questionDefinition`: The Moodle-XML-Export of a single STACK question.
 - `lang`: Optional language code used for STACK `[[lang]]` blocks and translated strings. If omitted, the `Accept-Language` HTTP header is used.
+- `strictMoodleCompatibility`: Optional boolean, default `false`. Set this to `true` to validate definitions against Moodle XML-import behaviour and apply Moodle's import normalisations where they affect testing (for example, legacy one-third penalty rounding and question-name cleaning). Without it, `/test` uses API defaults for omitted fields and reports only problems that prevent the API question from being tested reliably. Moodle also defaults many omitted fields; strict mode concerns omissions where Moodle requires a value or would use a materially different result.
 
 The test route returns the following fields:
 
 - string: `name`: The name of the question.
 - string: `messages`: Question level error messages.
 - boolean: `isupgradeerror`: Are there any issues related to questions being non-compliant with a STACK upgrade?
+- string: `warnings`: Question level warnings which did not stop the tests, for example a question last edited with a newer version of STACK than the API's.
 - boolean: `isgeneralfeedback`: Does the question have general feedback?
 - boolean: `isdeployedseeds`: Does the question have deployed seeds?
 - boolean: `israndomvariants`: Does the question use random variants?
@@ -234,7 +236,25 @@ Example result object:
 }
   ```
 
-If a question has no tests, a default test will be run to check if the model answers return a score of 1.
+If a question has no tests but has inputs, a default test will be run to check the model answers. Where the question has PRTs, the test expects every PRT to return a score of 1.
+
+#### Interpreting `/test` results in automated question authoring
+
+An HTTP success or positive `passes` count does **not** establish that author-supplied question tests ran. The `istests` field indicates whether explicit test cases were loaded. If no test cases are supplied and the question has inputs, the API runs an unsaved fallback check using the teacher's answers. Where the question has PRTs, it expects full marks from every PRT. This does not check how other answers are graded. With neither test cases nor inputs, nothing runs, and `passes` and `fails` are both 0.
+
+The following **suggested client-side reporting labels are not fields returned by the API**. The first four examples correspond to cases in the existing [API controller tests](../tests/api_controller_test.php); they are not results of a new API run. The fifth is the early return in `api/controller/TestController.php` for a random question without deployed seeds.
+
+| Observed response (selected fields) | Suggested report | Scope |
+| --- | --- | --- |
+| `istests: false`, `results.noseed.passes: 1`, `fails: 0` | **DEFAULT_CHECK_ONLY** | Teacher-answer fallback passed; no explicit tests were run. |
+| `istests: true`, `results.noseed.fails: 2` | **EXPLICIT_TESTS_FAILED** | At least one supplied test failed. |
+| `isupgradeerror: true`, `results: []` | **NOT_VERIFIED** | Validation stopped testing; no successful run can be inferred. |
+| `istests: true`, a returned seed has `passes: 4`, `fails: 0`, and empty `messages` | **CHECK_THIS_SEED** | Check the case-level `outcomes` and the other expected seeds before claiming coverage. |
+| `israndomvariants: true`, `isdeployedseeds: false`, `results: []` | **NOT_VERIFIED** | The question is random but has no deployed variants, so no test ran. No error is reported: `isupgradeerror` is `false` and `messages` is empty. |
+
+A client may report **explicit question tests passed for the evaluated seeds** only if `istests` is `true`, `isupgradeerror` is `false`, top-level `messages` is empty, and `results` contains a non-empty set of seed results. For **every** reported seed, require non-null `passes > 0`, `fails: 0`, empty seed-level `messages`, non-empty `outcomes`, and `passed: true` on every reported test case. Require `passes + fails` to equal the number of reported test-case outcomes. Missing, inconsistent, or empty results are **inconclusive**, not passes. Explicit failed cases or non-empty error messages must be reported rather than hidden by other passing cases. The top-level `warnings` field, for example for a question stamped with a newer STACK version than the API's, does not stop the tests and is not an error, but should be reported.
+
+For a claim covering **all deployed variants**, additionally check that `israndomvariants` / `isdeployedseeds` and the returned seed keys are consistent with the deployed seeds in the submitted question. On STACK 4.14.0 and earlier, `/test` builds the variant of the first deployed seed only and runs every seed's tests against it, so on those versions send one request per deployed seed, each with a copy of the question holding that single `<deployedseed>`. A successful test result certifies only the evaluated test cases; it does not establish mathematical correctness for all possible answers. See [testing and quality control](../doc/en/STACK_question_admin/Testing.md) for guidance on including both correct-answer and incorrect-answer test cases.
 
 ### Diff route
 
@@ -245,6 +265,11 @@ The `POST /diff` route is used to compare a question with defaults.
 The return object:
 
 - `diff`: A YAML representation of the differences between the sent question and the API defaults.
+- `useddefaults`: A JSON object containing the default fields used by the API. Non-empty
+  `question`, `input`, `prt`, and `qtest` objects are returned. `input` and `prt` are keyed by
+  name, PRT `node` objects are keyed by name, and `qtest` objects are keyed by testcase;
+  their `testinput` and `expected` objects are keyed by name. If an identifier itself was
+  defaulted, that default is included in the corresponding object.
 
 As the API fills in defaults, the diff output is all that is needed to re-send the question to the API via any route. There is a minimum definition returned by the diff route even if fields match the default. The example below is for a default question with a single input, PRT and node but fields will be shown for every input, prt and node in a more complex question.
 
@@ -408,7 +433,9 @@ At this point a user should just need a working Docker setup and an up-to-date `
 
 This will download the goemaxima and stack-api images and run the containers in an enclosing container. Obviously, config will be the same as for whoever built the stack-api Docker image.
 
-Version numbers will need to match the latest STACK release in `docker-compose.dev.yml`, `docker-compose.yml`, `config_sample.txt` and `config.php`. **(Remember: config.php needs updated locally before building.)**
+The goemaxima image in `docker-compose.dev.yml` and `docker-compose.yml` must have the same version number as the STACK code, `$plugin->version` in `version.php`. The API reads its own version numbers from the code (`version.php` and `stack/maxima/stackmaxima.mac`), so `config.php` only needs them to override that. The build needs an `api/config.php`: copy `config_sample.txt` if you have none.
+
+A GitHub workflow, `.github/workflows/publish_api_image.yml`, builds and publishes `stackmaths/stackapi:<version>-latest` when a release tag is pushed.
 
 Pre-built API images are available on Docker Hub at `stackmaths/stackapi`.
 
@@ -437,7 +464,7 @@ To allow the stack-moodle-plugin to work standalone, some classes and functions 
 
 A basic frontend is provided at `http://localhost:3080/stack.php`. This should allow you to load the STACK sample questions and try them out. This requires API specific versions of `cors.php` and `stackjsvle.js` (to access files and create iframes) which are in the public folder.
 
-`http://localhost:3080/bulktest.php` provides a front end for selecting a folder of STACK question files and running their included tests, similar to the STACK bulk test functionality in Moodle.
+`http://localhost:3080/bulktest.php` provides a front end for selecting a folder of STACK question files and running their included tests, similar to the STACK bulk test functionality in Moodle. Select **Strict Moodle compatibility** to send `strictMoodleCompatibility: true` with every test request in that run.
 
 ### Private API demo
 

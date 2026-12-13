@@ -402,7 +402,11 @@ export const stack_sortable = class stack_sortable {
         this.availableId = this.ids.available;
         this.usedId = this.ids.used;
         this.clone = clone;
-        this.defaultOptions = {used: {animation: 50}, available: {animation: 50}};
+        // Pointer-based dragging (forceFallback) behaves the same in every browser and inside the question iframe.
+        this.defaultOptions = {
+            used: {animation: 50, forceFallback: true},
+            available: {animation: 50, forceFallback: true},
+        };
         // Merges user options and default, overwriting default with user options if they clash
         this.userOptions = this._set_user_options(options);
 

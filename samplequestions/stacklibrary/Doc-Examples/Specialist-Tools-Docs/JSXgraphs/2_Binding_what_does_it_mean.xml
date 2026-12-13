@@ -6,7 +6,7 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p>"Binding", in the context of STACK + JSXGraph integration, means connecting the value of a STACK input field to some element in the graph. If the element gets moved the input field's value is also changed. In the simplest example if you drag a slider from value 1 to value 2 the bound input will be set to 2. This is obviously important when you wish to use that part of the graph as an input.  Also, as the VLE in the background stores the values of the input fields we can start remembering state. E.g. f you dragged the slider to value 2 and left the page then the binding logic should be able to ensure that the slider gets placed back to that same value if you return to the page.</p><p>As an simplified example of this we now build a graph with a line segment which has two draggable end points one of which is bound and one which is not. Drag the two points around and then press 'Check'.  When the checking process reloads the page you should see the bound one staying where you dragged it to and the other to return into its initial position. You should also see that the STACK logic side received the position of the bound point.</p><pre style="line-height:0.9;">[[escape value="[[jsxgraph input-ref-ans1='ans1Ref']]"/]]
-var board = JXG.JSXGraph.initBoard(divid, {boundingbox: [-5, 5, 5, -5],showNavigation:false});
+var board = JXG.JSXGraph.initBoard(divid, {title: 'Line segment between a bound point and a free point', boundingbox: [-5, 5, 5, -5],showNavigation:false});
 var p1 = board.create('point', [-3,3], {name:'Bound',size:4});
 var p2 = board.create('point', [3,-3], {name:'Free',size:4});
 var line = board.create('line', [p1,p2], {straightFirst:false, straightLast:false});
@@ -24,7 +24,7 @@ document.getElementById(ans1Ref).style.display = 'none';
 [[escape value="[[/jsxgraph]]"/]]</pre>
 
 [[jsxgraph input-ref-ans1='ans1Ref']]
-var board = JXG.JSXGraph.initBoard(divid, {boundingbox: [-5, 5, 5, -5], showNavigation:false});
+var board = JXG.JSXGraph.initBoard(divid, {title: 'Line segment between a bound point and a free point', boundingbox: [-5, 5, 5, -5], showNavigation:false});
 var p1 = board.create('point', [-3,3], {name:'Bound',size:4});
 var p2 = board.create('point', [3,-3], {name:'Free',size:4});
 var line = board.create('line', [p1,p2], {straightFirst:false, straightLast:false});

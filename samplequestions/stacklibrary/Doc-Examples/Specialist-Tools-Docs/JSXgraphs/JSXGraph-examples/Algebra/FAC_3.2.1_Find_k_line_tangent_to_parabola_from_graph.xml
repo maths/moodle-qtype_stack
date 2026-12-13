@@ -8,7 +8,7 @@
     <questiontext format="html">
       <text><![CDATA[<p><b>(a)</b> Find the equation of the parabola shown in the diagram.</p>
 <p style="text-align: center;"></p>
-<div style="margin-left:4em;margin-right:auto;">[[jsxgraph width='200px' height='200px']] JXG.Options.axis.ticks.majorHeight = 60; JXG.Options.axis.ticks.insertTicks = false; JXG.Options.axis.ticks.ticksDistance = 50; JXG.Options.text.fontSize = 16; var board = JXG.JSXGraph.initBoard(divid, {boundingbox:
+<div style="margin-left:4em;margin-right:auto;">[[jsxgraph width='200px' height='200px']] JXG.Options.axis.ticks.majorHeight = 60; JXG.Options.axis.ticks.insertTicks = false; JXG.Options.axis.ticks.ticksDistance = 50; JXG.Options.text.fontSize = 16; var board = JXG.JSXGraph.initBoard(divid, {title: 'Graph of a parabola', boundingbox:
     {#BB#}, axis: true, showCopyright: false, showNavigation:false}); var f = board.jc.snippet('{#quad#}', true, 'x', true); board.create('functiongraph', [f,-10,10],{strokeColor:'#003399',strokeWidth:2}); var xaxis = board.create('axis', [[0,0],[1,0]]);
     board.create('ticks', [xaxis, [{#A[1]#},{#B[1]#}]], {strokeColor: '#003399', majorHeight:15, drawLabels: true, label: { offset: [0, -10],anchorX: 'middle', anchorY: 'top' }}); var c = board.create('point',{#C#}, {name:'({#C[1]#},{#C[2]#})',size:2,fixed:true,strokeColor:'#003399',fillColor:'#003399',label:{anchorX:'right',anchorY:'top',offset:
     [0, -5]}}); [[/jsxgraph]]

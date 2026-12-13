@@ -435,7 +435,7 @@ final class walkthrough_adaptive_test extends qtype_stack_walkthrough_test_base 
             $this->get_no_hint_visible_expectation()
         );
 
-        // @codingStandardsIgnoreStart
+        // phpcs:disable
 
         /*
          * This is something we should change in a future version, not in v4.3.
@@ -454,7 +454,7 @@ final class walkthrough_adaptive_test extends qtype_stack_walkthrough_test_base 
         $this->check_output_does_not_contain_stray_placeholders();
         */
 
-        // @codingStandardsIgnoreEnd
+        // phpcs:enable
 
         // Now use the correct answer.
         $ta = $q->get_correct_response();
@@ -1536,7 +1536,7 @@ final class walkthrough_adaptive_test extends qtype_stack_walkthrough_test_base 
 
     public function test_test3_complex_scenario(): void {
 
-        // @codingStandardsIgnoreStart
+        // phpcs:disable
         /**
          * Here are the sequence of responses we are going to test. When
          * a particular PRT generates a grades, that is shown in brackets as
@@ -1559,7 +1559,7 @@ final class walkthrough_adaptive_test extends qtype_stack_walkthrough_test_base 
          *
          * Hopefully this summary makes the following easier to understand.
          */
-        // @codingStandardsIgnoreEnd
+        // phpcs:enable
 
         // Create a stack question.
         $q = \test_question_maker::make_question('stack', 'test3_penalty0_1');
@@ -3647,10 +3647,10 @@ final class walkthrough_adaptive_test extends qtype_stack_walkthrough_test_base 
             '\\color{red}{?}&\\left\{\\begin{array}{l}x=-1\\cr x=-2\\cr \\end{array}\\right.& \\cr \\end{array} \]';
         $this->assert_content_with_maths_contains($expectedvalidation, $this->currentoutput);
 
-        // @codingStandardsIgnoreStart
+        // phpcs:disable
         $this->process_submission(array('ans1' => "x^2-3*x+2=0\n(x-2)*(x-1)=0\nx=-1 and x=-2",
                  'ans1_val' => "[x^2-3*x+2=0,(x-2)*(x-1)=0,x=-1 and x=-2]",'-submit' => 1));
-        // @codingStandardsIgnoreEnd
+        // phpcs:enable
         $this->check_current_state(question_state::$todo);
         $this->check_current_mark(0);
         $this->check_prt_score('firsttree', 0, 0.2);
@@ -3674,10 +3674,10 @@ final class walkthrough_adaptive_test extends qtype_stack_walkthrough_test_base 
                 '\\color{green}{\\Leftrightarrow}&x=1\\,{\\text{ or }}\\, x=2& \\cr \\end{array} \\]';
         $this->assert_content_with_maths_contains($expectedvalidation, $this->currentoutput);
 
-        // @codingStandardsIgnoreStart
+        // phpcs:disable
         $this->process_submission(array('ans1' => "x^2-3*x+2=0\n(x-2)*(x-1)=0\nx=1 or x=2",
                  'ans1_val' => "[x^2-3*x+2=0,(x-2)*(x-1)=0,x=1 or x=2]",'-submit' => 1));
-        // @codingStandardsIgnoreEnd
+        // phpcs:enable
         $this->check_current_state(question_state::$complete);
         $this->check_current_mark(0.8);
         $this->check_prt_score('firsttree', 1, 0);
@@ -5010,7 +5010,8 @@ final class walkthrough_adaptive_test extends qtype_stack_walkthrough_test_base 
         $ia = '{4,4*((-(sqrt(3)*%i)/2)-1/2),4*((sqrt(3)*%i)/2-1/2)}';
         $this->process_submission(['ans1' => $ia, 'ans1_val' => $ia, '-submit' => 1]);
         $expected = 'Seed: 1; ans1: {4,4*((-(sqrt(3)*%i)/2)-1/2),4*((sqrt(3)*%i)/2-1/2)} [score]; ans: # = 0 | ' .
-            'ATSets_wrongentries. ATSets_missingentries. | ans-0-F | ATSet_wrongsz. | ans-1-F | ATSet_wrongsz. | ans-2-F';
+            'ATSets_wrongentries. ATSets_missingentries. | ans-0-F | ATSet_wrongentries. | ans-1-F | ' .
+            'ATSet_wrongentries. | ans-2-F';
         $this->check_response_summary($expected);
 
         $this->check_current_mark(0.3);
@@ -5043,6 +5044,100 @@ final class walkthrough_adaptive_test extends qtype_stack_walkthrough_test_base 
         $this->check_current_output(
             new question_no_pattern_expectation('/The following are missing from your set./'),
             new question_pattern_expectation('/Remember to enter sets!/'),
+        );
+    }
+
+    public function test_input_validator_args(): void {
+        // Issue #2013: validator and feedback options with further arguments.
+
+        $q = test_question_maker::make_question('stack', 'validator_args');
+        $this->start_attempt_at_question($q, 'adaptive', 1);
+
+        // Check the initial state.
+        $this->check_current_state(question_state::$todo);
+        $this->check_current_mark(null);
+        $this->check_prt_score('firsttree', null, null);
+        $this->render();
+        $this->check_output_contains_text_input('ans1');
+        $this->check_output_contains_text_input('ans2');
+        $this->check_output_does_not_contain_input_validation();
+        $this->check_output_does_not_contain_stray_placeholders();
+
+        // The validators reject ans1, ans3 and ans4.  The feedback functions add messages to ans2 and ans5,
+        // which stay valid.
+        $this->process_submission(['ans1' => 'x+z', 'ans2' => '100', 'ans3' => 'Yes.', 'ans4' => 'x+y',
+            'ans5' => 'x+z', '-submit' => 1]);
+
+        $this->check_current_mark(null);
+        $this->check_prt_score('firsttree', null, null);
+        $this->render();
+
+        $expected = 'Seed: 1; ans1: x+z [invalid]; ans2: 100 [valid]; ans3: "Yes." [invalid]; ' .
+            'ans4: x+y [invalid]; ans5: x+z [valid]; firsttree: !';
+        $this->check_response_summary($expected);
+        $this->check_output_contains_input_validation('ans1');
+        $this->check_output_contains_input_validation('ans2');
+        $this->check_output_contains_input_validation('ans3');
+        $this->check_output_does_not_contain_stray_placeholders();
+        $this->check_current_output(
+            new question_pattern_expectation('/Use only the variables x, y\./'),
+            new question_pattern_expectation('/That is larger than expected\./'),
+            new question_pattern_expectation('/Write at least 10 characters\./'),
+            new question_pattern_expectation('/Use only the variables x\./'),
+            new question_pattern_expectation('/Hint: use x, or y\./')
+        );
+
+        // Answers every function accepts: no messages.
+        $this->process_submission(['ans1' => 'x+y', 'ans2' => '2', 'ans3' => 'Because it is so.', 'ans4' => 'x',
+            'ans5' => 'x+y', '-submit' => 1]);
+
+        $this->check_current_mark(null);
+        $this->check_prt_score('firsttree', null, null);
+        $this->render();
+
+        $expected = 'Seed: 1; ans1: x+y [valid]; ans2: 2 [valid]; ans3: "Because it is so." [valid]; ' .
+            'ans4: x [valid]; ans5: x+y [valid]; firsttree: !';
+        $this->check_response_summary($expected);
+        $this->check_output_does_not_contain_stray_placeholders();
+        $this->check_current_output(
+            new question_no_pattern_expectation('/Use only the variables/'),
+            new question_no_pattern_expectation('/That is larger than expected/'),
+            new question_no_pattern_expectation('/Write at least/'),
+            new question_no_pattern_expectation('/Hint: use x/')
+        );
+    }
+
+    public function test_answertest_validator_args(): void {
+        // Issue #2013: the Validator answer test with further arguments, in a PRT.
+
+        $q = test_question_maker::make_question('stack', 'validator_at');
+        $this->start_attempt_at_question($q, 'adaptive', 1);
+        $this->check_current_state(question_state::$todo);
+        $this->check_current_mark(null);
+
+        // The allowed variables are x, y and those in ans2, so x+z passes when ans2 is z.
+        $this->process_submission(['ans1' => 'x+z', 'ans1_val' => 'x+z', 'ans2' => 'z', 'ans2_val' => 'z', '-submit' => 1]);
+        $this->check_current_mark(1);
+        $this->check_prt_score('vtree', 1, 0);
+        $this->render();
+        $this->check_output_does_not_contain_stray_placeholders();
+        $this->check_current_output(
+            new question_no_pattern_expectation('/Use only the listed variables/')
+        );
+    }
+
+    public function test_answertest_validator_args_wrong(): void {
+        $q = test_question_maker::make_question('stack', 'validator_at');
+        $this->start_attempt_at_question($q, 'adaptive', 1);
+
+        // The variable t is neither in ex nor in ans2.
+        $this->process_submission(['ans1' => 'x+t', 'ans1_val' => 'x+t', 'ans2' => 'z', 'ans2_val' => 'z', '-submit' => 1]);
+        $this->check_current_mark(0);
+        $this->check_prt_score('vtree', 0, 0.25);
+        $this->render();
+        $this->check_output_does_not_contain_stray_placeholders();
+        $this->check_current_output(
+            new question_pattern_expectation('/Use only the listed variables/')
         );
     }
 

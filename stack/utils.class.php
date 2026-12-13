@@ -981,11 +981,56 @@ class stack_utils {
     public static function parse_option($option) {
         $arg = '';
         if (!(strpos($option, ':') === false)) {
-            $ops = explode(':', $option);
+            // Split at the first colon only: an argument, e.g. of a validator, may contain colons.
+            $ops = explode(':', $option, 2);
             $option = $ops[0];
             $arg = trim($ops[1]);
         }
         return([$option, $arg]);
+    }
+
+    /**
+     * Split an input's extra options field into its options.
+     *
+     * Options are separated by commas, but a comma inside brackets or a string does not separate
+     * options, so that an option such as validator:validate_vars([x1,x2]) stays whole.
+     *
+     * @param string $options the extra options field.
+     * @return string[] the options, untrimmed.
+     */
+    public static function split_options(string $options): array {
+        $parts = [];
+        $current = '';
+        $depth = 0;
+        $instring = false;
+        $len = strlen($options);
+        for ($i = 0; $i < $len; $i++) {
+            $c = $options[$i];
+            if ($instring) {
+                $current .= $c;
+                if ($c === '\\' && $i + 1 < $len) {
+                    $i++;
+                    $current .= $options[$i];
+                } else if ($c === '"') {
+                    $instring = false;
+                }
+                continue;
+            }
+            if ($c === '"') {
+                $instring = true;
+            } else if (strpos('([{', $c) !== false) {
+                $depth++;
+            } else if (strpos(')]}', $c) !== false && $depth > 0) {
+                $depth--;
+            } else if ($c === ',' && $depth === 0) {
+                $parts[] = $current;
+                $current = '';
+                continue;
+            }
+            $current .= $c;
+        }
+        $parts[] = $current;
+        return $parts;
     }
 
     /**

@@ -11,7 +11,7 @@
 
 <p>\(r = e^{-{@rand2*theta@}}\)</p>
 [[jsxgraph input-ref-ans2='ans2Ref']]
-var board = JXG.JSXGraph.initBoard(divid, {
+var board = JXG.JSXGraph.initBoard(divid, {title: 'Spiral r = e to the power minus a theta', 
             boundingbox: [-1.1, 1.1, 1.1, -1.1],
             keepaspectratio: true,
             showCopyright: false,
@@ -151,7 +151,7 @@ ta3:[ee3, dd3*ee3];</text>
         <falsefeedback format="html">
           <text><![CDATA[<p>Incorrect graph, below is the correct graph of \(r=e^{-{@rand2@}\theta}\):</p>
 [[jsxgraph]]
-var board = JXG.JSXGraph.initBoard(divid, {
+var board = JXG.JSXGraph.initBoard(divid, {title: 'The correct spiral', 
             boundingbox: [-1.1, 1.1, 1.1, -1.1],
             keepaspectratio: true,
             showCopyright: false,

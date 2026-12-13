@@ -57,9 +57,9 @@ abstract class stack_cas_connection_base implements stack_cas_connection {
     /** @var string replacement strings in relation to $wwwroothasunderscores. */
     protected $wwwrootfixupreplace;
 
-    // @codingStandardsIgnoreStart
+    // phpcs:disable
     /* @see stack_cas_connection::compute() */
-    // @codingStandardsIgnoreEnd
+    // phpcs:enable
     // phpcs:ignore moodle.Commenting.MissingDocblock.Function
     public function compute($command) {
 
@@ -75,9 +75,9 @@ abstract class stack_cas_connection_base implements stack_cas_connection {
         $this->debug->log('CAS result', $rawresult);
 
         $unpackedresult = $this->unpack_raw_result($rawresult);
-        // @codingStandardsIgnoreStart
+        // phpcs:disable
         $this->debug->log('Unpacked result as', print_r($unpackedresult, true));
-        // @codingStandardsIgnoreEnd
+        // phpcs:enable
 
         if (!stack_connection_helper::check_stackmaxima_version($unpackedresult)) {
             stack_connection_helper::warn_about_version_mismatch($this->debug);
@@ -107,15 +107,17 @@ abstract class stack_cas_connection_base implements stack_cas_connection {
         $endmark = '<STACK-OUTPUT-ENDS';
 
         $split = $raw;
+        // Without STACK's output, Maxima either timed out or stopped at an error of its own.
+        $caserror = stack_connection_helper::maxima_reported_error($errmsg);
         if (mb_strpos($split, $startmark) === false) {
             $this->debug->log('Timedout', true);
-            return ['timeout' => true, 'debug' => $split, 'timeoutdebug' => $errmsg];
+            return ['timeout' => true, 'caserror' => $caserror, 'debug' => $split, 'timeoutdebug' => $errmsg];
         }
         $split = mb_substr($split, mb_strpos($split, $startmark) + mb_strlen($startmark));
 
         if (mb_strpos($split, $endmark) === false) {
             $this->debug->log('Timedout', 'in the middle of output');
-            return ['timeout' => true, 'debug' => $split, 'timeoutdebug' => $errmsg];
+            return ['timeout' => true, 'caserror' => $caserror, 'debug' => $split, 'timeoutdebug' => $errmsg];
         }
         $split = mb_substr($split, 0, mb_strpos($split, $endmark));
 
@@ -123,16 +125,16 @@ abstract class stack_cas_connection_base implements stack_cas_connection {
         if ($parsed === null) {
             $parsed = [];
         }
-        // @codingStandardsIgnoreStart
+        // phpcs:disable
         $this->debug->log('Parsed result as', print_r($parsed, true));
-        // @codingStandardsIgnoreEnd
+        // phpcs:enable
 
         return $parsed;
     }
 
-    // @codingStandardsIgnoreStart
+    // phpcs:disable
     /* @see stack_cas_connection::get_debuginfo() */
-    // @codingStandardsIgnoreEnd
+    // phpcs:enable
     // phpcs:ignore moodle.Commenting.MissingDocblock.Function
     public function get_debuginfo() {
         return $this->debug->get_log();

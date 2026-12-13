@@ -43,6 +43,8 @@ use api\controller\RenderController;
 use api\controller\ValidationController;
 use api\controller\TestController;
 use api\util\StackIframeHolder;
+use api\util\StackQuestionLoader;
+use api\util\StackSeedHelper;
 use stack_api_test_data;
 use Psr\Http\Message\ResponseInterface as ResponseInt;
 use Psr\Http\Message\StreamInterface as StreamInt;
@@ -142,6 +144,7 @@ final class api_controller_test extends qtype_stack_testcase {
     }
 
     public function tearDown(): void {
+        StackQuestionLoader::$defaults = null;
         parent::tearDown();
         \stack_cas_castext2_iframe::register_counter('///IFRAME_COUNT///');
     }
@@ -322,7 +325,7 @@ final class api_controller_test extends qtype_stack_testcase {
         $this->assertEquals(['unique-0-T'], $this->output->prtresults->unique->prtanswernotes);
         $this->assertEquals(0, count((array)$this->output->gradingassets));
         $this->assertEquals(
-            'Seed: -1; ans1: x^3 [score]; ans2: x^2 [score]; ans3: 0 [score]; ans4: true [score]; ' .
+            'Seed: 1; ans1: x^3 [score]; ans2: x^2 [score]; ans3: 0 [score]; ans4: true [score]; ' .
             'even: # = 1 | even-0-T; odd: # = 1 | odd-0-T; oddeven: # = 1 | ODD | EVEN; ' .
             'poly: # = 1 [formative] | ATLogic_True. | poly-1-T; unique: # = 1 | ATLogic_True. | unique-0-T',
             $this->output->responsesummary
@@ -352,7 +355,7 @@ final class api_controller_test extends qtype_stack_testcase {
         $this->assertEquals(null, $this->output->prts->oddeven ?? null);
         $this->assertEquals(0, count((array)$this->output->gradingassets));
         $this->assertEquals(
-            'Seed: -1; ans1: x^3 [score]; ans2: * [invalid]; ans4: true [score]; even: !; ' .
+            'Seed: 1; ans1: x^3 [score]; ans2: * [invalid]; ans4: true [score]; even: !; ' .
             'odd: # = 1 | odd-0-T; oddeven: !; poly: !; unique: # = 1 | ATLogic_True. | unique-0-T',
             $this->output->responsesummary
         );
@@ -382,7 +385,7 @@ final class api_controller_test extends qtype_stack_testcase {
         $this->assertEquals('<p>[[feedback:prt1]]</p>', $this->output->specificfeedback);
         $this->assertStringContainsString('correct', $this->output->prts->prt1);
         $this->assertEquals(
-            'Seed: -1; ans1: 1 [score]; prt1: # = 1 | prt1-1-T',
+            'Seed: 1; ans1: 1 [score]; prt1: # = 1 | prt1-1-T',
             $this->output->responsesummary
         );
     }
@@ -407,7 +410,7 @@ final class api_controller_test extends qtype_stack_testcase {
         $this->assertEqualsWithDelta(0.1, $this->output->scoreweights->prt4, 0.0001);
         $this->assertEquals(10, $this->output->scoreweights->total);
         $this->assertEquals(
-            'Seed: -1; ans1: c [score]; ans2: 1 [score]; ans3: 0 [score]; ans4: 0 [score]; prt1: # = 1 | prt1-1-T; ' .
+            'Seed: 1; ans1: c [score]; ans2: 1 [score]; ans3: 0 [score]; ans4: 0 [score]; prt1: # = 1 | prt1-1-T; ' .
                 'prt2: # = 1 | prt2-1-T; prt3: # = 0 | prt3-1-F; prt4: # = 1 | prt4-1-T',
             $this->output->responsesummary
         );
@@ -456,6 +459,22 @@ final class api_controller_test extends qtype_stack_testcase {
             ['1-0-T'],
             $results->results->{'86'}->outcomes->{'1'}->outcomes->prt1->prtanswernotes
         );
+    }
+
+    public function test_test_controller_moodle_compatibility_is_opt_in(): void {
+        $this->requestdata['questionDefinition'] = stack_api_test_data::get_question_string('empty');
+        $tc = new TestController();
+
+        // API defaults make this a testable API question.
+        $tc->__invoke($this->request, $this->response, []);
+        $this->assertSame('Default', $this->output->name);
+
+        // Moodle also accepts the implicit input and PRT after applying defaults.
+        $this->requestdata['strictMoodleCompatibility'] = true;
+        $tc->__invoke($this->request, $this->response, []);
+        $this->assertSame('Default', $this->output->name);
+        // The missing version stamp remains an upgrade error in both paths.
+        $this->assertTrue($this->output->isupgradeerror);
     }
 
     public function test_test_controller_fail(): void {
@@ -515,6 +534,62 @@ final class api_controller_test extends qtype_stack_testcase {
         $this->assertEquals(0, $results->results->noseed->passes);
     }
 
+    public function test_test_controller_instantiates_each_seed(): void {
+        // Each seed must be tested against its own variant, whichever order the seeds are deployed in.
+        // The first question variables fail an s_assert only for seed 2. In the second, the
+        // test answer a*b is correct only for seed 1, so a grade cached from one seed would be wrong.
+        $qtest = '<qtest><testcase>1</testcase><testinput><name>ans1</name><value>a*b</value></testinput>' .
+            '<expected><name>prt1</name><expectedscore>1</expectedscore><expectedpenalty>0</expectedpenalty>' .
+            '<expectedanswernote>prt1-1-T</expectedanswernote></expected></qtest>';
+        $cases = [
+            ['n:rand(2); s_assert(stack_seed, 1); ta:a*b', ''],
+            ['n:rand(2); ta:stack_seed*a*b', $qtest],
+        ];
+        foreach ($cases as [$questionvariables, $tests]) {
+            foreach (['1', '2'] as $first) {
+                $second = ($first === '1') ? '2' : '1';
+                $this->requestdata['questionDefinition'] = str_replace(
+                    ['<text>ta:a*b</text>', '<tans>wrong</tans>', '</prt>'],
+                    ['<text>' . $questionvariables . '</text>', '<tans>ta</tans>',
+                        '</prt><deployedseed>' . $first . '</deployedseed><deployedseed>' . $second . '</deployedseed>' .
+                        $tests],
+                    stack_api_test_data::get_question_string('test3')
+                );
+                $this->requestdata['filepath'] = 'testpath/test.xml';
+                $tc = new TestController();
+                $tc->__invoke($this->request, $this->response, []);
+                $results = $this->output;
+                $this->assertEquals(true, $results->israndomvariants);
+                $this->assertEquals(1, $results->results->{'1'}->passes);
+                $this->assertEquals(0, $results->results->{'1'}->fails);
+                $this->assertEquals(0, $results->results->{'2'}->passes);
+                $this->assertEquals(1, $results->results->{'2'}->fails);
+            }
+        }
+    }
+
+    public function test_seed_helper_matches_moodle(): void {
+        // A question without random variants gets seed 1 whatever is deployed, as start_attempt() gives it in Moodle.
+        $xml = str_replace(
+            '</prt>',
+            '</prt><deployedseed>5</deployedseed>',
+            stack_api_test_data::get_question_string('test3')
+        );
+        $question = StackQuestionLoader::loadxml($xml)['question'];
+        StackSeedHelper::initialize_seed($question, 5);
+        $this->assertEquals(1, $question->seed);
+
+        // A randomised question gets the deployed seed asked for.
+        $xml = str_replace(
+            ['<text>ta:a*b</text>', '</prt>'],
+            ['<text>n:rand(2); ta:a*b</text>', '</prt><deployedseed>5</deployedseed><deployedseed>7</deployedseed>'],
+            stack_api_test_data::get_question_string('test3')
+        );
+        $question = StackQuestionLoader::loadxml($xml)['question'];
+        StackSeedHelper::initialize_seed($question, 7);
+        $this->assertEquals(7, $question->seed);
+    }
+
     public function test_test_controller_default_test_pass(): void {
 
         $this->requestdata['questionDefinition'] =
@@ -534,11 +609,48 @@ final class api_controller_test extends qtype_stack_testcase {
         $this->assertEquals(1, $results->results->noseed->passes);
     }
 
+    public function test_test_controller_default_test_runs_for_input_only_question(): void {
+        $xml = preg_replace(
+            '#\s*<prt>.*?</prt>#s',
+            '',
+            stack_api_test_data::get_question_string('test3')
+        );
+        $xml = str_replace('[[feedback:prt1]]', '', $xml);
+        $this->requestdata['questionDefinition'] = $xml;
+
+        $tc = new TestController();
+        $tc->__invoke($this->request, $this->response, []);
+
+        $results = $this->output;
+        $this->assertFalse($results->isupgradeerror);
+        $this->assertFalse($results->istests);
+        $this->assertSame(1, $results->results->noseed->passes);
+        $this->assertSame(0, $results->results->noseed->fails);
+        $this->assertCount(1, get_object_vars($results->results->noseed->outcomes));
+    }
+
+    public function test_test_controller_repairs_missing_prt_next_node_and_runs_tests(): void {
+        $this->requestdata['questionDefinition'] = str_replace(
+            '<truenextnode>-1</truenextnode>',
+            '<truenextnode>99</truenextnode>',
+            str_replace('<tans>wrong</tans>', '<tans>ta</tans>', stack_api_test_data::get_question_string('test3'))
+        );
+        $tc = new TestController();
+        $tc->__invoke($this->request, $this->response, []);
+
+        $results = $this->output;
+        $this->assertFalse($results->isupgradeerror);
+        $this->assertStringContainsString('True next node for PRT prt1 node 0 is invalid', $results->warnings);
+        $this->assertSame(1, $results->results->noseed->passes);
+        $this->assertSame(0, $results->results->noseed->fails);
+    }
+
     public function test_diff(): void {
         if (!defined('Symfony\Component\Yaml\Yaml::DUMP_COMPACT_NESTED_MAPPING')) {
             $this->markTestSkipped('Symfony YAML extension is not available.');
             return;
         }
+        StackQuestionLoader::$defaults = null;
 
         $this->requestdata['questionDefinition'] = stack_api_test_data::get_question_string('test2');
         $dc = new DiffController();
@@ -547,5 +659,117 @@ final class api_controller_test extends qtype_stack_testcase {
             '/name: \'Algebraic input\'\nquestiontext: \|-\n/s',
             $this->output->diff
         );
+
+        $this->requestdata['questionDefinition'] = '<quiz><question type="stack"></question></quiz>';
+        $dc->__invoke($this->request, $this->response, []);
+        $useddefaults = $this->output->useddefaults;
+        $this->assertEqualsCanonicalizing(['question', 'input', 'prt'], array_keys((array) $useddefaults));
+        $this->assertIsObject($useddefaults->question);
+        $this->assertIsObject($useddefaults->input);
+        $this->assertIsObject($useddefaults->prt);
+        $this->assertFalse(property_exists($useddefaults, 'qtest'));
+        $this->assertTrue(property_exists($useddefaults->question, 'hidden'));
+        $this->assertEquals('Default', $useddefaults->question->name);
+        $this->assertEquals(
+            '<p>Default question</p><p>[[input:ans1]] [[validation:ans1]]</p>',
+            trim((string) $useddefaults->question->questiontext)
+        );
+        $this->assertEquals('html', $useddefaults->question->questiontextformat);
+        $this->assertEquals('1', $useddefaults->question->defaultgrade);
+        $this->assertEquals('ans1', $useddefaults->input->ans1->name);
+        $this->assertEquals('15', $useddefaults->input->ans1->boxsize);
+        $this->assertEquals('prt1', $useddefaults->prt->prt1->name);
+        $this->assertEquals('AlgEquiv', $useddefaults->prt->prt1->node->{'0'}->answertest);
+
+        $this->requestdata['questionDefinition'] = <<<'XML'
+<quiz>
+  <question type="stack">
+    <name><text>Supplied name</text></name>
+    <questiontext format="html"><text>[[input:ans1]]</text></questiontext>
+    <specificfeedback format="html"><text>[[feedback:prt1]]</text></specificfeedback>
+    <input><name>ans1</name><tans>teacher_answer</tans></input>
+    <prt><name>prt1</name><node><name>0</name><sans>ans1</sans></node></prt>
+    <qtest><testcase>2</testcase><testinput><name>ans1</name></testinput><expected><name>prt1</name></expected></qtest>
+  </question>
+</quiz>
+XML;
+        $dc->__invoke($this->request, $this->response, []);
+        $useddefaults = $this->output->useddefaults;
+        $this->assertFalse(property_exists($useddefaults->question, 'name'));
+        $this->assertFalse(property_exists($useddefaults->question, 'questiontext'));
+        $this->assertFalse(property_exists($useddefaults->question, 'specificfeedback'));
+        $this->assertEquals('', $useddefaults->question->generalfeedback);
+        $this->assertFalse(property_exists($useddefaults->input->ans1, 'name'));
+        $this->assertFalse(property_exists($useddefaults->input->ans1, 'tans'));
+        $this->assertEquals('algebraic', $useddefaults->input->ans1->type);
+        $this->assertFalse(property_exists($useddefaults->prt->prt1, 'name'));
+        $this->assertFalse(property_exists($useddefaults->prt->prt1->node->{'0'}, 'name'));
+        $this->assertFalse(property_exists($useddefaults->prt->prt1->node->{'0'}, 'sans'));
+        $this->assertEquals('ta1', $useddefaults->prt->prt1->node->{'0'}->tans);
+        $this->assertFalse(property_exists($useddefaults->qtest->{'2'}, 'testcase'));
+        $this->assertEquals('', $useddefaults->qtest->{'2'}->testinput->ans1->value);
+        $this->assertEquals('', $useddefaults->qtest->{'2'}->expected->prt1->expectedanswernote);
+
+        // Missing identifiers use their defaults and report those defaults in the
+        // object identified by their effective name or test case.
+        $this->requestdata['questionDefinition'] = <<<'XML'
+<quiz>
+  <question type="stack">
+    <input><type>algebraic</type></input>
+    <prt><node><answertest>AlgEquiv</answertest></node></prt>
+    <qtest>
+      <testinput><value>ta1</value></testinput>
+      <expected><expectedscore>1</expectedscore></expected>
+    </qtest>
+  </question>
+</quiz>
+XML;
+        $dc->__invoke($this->request, $this->response, []);
+        $useddefaults = $this->output->useddefaults;
+        $this->assertEquals('ans1', $useddefaults->input->ans1->name);
+        $this->assertEquals('prt1', $useddefaults->prt->prt1->name);
+        $this->assertEquals('0', $useddefaults->prt->prt1->node->{'0'}->name);
+        $this->assertEquals('1', $useddefaults->qtest->{'1'}->testcase);
+        $this->assertEquals('ans1', $useddefaults->qtest->{'1'}->testinput->ans1->name);
+        $this->assertEquals('prt1', $useddefaults->qtest->{'1'}->expected->prt1->name);
+
+        // The default file's answer-test summary supplies sans and tans even
+        // though its individual values are empty. Report the resolved values,
+        // as those are what the question loader will use.
+        StackQuestionLoader::$defaults = \Symfony\Component\Yaml\Yaml::parseFile(
+            __DIR__ . '/fixtures/questiondefaultssugar.yml'
+        );
+        unset(StackQuestionLoader::$defaults['question']['questionsimplify']);
+        unset(StackQuestionLoader::$defaults['question']['questionvariables']);
+        unset(StackQuestionLoader::$defaults['input']['boxsize']);
+        unset(StackQuestionLoader::$defaults['prt']['autosimplify']);
+        $this->requestdata['questionDefinition'] = <<<'XML'
+<quiz>
+  <question type="stack">
+    <input><name>ans1</name><tans>ta1</tans></input>
+    <prt><name>prt1</name><node><name>0</name><answertest>AlgEquiv</answertest></node></prt>
+  </question>
+</quiz>
+XML;
+        $dc->__invoke($this->request, $this->response, []);
+        $useddefaults = $this->output->useddefaults;
+        $this->assertEquals(get_config('qtype_stack', 'questionsimplify'), $useddefaults->question->questionsimplify);
+        $this->assertEquals('ta1:1;', $useddefaults->question->questionvariables);
+        $this->assertEquals(get_config('qtype_stack', 'inputboxsize'), $useddefaults->input->ans1->boxsize);
+        $this->assertTrue($useddefaults->prt->prt1->autosimplify);
+        $this->assertEquals('ans1', $useddefaults->prt->prt1->node->{'0'}->sans);
+        $this->assertEquals('ta1', $useddefaults->prt->prt1->node->{'0'}->tans);
+
+        // A normal answer test uses the hard-coded node fallbacks when their
+        // entries are absent from the default file.
+        StackQuestionLoader::$defaults['node']['answertest'] = 'AlgEquiv';
+        StackQuestionLoader::$defaults['node']['sans'] = 'ans1';
+        unset(StackQuestionLoader::$defaults['node']['tans']);
+        unset(StackQuestionLoader::$defaults['node']['quiet']);
+        $dc->__invoke($this->request, $this->response, []);
+        $useddefaults = $this->output->useddefaults;
+        $this->assertEquals('ta1', $useddefaults->prt->prt1->node->{'0'}->tans);
+        $this->assertFalse($useddefaults->prt->prt1->node->{'0'}->quiet);
+        StackQuestionLoader::$defaults = null;
     }
 }

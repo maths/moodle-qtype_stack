@@ -16,7 +16,7 @@
 <table>
 <tr>
 <td style="width:60%;">[[jsxgraph input-ref-bp="input" width="100%" aspect-ratio="3/2"]]
- var board = JXG.JSXGraph.initBoard(divid, {axis: true});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Bound and unbound point', axis: true});
  var p = board.create('point', [1,1], {name:"Bound"});
  var p2 = board.create('point', [-1,-1], {name:"Not bound"});
  stack_jxg.bind_point(input, p);
@@ -26,7 +26,7 @@
 <code>
 [[escape]]
 [[jsxgraph input-ref-bp="input" width="100%" aspect-ratio="3/2"]]
- var board = JXG.JSXGraph.initBoard(divid, {axis: true});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Bound and unbound point', axis: true});
  var p = board.create('point', [1,1], {name:"Bound"});
  var p2 = board.create('point', [-1,-1], {name:"Not bound"});
  stack_jxg.bind_point(input, p);
@@ -45,7 +45,7 @@
 <table>
 <tr>
 <td style="width:60%;">[[jsxgraph input-ref-bs="input" width="100%" aspect-ratio="3/2"]]
- var board = JXG.JSXGraph.initBoard(divid, {axis: true});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Bound slider', axis: true});
  var s = board.create('slider', [[-2,1],[2,1],[-2,1,2]], {name:"Bound"});
  stack_jxg.bind_slider(input, s);
 [[/jsxgraph]]</td>
@@ -54,7 +54,7 @@
 <code>
 [[escape]]
 [[jsxgraph input-ref-bs="input" width="100%" aspect-ratio="3/2"]]
- var board = JXG.JSXGraph.initBoard(divid, {axis: true});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Bound slider', axis: true});
  var s = board.create('slider', [[-2,1],[2,1],[-2,1,2]], {name:"Bound"});
  stack_jxg.bind_slider(input, s);
 [[/jsxgraph]]
@@ -74,7 +74,7 @@
 
 <table>
 <td style="width:60%;">[[jsxgraph input-ref-dp="inputdp" input-ref-dpr="inputdpr" input-ref-dpd="inputdpd" width="100%" aspect-ratio="3/2"]]
- var board = JXG.JSXGraph.initBoard(divid, {axis: true});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Two points bound as a pair', axis: true});
  var p1 = board.create('point', [1,1], {name:"A"});
  var p2 = board.create('point', [-1,-1], {name:"B"});
  board.create('line',[p1,p2], {straightFirst:false, straightLast:false});
@@ -88,7 +88,7 @@
 [[escape]]
 [[jsxgraph input-ref-dp="inputdp" input-ref-dpr="inputdpr"
   input-ref-dpd="inputdpd" width="100%" aspect-ratio="3/2"]]
- var board = JXG.JSXGraph.initBoard(divid, {axis: true});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Two points bound as a pair', axis: true});
  var p1 = board.create('point', [1,1], {name:"A"});
  var p2 = board.create('point', [-1,-1], {name:"B"});
  board.create('line',[p1,p2], {straightFirst:false, straightLast:false});
@@ -114,7 +114,7 @@ direction: [[input:dpd]]
 
 <table>
 <td style="width:60%;">[[jsxgraph input-ref-p1="input1" input-ref-p2="input2" input-ref-poly="inputpoly" width="100%" aspect-ratio="3/2"]]
- var board = JXG.JSXGraph.initBoard(divid, {axis: true});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Three points, two bound singly and all three as a list', axis: true});
  var p1 = board.create('point', [1,1], {name:"A"});
  var p2 = board.create('point', [-1,-1], {name:"B"});
  var p3 = board.create('point', [0,-2], {name:"C"});
@@ -128,7 +128,7 @@ direction: [[input:dpd]]
 [[escape]]
 [[jsxgraph input-ref-p1="input1" input-ref-p2="input2"
   input-ref-poly="inputpoly" width="100%" aspect-ratio="3/2"]]
- var board = JXG.JSXGraph.initBoard(divid, {axis: true});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Three points, two bound singly and all three as a list', axis: true});
  var p1 = board.create('point', [1,1], {name:"A"});
  var p2 = board.create('point', [-1,-1], {name:"B"});
  var p3 = board.create('point', [0,-2], {name:"C"});
@@ -152,7 +152,7 @@ poly: [[input:poly]]
 <p>If one wants A or B-point to be considered moved when others move one can use <code>stack_jxg.define_group([point,slider...])</code> to define that it is part of a set of objects that are to be considered as one from the binding logics point of view. Note that a group will only trigger serialisation for its members and not for the groups of its members so if an object belongs to multiple groups movement does not propagate to other groups unless that object was actually moved.</p>
 <table>
 <td style="width:60%;">[[jsxgraph input-ref-p1b="input1" input-ref-p2b="input2" input-ref-polyb="inputpoly" width="100%" aspect-ratio="3/2"]]
- var board = JXG.JSXGraph.initBoard(divid, {axis: true});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Three points bound as a group', axis: true});
  var p1 = board.create('point', [1,1], {name:"A"});
  var p2 = board.create('point', [-1,-1], {name:"B"});
  var p3 = board.create('point', [0,-2], {name:"C"});
@@ -167,7 +167,7 @@ poly: [[input:poly]]
 [[escape]]
 [[jsxgraph input-ref-p1b="input1" input-ref-p2b="input2"
   input-ref-polyb="inputpoly" width="100%" aspect-ratio="3/2"]]
- var board = JXG.JSXGraph.initBoard(divid, {axis: true});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Three points bound as a group', axis: true});
  var p1 = board.create('point', [1,1], {name:"A"});
  var p2 = board.create('point', [-1,-1], {name:"B"});
  var p3 = board.create('point', [0,-2], {name:"C"});
@@ -196,7 +196,7 @@ poly: [[input:polyb]]
 
 <table>
 <td style="width:60%;">[[jsxgraph input-ref-custom="input" width="100%" aspect-ratio="3/2"]]
- var board = JXG.JSXGraph.initBoard(divid, {axis: true});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Ten points with custom binding', axis: true});
  var points = [];
  for (var i=0; i<10; i++) {
   points.push(board.create('point', [10*(Math.random()-0.5),10*(Math.random()-0.5)]));
@@ -224,7 +224,7 @@ poly: [[input:polyb]]
 <code>
 [[escape]]
 [[jsxgraph input-ref-custom="input" width="100%" aspect-ratio="3/2"]]
- var board = JXG.JSXGraph.initBoard(divid, {axis: true});
+ var board = JXG.JSXGraph.initBoard(divid, {title: 'Ten points with custom binding', axis: true});
  var points = [];
  for (var i=0; i<10; i++) {
   points.push(board.create('point', [10*(Math.random()-0.5),10*(Math.random()-0.5)]));

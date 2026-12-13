@@ -17,6 +17,7 @@
 namespace qtype_stack\output;
 
 use renderable;
+use renderer_base;
 use templatable;
 
 /**
@@ -34,5 +35,15 @@ class metadatamodal implements renderable, templatable {
     public function __construct() {
         global $PAGE;
         $PAGE->requires->js_call_amd('qtype_stack/metadata/metadatamodal', 'init');
+    }
+
+    /**
+     * Export this data so it can be used as the context for a mustache template.
+     *
+     * @param renderer_base $output Used to do a final render of any components that need to be rendered for export.
+     * @return array
+     */
+    public function export_for_template(renderer_base $output): array {
+        return [];
     }
 }

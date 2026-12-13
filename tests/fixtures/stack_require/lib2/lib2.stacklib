@@ -1,0 +1,39 @@
+{
+    "src": {
+        "tests\/fixtures\/stack_require\/lib2\/lib2.mac": {
+            "sha1": "343f80d7576f2c23f6e816ad9e5498275e3dc1ee"
+        },
+        "tests\/fixtures\/stack_require\/lib2\/lib2_test.mac": {
+            "sha1": "ec5a338a845223034bbe1135cb78ca815e1dc111"
+        }
+    },
+    "contents": {
+        "lib2_fun2": {
+            "requires": [
+                "lib1\/lib1a_fun2"
+            ],
+            "src": "tests\/fixtures\/stack_require\/lib2\/lib2.mac",
+            "code": "lib2_fun2(mode):=block([],if mode then sconcat(\"2\/fun2, \",lib1a_fun2(false)) else \"2\/fun2\");\n"
+        }
+    },
+    "tests": [
+        {
+            "form": "calls",
+            "code": "lib2_test_expected:\"2\/fun2\";\ns_test_case(lib2_fun2(false),lib2_test_expected);\ns_test_case_simp(lib2_fun2(true),\"2\/fun2, 1\/fun2\");\n",
+            "calls": [
+                {
+                    "code": "s_test_case_eval(lib2_fun2(false),lib2_test_expected);",
+                    "src": "tests\/fixtures\/stack_require\/lib2\/lib2_test.mac: line 12"
+                },
+                {
+                    "code": "s_test_case_eval_simp(lib2_fun2(true),\"2\/fun2, 1\/fun2\");",
+                    "src": "tests\/fixtures\/stack_require\/lib2\/lib2_test.mac: line 13"
+                }
+            ],
+            "requires": [
+                "local\/lib2_fun2"
+            ],
+            "src": "tests\/fixtures\/stack_require\/lib2\/lib2_test.mac"
+        }
+    ]
+}

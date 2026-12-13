@@ -121,6 +121,42 @@ class stack_cas_contrib_library_tools {
                 throw new stack_exception('stack_cas_contrib_library_tools: parsing error ' . $ei->interprete($e, $errors, $notes));
             }
 
+            // A `_test.mac` file contributes only tests to the manifest, never items or preamble.
+            $istestfile = substr($part, -9) === '_test.mac';
+            $hascalltests = false;
+            $hasdeftests = false;
+            foreach ($ast->items as $item) {
+                if (self::is_call_test($item)) {
+                    $hascalltests = true;
+                } else if (self::is_definition_test($item)) {
+                    $hasdeftests = true;
+                }
+            }
+            if ($hascalltests && !$istestfile) {
+                throw new stack_exception('stack_cas_contrib_library_tools: ' . $part . ' calls s_test_case, ' .
+                    's_test_case_simp or s_test_case_error. Tests in that form must be in a _test.mac file.');
+            }
+            if ($hascalltests && $hasdeftests) {
+                throw new stack_exception('stack_cas_contrib_library_tools: ' . $part . ' mixes the two test forms, ' .
+                    's_test_case(expr, expected) calls and s_test_case(simp) := ... definitions. Use one form per file.');
+            }
+            if ($istestfile && $hascalltests) {
+                // Call-form tests, the form of STACK's older contrib libraries and of
+                // `stack/maxima/s_test_case.mac`. The whole file is one test script, kept in
+                // order: setup statements and random seeds matter to the tests after them.
+                $results['tests'][] = self::call_test_script($part, $ast);
+                continue;
+            }
+            if ($istestfile) {
+                foreach ($ast->items as $item) {
+                    if ($item instanceof MP_Statement && !self::is_definition_test($item)) {
+                        throw new stack_exception('stack_cas_contrib_library_tools: ' . $part . ': line ' .
+                            $item->position['start-line'] . ' is not a test. A _test.mac file with ' .
+                            's_test_case(simp) := ... tests may contain only those tests.');
+                    }
+                }
+            }
+
             // Keep track of any non variable/function definitions.
             $preamble = [];
             // There is an actual space in this identifier and it is an intentional one as natural identifiers will never have such a thing.
@@ -265,6 +301,38 @@ class stack_cas_contrib_library_tools {
         // Also process the tests.
         $currentid = null;
         for ($i = 0; $i < count($results['tests']); $i++) {
+            if (isset($results['tests'][$i]['form']) && $results['tests'][$i]['form'] === 'calls') {
+                // A call-form test script: its requirements are those of the whole file.
+                $ids = [];
+                $fakeast = new MP_Root($results['tests'][$i]['ast']);
+                $fakeast->callbackRecurse($commentfilter);
+                $fakeast->callbackRecurse($deepreffilter);
+                $used = maxima_parser_utils::variable_usage_finder($fakeast);
+                foreach (['read', 'calls'] as $kind) {
+                    foreach ($used[$kind] as $key => $duh) {
+                        if (isset($results['contents'][$key])) {
+                            $ids['local/' . $key] = 'local/' . $key;
+                        }
+                    }
+                }
+                $calls = [];
+                foreach ($results['tests'][$i]['calls'] as $call) {
+                    $code = maxima_parser_utils::strip_comments(new MP_Root([$call['ast']]))->toString(
+                        ['dealias' => false, 'nosemicolon' => false, 'nocomments' => true]);
+                    // Evaluate as `stack/maxima/s_test_case.mac` does.
+                    $code = preg_replace('/^(\s*)s_test_case(_simp|_error)?\(/', '$1s_test_case_eval$2(', $code);
+                    $calls[] = ['code' => trim($code), 'src' => $call['src']];
+                }
+                $results['tests'][$i] = [
+                    'form' => 'calls',
+                    'code' => maxima_parser_utils::strip_comments($fakeast)->toString(
+                        ['dealias' => false, 'nosemicolon' => false, 'nocomments' => true]),
+                    'calls' => $calls,
+                    'requires' => array_keys($ids),
+                    'src' => $results['tests'][$i]['src'],
+                ];
+                continue;
+            }
             $ids = [];
             $fakeast = new MP_Root([$results['tests'][$i]['ast']]);
             $fakeast->callbackRecurse($commentfilter);
@@ -336,8 +404,10 @@ class stack_cas_contrib_library_tools {
             throw new stack_exception('stack_cas_contrib_library_tools: bad libraryname ' . $name);
         }
 
-        // First try local.
-        $contents = file_get_contents(__DIR__ . '/../maxima/contrib/' . $name . '.stacklib');
+        // First try local: each library has its own folder in `stack/contribsrc/`,
+        // holding its sources and its generated manifest.
+        $filename = self::contribsrc_dir() . '/' . $name . '/' . $name . '.stacklib';
+        $contents = is_readable($filename) ? file_get_contents($filename) : false;
         if ($contents !== false) {
             $cache[$name] = json_decode($contents, true);
             return $cache[$name];
@@ -542,6 +612,310 @@ class stack_cas_contrib_library_tools {
         }
 
         return [$result, $preambles, $loaded];
+    }
+
+    /**
+     * Whether a top-level item is a call-form test: `s_test_case(expr, expected)`,
+     * `s_test_case_simp(expr, expected)` or `s_test_case_error(expr, expected)`.
+     * @param MP_Node $item a top-level item of a parsed file.
+     * @return bool
+     */
+    public static function is_call_test($item): bool {
+        return $item instanceof MP_Statement && $item->statement instanceof MP_FunctionCall &&
+            in_array($item->statement->name->toString(), ['s_test_case', 's_test_case_simp', 's_test_case_error'], true);
+    }
+
+    /**
+     * Whether a top-level item is a definition-form test: `s_test_case(simp) := ...`.
+     * @param MP_Node $item a top-level item of a parsed file.
+     * @return bool
+     */
+    public static function is_definition_test($item): bool {
+        return $item instanceof MP_Statement && $item->statement instanceof MP_Operation &&
+            $item->statement->op === ':=' && $item->statement->lhs instanceof MP_FunctionCall &&
+            $item->statement->lhs->name->toString() === 's_test_case';
+    }
+
+    /**
+     * Turns a `_test.mac` file of call-form tests into one test script for the manifest.
+     *
+     * `stack/maxima/s_test_case.mac` runs such a file in two passes, and the script
+     * keeps both: first every statement in order (the test calls too, whose arguments
+     * are evaluated, which matters for random numbers), then each test call again, in
+     * order, evaluated as a test. `load(...)` statements are dropped: the library comes
+     * from the script's requirements.
+     *
+     * @param string $part the file's path.
+     * @param MP_Root $ast the parsed file.
+     * @return array a test entry, finished in `generate_manifest()`.
+     */
+    private static function call_test_script(string $part, MP_Root $ast): array {
+        $items = [];
+        $calls = [];
+        foreach ($ast->items as $item) {
+            if ($item instanceof MP_Statement && $item->statement instanceof MP_FunctionCall &&
+                    $item->statement->name->toString() === 'load') {
+                continue;
+            }
+            $items[] = $item;
+            if (self::is_call_test($item)) {
+                $calls[] = ['ast' => $item, 'src' => $part . ': line ' . $item->position['start-line']];
+            }
+        }
+        return ['form' => 'calls', 'ast' => $items, 'calls' => $calls, 'src' => $part];
+    }
+
+    /**
+     * The folder holding one subfolder per library: its sources and its manifest.
+     * @return string the absolute path, without a trailing slash.
+     */
+    public static function contribsrc_dir(): string {
+        return dirname(__DIR__) . '/contribsrc';
+    }
+
+    /**
+     * The root of the STACK plugin. Paths recorded in manifests and documentation
+     * are relative to it, so the same sources give the same output on any machine.
+     * @return string the absolute path, without a trailing slash.
+     */
+    public static function stack_root(): string {
+        return dirname(__DIR__, 2);
+    }
+
+    /**
+     * Reads the source files of a library from its folder, in the documented order.
+     *
+     * - Code: every `.mac` file not ending `_test.mac`, with `<name>.mac` first and
+     *   the rest in alphabetical order.
+     * - Tests: every `_test.mac` file, with `<name>_test.mac` first and the rest in
+     *   alphabetical order.
+     * - Introduction: `<name>_intro.md`, if present, for the documentation.
+     *
+     * Order matters for two things only: the preambles of several files load in
+     * this order, and the generated `stack/maxima/contrib/<name>.mac` is the code
+     * files concatenated in this order.
+     *
+     * @param string $name the library name, which is also the folder name.
+     * @param string|null $dir the folder, if not `stack/contribsrc/<name>`.
+     * @return array with keys `code`, `tests` and `intro`. `code` and `tests` map
+     *      a path relative to the STACK root to the file's content; `intro` maps
+     *      the same for the introduction, or is empty.
+     */
+    public static function library_files(string $name, ?string $dir = null): array {
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $name)) {
+            throw new stack_exception('stack_cas_contrib_library_tools: bad libraryname ' . $name);
+        }
+        if ($dir === null) {
+            $dir = self::contribsrc_dir() . '/' . $name;
+        }
+        $dir = rtrim($dir, '/');
+        if (!is_dir($dir)) {
+            throw new stack_exception('stack_cas_contrib_library_tools: no library folder ' . $dir);
+        }
+        $root = self::stack_root() . '/';
+        $real = realpath($dir);
+        if ($real === false || strpos($real . '/', realpath($root) . '/') !== 0) {
+            throw new stack_exception('stack_cas_contrib_library_tools: library folder outside STACK ' . $dir);
+        }
+        $rel = substr($real, strlen(realpath($root)) + 1);
+
+        $code = [];
+        $tests = [];
+        foreach (glob($real . '/*.mac') as $file) {
+            $base = basename($file);
+            if (substr($base, -9) === '_test.mac') {
+                $tests[] = $base;
+            } else {
+                $code[] = $base;
+            }
+        }
+        $order = function (array $files, string $first): array {
+            sort($files, SORT_STRING);
+            if (in_array($first, $files, true)) {
+                $files = array_merge([$first], array_values(array_diff($files, [$first])));
+            }
+            return $files;
+        };
+        $result = ['code' => [], 'tests' => [], 'intro' => []];
+        foreach ($order($code, $name . '.mac') as $base) {
+            $result['code'][$rel . '/' . $base] = file_get_contents($real . '/' . $base);
+        }
+        foreach ($order($tests, $name . '_test.mac') as $base) {
+            $result['tests'][$rel . '/' . $base] = file_get_contents($real . '/' . $base);
+        }
+        if (is_readable($real . '/' . $name . '_intro.md')) {
+            $result['intro'][$rel . '/' . $name . '_intro.md'] = file_get_contents($real . '/' . $name . '_intro.md');
+        }
+        if (count($result['code']) === 0) {
+            throw new stack_exception('stack_cas_contrib_library_tools: no code files in ' . $dir);
+        }
+        return $result;
+    }
+
+    /**
+     * Builds the manifest of a library from its source files.
+     * @param array $files as returned by `library_files()`.
+     * @return array the manifest.
+     */
+    public static function build_manifest(array $files): array {
+        $sources = array_merge($files['code'], $files['tests']);
+        return self::generate_manifest('genmanifest: ' . implode(' ', array_keys($sources)), null, $sources);
+    }
+
+    /**
+     * Encodes a manifest as the content of a `.stacklib` file.
+     * @param array $manifest the manifest.
+     * @return string JSON.
+     */
+    public static function manifest_json(array $manifest): string {
+        return json_encode($manifest, JSON_PRETTY_PRINT) . "\n";
+    }
+
+    /**
+     * Builds the whole-library file kept at `stack/maxima/contrib/<name>.mac`, so that
+     * `stack_include` keeps working: a header, then the code files unchanged.
+     *
+     * Tests must be in `_test.mac` files: this file is included whole into questions.
+     *
+     * @param string $name the library name.
+     * @param array $files as returned by `library_files()`.
+     * @param array $manifest the library's manifest, used to find any misplaced tests.
+     * @return string the file's content.
+     */
+    public static function build_include_file(string $name, array $files, array $manifest): string {
+        foreach ($manifest['tests'] as $test) {
+            $part = explode(': line ', $test['src'])[0];
+            if (isset($files['code'][$part])) {
+                throw new stack_exception('stack_cas_contrib_library_tools: ' . $test['src'] .
+                    ' defines s_test_case outside a _test.mac file. Move the test to a _test.mac file: ' .
+                    'stack/maxima/contrib/' . $name . '.mac is included whole into questions.');
+            }
+        }
+        $header = '/* Generated by cli/contriblibbuilder.php from stack/contribsrc/' . $name . '/.' .
+            ' Edit the sources there, not this file. */';
+        $parts = [];
+        foreach ($files['code'] as $content) {
+            $parts[] = rtrim($content, "\n") . "\n";
+        }
+        return $header . "\n" . implode("\n", $parts);
+    }
+
+    /**
+     * Builds the documentation of a library from the `/**` comments before its
+     * definitions, and its introduction if it has one.
+     * @param string $name the library name.
+     * @param array $files as returned by `library_files()`.
+     * @return string Markdown.
+     */
+    public static function build_documentation(string $name, array $files): string {
+        $all = array_merge($files['code'], $files['tests'], $files['intro']);
+        $doc = '<!-- NOTE! This file is autogenerated, from ' . implode(' ', array_keys($all)) .
+            ', do not edit here. -->';
+        $doc .= "\n# Documentation for $name contrib library\n\n";
+        foreach ($files['intro'] as $content) {
+            $doc .= $content;
+        }
+
+        $po = stack_parser_options::get_cas_config();
+        $po->dropcomments = false;
+        $parser = $po->get_parser();
+        $items = [];
+        foreach (array_merge($files['code'], $files['tests']) as $content) {
+            $ast = $parser->parse($po->get_lexer($content));
+            $prevcomment = null;
+            $defs = [];
+            foreach ($ast->items as $item) {
+                if ($item instanceof MP_Statement) {
+                    if ($item->statement instanceof MP_Operation && $item->statement->op === ':=') {
+                        // Function definition or a test definition.
+                        if ($item->statement->lhs->name->value === 's_test_case') {
+                            $prevcomment = null;
+                        } else if ($prevcomment !== null) {
+                            $defs[$item->statement->lhs->name->value] = [$prevcomment, $item];
+                            $prevcomment = null;
+                        }
+                    } else if ($item->statement instanceof MP_Operation && $item->statement->op === ':') {
+                        // Definition of a variable.
+                        if ($prevcomment !== null) {
+                            $defs[$item->statement->lhs->value] = [$prevcomment, $item];
+                            $prevcomment = null;
+                        }
+                    } else {
+                        $prevcomment = null;
+                    }
+                } else if ($item instanceof MP_Comment) {
+                    // Only `/**` comments document the next definition.
+                    $prevcomment = (strpos($item->value, '*') === 0) ? $item : null;
+                }
+            }
+            foreach ($defs as $dname => [$comment, $code]) {
+                $itemdoc = "## $dname";
+                if ($code->statement->op === ':=') {
+                    $itemdoc .= (new MP_Group($code->statement->lhs->arguments))->toString();
+                }
+                $itemdoc .= "<a id='$dname'></a>\n\n";
+                $com = self::comment_body($comment->value);
+                // Drop any @require annotations: they are for the builder, not the reader.
+                $matches = [];
+                preg_match_all('#@require((\s+[a-zA-Z0-9_]+/[a-zA-Z0-9_%]+)+)#', $com, $matches);
+                foreach ($matches[0] as $match) {
+                    $com = str_replace($match, ' ', $com);
+                }
+                $r = self::comment_annotations($com);
+                $itemdoc .= trim($r['remainder'] . "\n\n" . $r['param-block'] . "\n\n" . $r['return-block']);
+                $itemdoc .= "\n---\n\n\n";
+                $items[$dname] = $itemdoc;
+            }
+        }
+
+        $doc .= "\n---\n\n";
+        $keys = array_keys($items);
+        sort($keys);
+        foreach ($keys as $key) {
+            $doc .= $items[$key];
+        }
+        // Link every `name` that is documented here.
+        foreach ($keys as $key) {
+            $doc = str_replace("`$key`", "[`$key`](#$key)", $doc);
+        }
+        return $doc;
+    }
+
+    /**
+     * Builds `doc/en/CAS/ContribLibraries/index.md`, listing every library in
+     * `stack/contribsrc/`.
+     * @return string Markdown.
+     */
+    public static function build_documentation_index(): string {
+        $doc = "<!-- NOTE! This file is autogenerated by cli/contriblibbuilder.php, do not edit here. -->\n";
+        $doc .= "# Contributed libraries for `stack_require`\n\n";
+        $doc .= "These libraries can be loaded item by item with `stack_require`, or whole with `stack_include`.\n\n";
+        $names = [];
+        foreach (glob(self::contribsrc_dir() . '/*', GLOB_ONLYDIR) as $dir) {
+            $names[] = basename($dir);
+        }
+        sort($names, SORT_STRING);
+        foreach ($names as $name) {
+            $doc .= "* [`$name`]($name.md)\n";
+        }
+        return $doc;
+    }
+
+    /**
+     * Builds every output of a library in `stack/contribsrc/`, without writing anything.
+     * Used by the builder, and by the test that checks the committed files are up to date.
+     * @param string $name the library name.
+     * @return array mapping each output's path, relative to the STACK root, to its content.
+     */
+    public static function build_library(string $name): array {
+        $files = self::library_files($name);
+        $manifest = self::build_manifest($files);
+        return [
+            'stack/contribsrc/' . $name . '/' . $name . '.stacklib' => self::manifest_json($manifest),
+            'stack/maxima/contrib/' . $name . '.mac' => self::build_include_file($name, $files, $manifest),
+            'doc/en/CAS/ContribLibraries/' . $name . '.md' => self::build_documentation($name, $files),
+            'doc/en/CAS/ContribLibraries/index.md' => self::build_documentation_index(),
+        ];
     }
 
     /**

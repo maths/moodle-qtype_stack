@@ -17,15 +17,18 @@
 define('CLI_SCRIPT', true);
 
 /**
- * This script executes the `genmanifest:` logic and additional documentation
- * generation for the arguments and then places the results into the normal places.
+ * Builds a `stack_require` library from its folder, `stack/contribsrc/<name>/`.
  *
- * The manifest will end up in the root of `/stack/maxima/contrib/$X.stacklib`,
- * and the docs into `/doc/en/CAS/ContribLibraries/$X.md`. $X being the first argument
- * declaring the shortname of this library.
+ * Writes, regenerating each in full:
+ * - `stack/contribsrc/<name>/<name>.stacklib`, the manifest;
+ * - `stack/maxima/contrib/<name>.mac`, the whole library for `stack_include`;
+ * - `doc/en/CAS/ContribLibraries/<name>.md` and `index.md`, the documentation.
  *
- * The arguments can be an arbirary number of `.mac` files for the logic to be included
- * and an optional `.md` file to be used as a preamble for the documentation.
+ * With `--src=<folder>` it builds a library kept elsewhere in the STACK tree, such
+ * as the test fixtures, and writes only `<name>.stacklib` and `<name>.md` into that
+ * folder.
+ *
+ * Run it from any directory: `php cli/contriblibbuilder.php <name>`.
  *
  * @package    qtype_stack
  * @copyright  2026 Aalto University.
@@ -34,144 +37,93 @@ define('CLI_SCRIPT', true);
 
 require(__DIR__ . '/../../../../config.php');
 require_once($CFG->libdir . '/clilib.php');
-
 require_once(__DIR__ . '/../stack/cas/contriblibrarytools.class.php');
-require_once(__DIR__ . '/../stack/maximaparser/parser.options.class.php');
-require_once(__DIR__ . '/../stack/maximaparser/error.interpreter.class.php');
 
+$usage = <<<'EOT'
+Builds a stack_require library.
 
-if (count($argv) < 3) {
-    echo("This command requires atleast two arguments, the first being the name of the resulting library and the remaining ones the paths to the files it consists of.");
-    exit(0);
+Usage:
+    php cli/contriblibbuilder.php <name>
+    php cli/contriblibbuilder.php <name> --src=<folder>
+
+<name> is the library name, and the name of its folder, stack/contribsrc/<name>/.
+
+The folder holds:
+    <name>.mac and any other .mac files: the library code;
+    <name>_test.mac and any other _test.mac files: its tests (s_test_case);
+    <name>_intro.md, optional: the introduction to its documentation.
+
+Files are read in this order: <name>.mac first, then the other code files in
+alphabetical order; <name>_test.mac first, then the other test files in
+alphabetical order. The order matters only for the preambles of several files,
+which load in this order, and for stack/maxima/contrib/<name>.mac, which is the
+code files concatenated in this order. To change the order, name the files.
+
+Tests must be in _test.mac files: stack/maxima/contrib/<name>.mac is included
+whole into questions. Each test file uses one of two forms:
+    s_test_case(expr, expected); s_test_case_simp(...); s_test_case_error(...);
+        the call form: the whole file is kept as one script, run in order as
+        stack/maxima/s_test_case.mac runs it;
+    s_test_case(simp) := ...;
+        the definition form: each test runs alone, with only what it requires.
+
+Options:
+    --src=<folder>  build a library kept elsewhere in the STACK tree (for
+                    example the test fixtures), writing only <name>.stacklib
+                    and <name>.md into that folder
+    -h, --help      print this help
+EOT;
+
+[$options, $unrecognised] = cli_get_params(
+    ['help' => false, 'src' => ''],
+    ['h' => 'help']
+);
+$args = array_values(array_filter($unrecognised, function ($a) {
+    return strpos($a, '-') !== 0;
+}));
+$badoptions = array_values(array_filter($unrecognised, function ($a) {
+    return strpos($a, '-') === 0;
+}));
+if ($options['help'] || count($args) !== 1 || count($badoptions) > 0) {
+    echo $usage . "\n";
+    exit($options['help'] ? 0 : 1);
 }
 
-$name = $argv[1];
-
-if (!preg_match('/^[a-zA-Z0-9_]+$/', $name)) { 
-    echo("The library name should match the pattern '^[a-zA-Z0-9_]+$'.");
-    exit(0);
+$name = $args[0];
+if (!preg_match('/^[a-zA-Z0-9_]+$/', $name)) {
+    cli_error("The library name must match the pattern '^[a-zA-Z0-9_]+$'.");
 }
 
-$files = [];
-for ($i = 2; $i < count($argv); $i++) {
-    // Note that the genmanifest generator restricts where one can load so we use the bypass to give the content to it.
-    $shortname = '/stack/maxima/' . (explode('/stack/stack/maxima/', $argv[$i], 2)[1]);
-    $content = file_get_contents($argv[$i]);
-    if ($content === false) {
-        echo("Cannot read " . $argv[$i] . " maybe try full path?");
-        exit(0);
-    }
-    $files[$shortname] = $content;
-}
+$root = stack_cas_contrib_library_tools::stack_root();
 
-function notmd($fname) {
-    return (strrpos($fname, '.md') !== mb_strlen($fname) - 3);
-}
-
-$genaddress = 'genmanifest: ' . implode(' ', array_filter(array_keys($files), 'notmd'));
-
-// Generate the primary result, i.e., the manifest.
-$manifest = stack_cas_contrib_library_tools::generate_manifest($genaddress, null, $files);
-
-file_put_contents('../stack/maxima/contrib/' . $name . '.stacklib', json_encode($manifest, JSON_PRETTY_PRINT));
-
-// Then the documentation.
-
-$doc = '<!-- NOTE! This file is autogenerated, from ' . implode(' ', array_keys($files)) . ', do not edit here. -->';
-$doc .= "\n# Documentation for $name contrib library\n\n";
-
-$items = [];
-$po = stack_parser_options::get_cas_config();
-$po->dropcomments = false;
-$parser = $po->get_parser();
-
-// Do we have `.md` preamble(s), this should be in the order of entry...
-foreach ($files as $fname => $content) {
-    // Parse the files for doc comments.
-    if (notmd($fname)) {
-        $ast = $parser->parse($po->get_lexer($content));
-        $prevcomment = null;
-        $defs = [];
-
-        // Largely the same loop as in contriblibrarytools, but dorp commentless immediately.
-        foreach ($ast->items as $item) {
-            if ($item instanceof MP_Statement) {
-                if ($item->statement instanceof MP_Operation && $item->statement->op === ':=') {
-                    // Function definition or a test definition.
-                    if ($item->statement->lhs->name->value === 's_test_case') {
-                        $prevcomment = null;
-                    } else {
-                        if ($prevcomment !== null) {
-                            // Keep the previous top level comment around for processing.
-                            $defs[$item->statement->lhs->name->value] = [$prevcomment, $item];
-                            $prevcomment = null;
-                        }
-                    }
-                } elseif ($item->statement instanceof MP_Operation && $item->statement->op === ':') {
-                    // Definition of a variable.
-                    if ($prevcomment !== null) {
-                        // Keep the previous top level comment around for processing.
-                        $defs[$item->statement->lhs->value] = [$prevcomment, $item];
-                        $prevcomment = null;
-                    }
-                } else {
-                    $prevcomment = null;
-                }
-            } else if ($item instanceof MP_Comment) {
-                if (strpos($item->value, '*') === 0) {
-                    $prevcomment = $item;
-                } else {
-                    // IF we are not the correct form of comment then the previous is not connected either.
-                    $prevcomment = null;
-                }
-            }
+try {
+    if ($options['src'] !== '') {
+        $dir = realpath($options['src']);
+        if ($dir === false) {
+            cli_error('No such folder: ' . $options['src']);
         }
-
-        // Then for each def construct the md section.
-        foreach ($defs as $dname => list($comment, $code)) {
-            $itemdoc = "## $dname";
-            if ($code->statement->op === ':=') {
-                $itemdoc .= (new MP_Group($code->statement->lhs->arguments))->toString();
-            }
-            $itemdoc .= "<a id='$dname'></a>\n\n";
-
-            // Unwrap the comment.
-            $com = stack_cas_contrib_library_tools::comment_body($comment->value);
-
-            // Then clean the annotations.
-            $matches = [];
-            preg_match_all('#@require((\s+[a-zA-Z0-9_]+/[a-zA-Z0-9_%]+)+)#', $com, $matches);
-            // Drop any @require cases.
-            if (!empty($matches)) {
-                foreach ($matches[0] as $match) {
-                    $com = str_replace($match, ' ', $com);
-                }
-            }
-            $r = stack_cas_contrib_library_tools::comment_annotations($com);
-            $itemdoc .= trim($r['remainder'] . "\n\n" . $r['param-block'] . "\n\n" . $r['return-block']);
-
-            $itemdoc .= "\n---\n\n\n";
-            $items[$dname] = $itemdoc;
-        }
+        $files = stack_cas_contrib_library_tools::library_files($name, $dir);
+        $manifest = stack_cas_contrib_library_tools::build_manifest($files);
+        $outputs = [
+            $dir . '/' . $name . '.stacklib' => stack_cas_contrib_library_tools::manifest_json($manifest),
+            $dir . '/' . $name . '.md' => stack_cas_contrib_library_tools::build_documentation($name, $files),
+        ];
     } else {
-        // Do we have `.md` preamble(s), this should be in the order of entry...
-        $doc .= $content;
+        $outputs = [];
+        foreach (stack_cas_contrib_library_tools::build_library($name) as $path => $content) {
+            $outputs[$root . '/' . $path] = $content;
+        }
     }
+} catch (stack_exception $e) {
+    cli_error($e->getMessage());
 }
 
-$doc .= "\n---\n\n";
-
-// Then output the items in some order...
-$keys = array_keys($items);
-sort($keys);
-foreach ($keys as $key) {
-    $doc .= $items[$key];
+foreach ($outputs as $path => $content) {
+    if (!is_dir(dirname($path)) && !mkdir(dirname($path), 0777, true)) {
+        cli_error('Cannot create the folder ' . dirname($path));
+    }
+    if (file_put_contents($path, $content) === false) {
+        cli_error('Cannot write ' . $path);
+    }
+    echo 'Wrote ' . substr($path, strlen($root) + 1) . "\n";
 }
-
-// Autolink all `name` local references.
-foreach ($keys as $key) {
-    $doc = str_replace("`$key`", "[`$key`](#$key)", $doc);
-}
-
-// Finally dump the output.
-file_put_contents('../doc/en/CAS/ContribLibraries/' . $name . '.md', $doc);

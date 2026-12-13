@@ -15,11 +15,12 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Unit tests for the example `stack_require` libraries in 
- * `/stack/maxima/contrib/stack_require_example/`
+ * Unit tests for `stack_require`, using the example libraries in
+ * `tests/fixtures/stack_require/`, and the tests of every library in
+ * `stack/contribsrc/`.
  *
- * As those libraries are not present in the normal library store, this
- * will contain some duplication and overrides of the general library 
+ * As the example libraries are not present in the normal library store, this
+ * will contain some duplication and overrides of the general library
  * unit testing setup.
  *
  * @package    qtype_stack
@@ -96,10 +97,58 @@ final class stack_require_test extends qtype_stack_testcase {
             return $cache;
         }
         $cache = [
-            'lib1' => json_decode(file_get_contents(__DIR__ . '/../stack/maxima/contrib/stack_require_example/lib1.stacklib'), true),
-            'lib2' => json_decode(file_get_contents(__DIR__ . '/../stack/maxima/contrib/stack_require_example/lib2.stacklib'), true),
+            'lib1' => json_decode(file_get_contents(__DIR__ . '/fixtures/stack_require/lib1/lib1.stacklib'), true),
+            'lib2' => json_decode(file_get_contents(__DIR__ . '/fixtures/stack_require/lib2/lib2.stacklib'), true),
         ];
         return $cache;
+    }
+
+    /**
+     * Rebuilding each example library from its folder gives its committed manifest
+     * and documentation, so the builder and the fixtures agree.
+     */
+    public function test_fixtures_up_to_date(): void {
+        foreach (['lib1', 'lib2'] as $lib) {
+            $dir = __DIR__ . '/fixtures/stack_require/' . $lib;
+            $files = stack_cas_contrib_library_tools::library_files($lib, $dir);
+            $manifest = stack_cas_contrib_library_tools::build_manifest($files);
+            $this->assertEquals(
+                file_get_contents($dir . '/' . $lib . '.stacklib'),
+                stack_cas_contrib_library_tools::manifest_json($manifest),
+                "Rebuild with: php cli/contriblibbuilder.php $lib --src=tests/fixtures/stack_require/$lib"
+            );
+            $this->assertEquals(
+                file_get_contents($dir . '/' . $lib . '.md'),
+                stack_cas_contrib_library_tools::build_documentation($lib, $files),
+                "Rebuild with: php cli/contriblibbuilder.php $lib --src=tests/fixtures/stack_require/$lib"
+            );
+        }
+    }
+
+    /**
+     * Library files are read in the documented order: `<name>.mac` first, then the
+     * rest alphabetically, and the same for the tests.
+     */
+    public function test_library_file_order(): void {
+        $files = stack_cas_contrib_library_tools::library_files('lib1', __DIR__ . '/fixtures/stack_require/lib1');
+        $this->assertEquals(
+            ['tests/fixtures/stack_require/lib1/lib1a.mac', 'tests/fixtures/stack_require/lib1/lib1b.mac'],
+            array_keys($files['code'])
+        );
+        $this->assertEquals([], array_keys($files['tests']));
+        $this->assertEquals(['tests/fixtures/stack_require/lib1/lib1_intro.md'], array_keys($files['intro']));
+    }
+
+    /**
+     * The whole-library file for `stack_include` refuses tests outside `_test.mac`
+     * files, because it is included whole into questions.
+     */
+    public function test_include_file_refuses_tests_in_code(): void {
+        $files = stack_cas_contrib_library_tools::library_files('lib1', __DIR__ . '/fixtures/stack_require/lib1');
+        $manifest = stack_cas_contrib_library_tools::build_manifest($files);
+        $this->expectException(\stack_exception::class);
+        $this->expectExceptionMessage('outside a _test.mac file');
+        stack_cas_contrib_library_tools::build_include_file('lib1', $files, $manifest);
     }
 
     public function test_non_local_dependency(): void {
@@ -195,6 +244,11 @@ final class stack_require_test extends qtype_stack_testcase {
         // Group by reqs.
         foreach ($manifests as $lib => $manifest) {
             foreach ($manifest['tests'] as $test) {
+                if (isset($test['form']) && $test['form'] === 'calls') {
+                    // A call-form test script runs on its own, in order.
+                    $this->run_call_form_test($lib, $manifests, $test);
+                    continue;
+                }
                 $reqs = [];
                 foreach ($test['requires'] as $req) {
                     if (strpos($req, 'local/') === 0) {
@@ -265,7 +319,7 @@ final class stack_require_test extends qtype_stack_testcase {
          */
         // First load the manifests.
         $manifests = [];
-        foreach (glob(__DIR__ . "/../stack/maxima/contrib/*.stacklib") as $filename) {
+        foreach (glob(stack_cas_contrib_library_tools::contribsrc_dir() . '/*/*.stacklib') as $filename) {
             $libname = explode('/', $filename);
             $libname = $libname[count($libname) - 1];
             $libname = explode('.stacklib', $libname)[0];
@@ -276,6 +330,11 @@ final class stack_require_test extends qtype_stack_testcase {
         // Group by reqs.
         foreach ($manifests as $lib => $manifest) {
             foreach ($manifest['tests'] as $test) {
+                if (isset($test['form']) && $test['form'] === 'calls') {
+                    // A call-form test script runs on its own, in order.
+                    $this->run_call_form_test($lib, $manifests, $test);
+                    continue;
+                }
                 $reqs = [];
                 foreach ($test['requires'] as $req) {
                     if (strpos($req, 'local/') === 0) {
@@ -355,5 +414,108 @@ final class stack_require_test extends qtype_stack_testcase {
                 $this->assertEquals('true', $testresults[$i]->get_value(), $testnames[$i]);
             }
         }
+    }
+
+    /**
+     * Runs a call-form test script as `stack/maxima/s_test_case.mac` does: under
+     * `simp:false`, every statement of the file in order, then each test call again,
+     * in order, evaluated as a test.
+     *
+     * @param string $lib the library the test belongs to.
+     * @param array $manifests the manifests to load requirements from.
+     * @param array $test the test entry from the manifest.
+     */
+    private function run_call_form_test(string $lib, array $manifests, array $test): void {
+        $code = '';
+        $preamble = '';
+        if (count($test['requires']) > 0) {
+            [$code, $preamble, $loads] = stack_cas_contrib_library_tools::fetch_scoped_requirements(
+                $lib, $manifests, implode(' ', $test['requires'])
+            );
+        }
+        $kv = new stack_cas_keyval("simp:false;\n" . $code . $preamble . "\n" . $test['code']);
+        $this->assertTrue($kv->get_valid(), $test['src'] . ': ' . implode(', ', $kv->get_errors()));
+        $ses = $kv->get_session();
+        foreach ([
+            's_test_case_eval(ex1, ex2):=ev(is(ex1=ex2))',
+            's_test_case_eval_simp(ex1, ex2):=ev(is(ex1=ex2), simp)',
+            's_test_case_eval_error(ex1, ex2):=ev(is(ex1=ex2))',
+        ] as $definition) {
+            $ses->add_statement(stack_ast_container::make_from_teacher_source($definition));
+        }
+        $results = [];
+        foreach ($test['calls'] as $call) {
+            $ast = stack_ast_container::make_from_teacher_source($call['code']);
+            $results[] = [$ast, $call];
+            $ses->add_statement($ast);
+        }
+        $ses->instantiate();
+        foreach ($results as [$ast, $call]) {
+            $this->assertEquals('true', $ast->get_value(), $call['src'] . ': ' . $call['code'] . ' ' . $ast->get_errors());
+        }
+    }
+
+    /**
+     * A `_test.mac` file of call-form tests becomes one test script in the manifest:
+     * its statements in order, without `load(...)`, its calls renamed for evaluation,
+     * and the library items it uses as requirements.
+     */
+    public function test_call_form_tests_in_manifest(): void {
+        $address = 'genmanifest: callform.mac callform_test.mac';
+        $manifest = stack_cas_contrib_library_tools::generate_manifest($address, null, [
+            'callform.mac' => 'callform_f(x):=x+1; callform_g(x):=2*x;',
+            'callform_test.mac' => "load(\"callform.mac\");\ncallform_v:2;\n" .
+                "s_test_case(callform_v,2);\ns_test_case_simp(callform_f(callform_v),3);\n",
+        ]);
+        $this->assertCount(1, $manifest['tests']);
+        $test = $manifest['tests'][0];
+        $this->assertEquals('calls', $test['form']);
+        $this->assertEquals(['local/callform_f'], $test['requires']);
+        $this->assertStringNotContainsString('load(', $test['code']);
+        $this->assertCount(2, $test['calls']);
+        $this->assertStringStartsWith('s_test_case_eval(', $test['calls'][0]['code']);
+        $this->assertStringStartsWith('s_test_case_eval_simp(', $test['calls'][1]['code']);
+        $this->assertEquals('callform_test.mac: line 3', $test['calls'][0]['src']);
+        // As in stack/maxima/s_test_case.mac, s_test_case compares without simplifying,
+        // so arithmetic needs s_test_case_simp.
+        // The test file contributes no items to the library.
+        $this->assertArrayNotHasKey('callform_v', $manifest['contents']);
+        // And the script runs and passes.
+        $this->run_call_form_test('callform', ['callform' => $manifest], $test);
+    }
+
+    /**
+     * Call-form tests belong in `_test.mac` files only.
+     */
+    public function test_call_form_tests_outside_test_file(): void {
+        $this->expectException(\stack_exception::class);
+        $this->expectExceptionMessage('must be in a _test.mac file');
+        stack_cas_contrib_library_tools::generate_manifest('genmanifest: callcode.mac', null, [
+            'callcode.mac' => 'callcode_f(x):=x+1; s_test_case(callcode_f(1),2);',
+        ]);
+    }
+
+    /**
+     * One test file uses one test form.
+     */
+    public function test_mixed_test_forms(): void {
+        $this->expectException(\stack_exception::class);
+        $this->expectExceptionMessage('mixes the two test forms');
+        stack_cas_contrib_library_tools::generate_manifest('genmanifest: mixed.mac mixed_test.mac', null, [
+            'mixed.mac' => 'mixed_f(x):=x+1;',
+            'mixed_test.mac' => 's_test_case(mixed_f(1),2); s_test_case(simp):=is(mixed_f(1)=2);',
+        ]);
+    }
+
+    /**
+     * A test file with definition-form tests holds only tests.
+     */
+    public function test_definition_test_file_holds_only_tests(): void {
+        $this->expectException(\stack_exception::class);
+        $this->expectExceptionMessage('is not a test');
+        stack_cas_contrib_library_tools::generate_manifest('genmanifest: deftests.mac deftests_test.mac', null, [
+            'deftests.mac' => 'deftests_f(x):=x+1;',
+            'deftests_test.mac' => 'deftests_helper:3; s_test_case(simp):=is(deftests_f(1)=2);',
+        ]);
     }
 }

@@ -1247,4 +1247,26 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $this->assertEquals(null, $question->prt1answertest[0] ?? null);
         $this->assertEquals(null, $question->ans1type ?? null);
     }
+
+    public function test_validate_fromform_validator_names_input(): void {
+        // A validator or feedback option may not name an input (issue #2013).
+        $this->resetAfterTest();
+        $named = 'The validator option may not name an input: ans1.';
+
+        $fromform = (array) test_question_maker::get_question_form_data('stack', 'test1');
+        $fromform['ans1options'] = 'validator:validate_vars(ans1)';
+        $errors = $this->qtype->validate_fromform($fromform, []);
+        $this->assertStringContainsString($named, implode(' ', (array) ($errors['ans1options'] ?? [])));
+
+        $fromform['ans1options'] = 'feedback:f([x, ans1])';
+        $errors = $this->qtype->validate_fromform($fromform, []);
+        $this->assertStringContainsString(
+            'The feedback option may not name an input: ans1.',
+            implode(' ', (array) ($errors['ans1options'] ?? []))
+        );
+
+        $fromform['ans1options'] = 'validator:validate_vars([x, v])';
+        $errors = $this->qtype->validate_fromform($fromform, []);
+        $this->assertStringNotContainsString('may not name an input', implode(' ', (array) ($errors['ans1options'] ?? [])));
+    }
 }

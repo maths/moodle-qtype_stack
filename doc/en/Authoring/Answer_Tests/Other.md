@@ -22,14 +22,16 @@ An answer test designed to deal with [propositional logic](../../Topics/Proposit
 
 ### Validator ###
 
-STACK allows question authors to create [bespoke validator](../../CAS/Validator.md) functions to validate students' input.  These functions must take a single argument (the student's answer) and return a string.  The empty string `""` indicates the string is "valid", and a non-empty string indicates the string is invalid.  The non-empty string is then an error message.
+STACK allows question authors to create [bespoke validator](../../CAS/Validator.md) functions to validate students' input.  These functions take the student's answer as their first argument, optionally followed by further arguments, and return a string.  The empty string `""` indicates the string is "valid", and a non-empty string indicates the string is invalid.  The non-empty string is then an error message.
 
 Validator functions can be re-used in the validator answer test.
 
 1. The `SAns` field is passed as an argument to the answer test named in the test _options_.
 2. The `TAns` field must be non-empty, but is ignored by the test.
-3. The Test options must be the _name_ of a validator function.  Do not apply the function.
+3. The Test options must be the _name_ of a validator function, e.g. `validate_nofunctions`, optionally followed by further arguments in brackets, e.g. `validate_vars([x1,x2,x3])`.  These take the same values as an input's [`validator` option](../../CAS/Validator.md#further-arguments): the student's answer is passed as the first argument, so do not include it.
 4. If the result is the empty string, the test returns `true`, and you proceed down the true PRT branch.
 5. If the result is a non-empty string, the test returns `false`, and you proceed down the false PRT branch.  The non-quiet version of the answer test appends the validator output to the feedback message.
+
+Unlike an input's `validator` option, the further arguments here may name inputs, because the inputs have values when the PRT runs.  For example, `validate_vars(listofvars(ans2))` tests whether the answer being tested uses only the variables in the student's answer `ans2`.
 
 For example, if you want to test if a student has used a general, undefined, function (such as \(f(x)\)) rather than a known mathematical function (such as \(\sin(x)\)) then you can use the supported validator `validate_nofunctions`.

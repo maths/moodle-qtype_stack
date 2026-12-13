@@ -620,8 +620,12 @@ class stack_potentialresponse_tree_lite {
                 (stack_ans_test_controller::required_atoptions($node->answertest) === 'optional' &&
                 trim($node->testoptions) !== '')
         ) {
+            $testoptions = $node->testoptions;
+            if ($node->answertest === 'Validator') {
+                $testoptions = stack_ans_test_controller::validator_option(trim($testoptions));
+            }
             // Simplify these. Mainly the sigfigs as the test has a history of not doing it.
-            $at .= ',ev(' . $node->testoptions . ',simp)';
+            $at .= ',ev(' . $testoptions . ',simp)';
         }
 
         if (stack_ans_test_controller::required_raw($node->answertest)) {

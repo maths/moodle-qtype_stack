@@ -269,6 +269,24 @@ class stack_cas_contrib_library_tools {
             return true;
         };
 
+        // Names the library's author declares in any comment of any file, on the same line
+        // as the annotation: `@external` for
+        // a function defined elsewhere (a Maxima function STACK does not list), `@inert`
+        // for one deliberately left undefined, used as data. Either counts as resolved
+        // throughout the library.
+        $externals = [];
+        foreach ($code as $src) {
+            $matches = [];
+            preg_match_all('#@(?:external|inert)(([ \t]+[a-zA-Z0-9_%]+)+)#', $src, $matches);
+            foreach ($matches[1] as $list) {
+                foreach (preg_split('/\s+/', trim($list)) as $name) {
+                    $externals[$name] = true;
+                }
+            }
+        }
+        // Every item of this library resolves a call to it.
+        $resolvedbase = array_merge(array_fill_keys(array_keys($results['contents']), true), $externals);
+
         // Now that the local identifiers are known do local requirement identification.
         foreach ($results['contents'] as $id => $value) {
             $ids = [];
@@ -292,6 +310,13 @@ class stack_cas_contrib_library_tools {
 
             // Push identified ones to the output.
             $results['contents'][$id]['requires'] = array_merge($value['requires'], array_keys($ids));
+
+            // Calls that nothing accounts for: a missed dependency fails silently at run time.
+            $unresolved = self::unresolved_calls($fakeast,
+                self::resolved_names($resolvedbase, $results['contents'][$id]['requires']));
+            if (count($unresolved) > 0) {
+                $results['contents'][$id]['unresolved'] = $unresolved;
+            }
 
             // Then turn the AST back to code. TODO: can we store position data in advance, for errors?
             unset($results['contents'][$id]['ast']);
@@ -323,6 +348,11 @@ class stack_cas_contrib_library_tools {
                     $code = preg_replace('/^(\s*)s_test_case(_simp|_error)?\(/', '$1s_test_case_eval$2(', $code);
                     $calls[] = ['code' => trim($code), 'src' => $call['src']];
                 }
+                $unresolved = self::unresolved_calls($fakeast, self::resolved_names(
+                    array_merge($resolvedbase, ['s_test_case' => true, 's_test_case_simp' => true,
+                        's_test_case_error' => true]),
+                    array_keys($ids)
+                ));
                 $results['tests'][$i] = [
                     'form' => 'calls',
                     'code' => maxima_parser_utils::strip_comments($fakeast)->toString(
@@ -331,6 +361,9 @@ class stack_cas_contrib_library_tools {
                     'requires' => array_keys($ids),
                     'src' => $results['tests'][$i]['src'],
                 ];
+                if (count($unresolved) > 0) {
+                    $results['tests'][$i]['unresolved'] = $unresolved;
+                }
                 continue;
             }
             $ids = [];
@@ -351,12 +384,17 @@ class stack_cas_contrib_library_tools {
                 }
             }
 
+            $unresolved = self::unresolved_calls($fakeast, self::resolved_names($resolvedbase, array_keys($ids)));
+
             // TODO: this lacks the preamble requirement?
             $results['tests'][$i] = [
                 'code' => maxima_parser_utils::strip_comments($fakeast)->toString(['dealias' => false, 'nosemicolon' => false]),
                 'requires' => array_keys($ids),
                 'src' => $results['tests'][$i]['src']
             ];
+            if (count($unresolved) > 0) {
+                $results['tests'][$i]['unresolved'] = $unresolved;
+            }
         }
 
         // Duplicate definitions are a thing, we may wish to eliminate or remap them.
@@ -374,6 +412,8 @@ class stack_cas_contrib_library_tools {
                     // requirements with the other one.
                     $results['contents'][$id]['code'] = '';
                     $results['contents'][$id]['requires'] = ['local/' . $dupes[$value['code']]];
+                    // Its calls are reported once, on the item it duplicates.
+                    unset($results['contents'][$id]['unresolved']);
                 }
             } else {
                 $dupes[$value['code']] = $id;
@@ -612,6 +652,168 @@ class stack_cas_contrib_library_tools {
         }
 
         return [$result, $preambles, $loaded];
+    }
+
+    /**
+     * The names of functions STACK knows to exist, so that a library calling them
+     * needs no `@require` or `@external`:
+     * - every name with a `function` entry in STACK's security map;
+     * - every function defined in STACK's own Maxima code, `stack/maxima/*.mac`
+     *   (including `maximasrccompiled.mac`), and in its Lisp, `stack/maxima/*.lisp`.
+     *   The security map alone is not enough: it lacks some of these.
+     *
+     * Maxima functions missing from both need an `@external` annotation, and functions
+     * deliberately left undefined (inert functions, used as data) an `@inert` one.
+     *
+     * @return array the names, as keys.
+     */
+    public static function known_functions(): array {
+        static $known = null;
+        if ($known !== null) {
+            return $known;
+        }
+        $known = [];
+        $map = json_decode(file_get_contents(__DIR__ . '/security-map.json'), true);
+        foreach ($map as $name => $features) {
+            if (isset($features['function'])) {
+                $known[$name] = true;
+            }
+        }
+        foreach (glob(dirname(__DIR__) . '/maxima/*.mac') as $file) {
+            $src = preg_replace('#/\*.*?\*/#s', '', file_get_contents($file));
+            $matches = [];
+            preg_match_all('/([A-Za-z_%][A-Za-z0-9_%]*)\s*\([^()]*\)\s*:?:=/', $src, $matches);
+            foreach ($matches[1] as $name) {
+                $known[$name] = true;
+            }
+            preg_match_all('/\bdefine\s*\(\s*([A-Za-z_%][A-Za-z0-9_%]*)\s*\(/', $src, $matches);
+            foreach ($matches[1] as $name) {
+                $known[$name] = true;
+            }
+        }
+        foreach (glob(dirname(__DIR__) . '/maxima/*.lisp') as $file) {
+            $matches = [];
+            preg_match_all('/\((?:defun|defmfun|defmspec)\s+\$([A-Za-z0-9_%]+)/i',
+                file_get_contents($file), $matches);
+            foreach ($matches[1] as $name) {
+                $known[strtolower($name)] = true;
+            }
+        }
+        return $known;
+    }
+
+    /**
+     * The names that resolve calls in one item: the library's own items and
+     * `@external` names, plus the items it requires from other libraries.
+     * @param array $base names as keys.
+     * @param array $requires the item's requirements, `lib/name` or `local/name`.
+     * @return array names as keys.
+     */
+    private static function resolved_names(array $base, array $requires): array {
+        foreach ($requires as $req) {
+            $parts = explode('/', $req, 2);
+            if (count($parts) === 2) {
+                $base[$parts[1]] = true;
+            }
+        }
+        return $base;
+    }
+
+    /**
+     * Lists the functions an item calls that nothing accounts for.
+     *
+     * A call is accounted for if the name is in `$resolved`, is known to STACK
+     * (`known_functions()`), or is bound inside the item: a parameter of a function
+     * it defines, a local of a `block`, an argument of a `lambda`, or a function it
+     * defines itself. Bindings are collected over the whole item, not per scope:
+     * a name bound anywhere in the item counts as bound throughout it.
+     *
+     * @param MP_Node $ast the item.
+     * @param array $resolved names as keys.
+     * @return array the unresolved names, sorted.
+     */
+    public static function unresolved_calls(MP_Node $ast, array $resolved): array {
+        $bound = [];
+        $calls = [];
+        $bindlist = function ($node) use (&$bound) {
+            if ($node instanceof MP_List) {
+                foreach ($node->items as $item) {
+                    if ($item instanceof MP_Identifier) {
+                        $bound[$item->value] = true;
+                    } else if ($item instanceof MP_Operation && $item->op === ':' &&
+                            $item->lhs instanceof MP_Identifier) {
+                        $bound[$item->lhs->value] = true;
+                    } else if ($item instanceof MP_List) {
+                        // A variable number of arguments, `[k]`.
+                        foreach ($item->items as $sub) {
+                            if ($sub instanceof MP_Identifier) {
+                                $bound[$sub->value] = true;
+                            }
+                        }
+                    }
+                }
+            }
+        };
+        $bindsignature = function ($call) use (&$bound, $bindlist) {
+            // A definition's left-hand side `f(x, [k])`: f is defined, x and k are bound.
+            if ($call instanceof MP_FunctionCall && $call->name instanceof MP_Identifier) {
+                $bound[$call->name->value] = true;
+                $bindlist(new MP_List($call->arguments));
+            }
+        };
+        $ast->callbackRecurse(function ($node) use (&$calls, $bindlist, $bindsignature) {
+            if ($node instanceof MP_Operation && ($node->op === ':=' || $node->op === '::=')) {
+                $bindsignature($node->lhs);
+            } else if ($node instanceof MP_FunctionCall && $node->name instanceof MP_Identifier) {
+                $name = $node->name->value;
+                if (in_array($name, ['block', 'lambda', 'local'], true) && count($node->arguments) > 0) {
+                    $bindlist($node->arguments[0]);
+                } else if ($name === 'define' && count($node->arguments) > 0) {
+                    $bindsignature($node->arguments[0]);
+                }
+                $isdefinition = $node->parentnode instanceof MP_Operation &&
+                    ($node->parentnode->op === ':=' || $node->parentnode->op === '::=') &&
+                    $node->parentnode->lhs === $node;
+                $isdefined = $node->parentnode instanceof MP_FunctionCall &&
+                    $node->parentnode->name instanceof MP_Identifier &&
+                    $node->parentnode->name->value === 'define' &&
+                    count($node->parentnode->arguments) > 0 && $node->parentnode->arguments[0] === $node;
+                if (!$isdefinition && !$isdefined) {
+                    $calls[$name] = true;
+                }
+            }
+            return true;
+        });
+        $known = self::known_functions();
+        $unresolved = [];
+        foreach (array_keys($calls) as $name) {
+            if (!isset($bound[$name]) && !isset($resolved[$name]) && !isset($known[$name])) {
+                $unresolved[] = (string) $name;
+            }
+        }
+        sort($unresolved, SORT_STRING);
+        return $unresolved;
+    }
+
+    /**
+     * Lists every unresolved call in a manifest, one line each, for the builder to
+     * print and the tests to report.
+     * @param array $manifest the manifest.
+     * @return array lines like `item (file): name1, name2`.
+     */
+    public static function unresolved_report(array $manifest): array {
+        $lines = [];
+        foreach ($manifest['contents'] as $id => $item) {
+            if (isset($item['unresolved'])) {
+                $lines[] = $id . ' (' . ($item['src'] ?? '') . '): ' . implode(', ', $item['unresolved']);
+            }
+        }
+        foreach ($manifest['tests'] as $test) {
+            if (isset($test['unresolved'])) {
+                $lines[] = 'test (' . $test['src'] . '): ' . implode(', ', $test['unresolved']);
+            }
+        }
+        return $lines;
     }
 
     /**
@@ -855,12 +1057,14 @@ class stack_cas_contrib_library_tools {
                 }
                 $itemdoc .= "<a id='$dname'></a>\n\n";
                 $com = self::comment_body($comment->value);
-                // Drop any @require annotations: they are for the builder, not the reader.
+                // Drop any @require, @external and @inert annotations: they are for the
+                // builder, not the reader.
                 $matches = [];
                 preg_match_all('#@require((\s+[a-zA-Z0-9_]+/[a-zA-Z0-9_%]+)+)#', $com, $matches);
                 foreach ($matches[0] as $match) {
                     $com = str_replace($match, ' ', $com);
                 }
+                $com = preg_replace('#@(?:external|inert)([ \t]+[a-zA-Z0-9_%]+)+#', ' ', $com);
                 $r = self::comment_annotations($com);
                 $itemdoc .= trim($r['remainder'] . "\n\n" . $r['param-block'] . "\n\n" . $r['return-block']);
                 $itemdoc .= "\n---\n\n\n";

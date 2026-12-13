@@ -5,6 +5,7 @@
 
 /**
  * A value defined in lib1b, as long as nothing in lib1a is present will not have a texput override.
+ * @inert lib1_item
  */
 lib1b_value1 : lib1_item(2);
 

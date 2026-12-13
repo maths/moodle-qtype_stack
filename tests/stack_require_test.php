@@ -518,4 +518,60 @@ final class stack_require_test extends qtype_stack_testcase {
             'deftests_test.mac' => 'deftests_helper:3; s_test_case(simp):=is(deftests_f(1)=2);',
         ]);
     }
+
+    /**
+     * Every library in `stack/contribsrc/` accounts for every function it calls: a
+     * missed dependency would fail silently when a question runs.
+     */
+    public function test_contribsrc_libraries_resolve_all_calls(): void {
+        foreach (glob(stack_cas_contrib_library_tools::contribsrc_dir() . '/*/*.stacklib') as $filename) {
+            $manifest = json_decode(file_get_contents($filename), true);
+            $this->assertEquals([], stack_cas_contrib_library_tools::unresolved_report($manifest),
+                basename($filename) . ' calls functions nothing accounts for. Add an @require, an @external ' .
+                'or an @inert, or fix the name, then rebuild with cli/contriblibbuilder.php.');
+        }
+    }
+
+    /**
+     * The check for unresolved calls: each way a call can be accounted for, and a
+     * misspelt call reported.
+     */
+    public function test_unresolved_calls(): void {
+        $address = 'genmanifest: unres.mac';
+        $manifest = stack_cas_contrib_library_tools::generate_manifest($address, null, [
+            'unres.mac' => "/* @external unres_external */\n" .
+                "unres_helper(x):=x+1;\n" .
+                "unres_main(g, x, [k]) := block([loc, fn: lambda([y], y)],\n" .
+                "  /* @require otherlib/otherlib_fn */\n" .
+                "  /* @inert unres_inert */\n" .
+                "  loc: lambda([h], h(1)),\n" .
+                "  inner(z) := z,\n" .
+                "  define(defined_fn(z), z),\n" .
+                "  fn(2), g(x), loc(k), inner(3), defined_fn(4),\n" .
+                "  unres_helper(x), otherlib_fn(x), unres_external(x), unres_inert(x),\n" .
+                "  expand(x), stack_validate_listofvars(x),\n" .
+                "  expnad(x)\n" .
+                ");\n",
+        ]);
+        // Only the misspelt call is reported.
+        $this->assertEquals(['expnad'], $manifest['contents']['unres_main']['unresolved']);
+        $this->assertArrayNotHasKey('unresolved', $manifest['contents']['unres_helper']);
+        $this->assertEquals(['unres_main (unres.mac): expnad'],
+            stack_cas_contrib_library_tools::unresolved_report($manifest));
+    }
+
+    /**
+     * Unresolved calls in tests are reported too, and call-form scripts may call the
+     * s_test_case functions and helpers they define themselves.
+     */
+    public function test_unresolved_calls_in_tests(): void {
+        $address = 'genmanifest: unrest.mac unrest_test.mac';
+        $manifest = stack_cas_contrib_library_tools::generate_manifest($address, null, [
+            'unrest.mac' => 'unrest_f(x):=x+1;',
+            'unrest_test.mac' => "unrest_helper(m):=m;\n" .
+                "s_test_case(unrest_helper(unrest_f(1)),2);\n" .
+                "s_test_case_simp(unrest_g(1),2);\n",
+        ]);
+        $this->assertEquals(['unrest_g'], $manifest['tests'][0]['unresolved']);
+    }
 }

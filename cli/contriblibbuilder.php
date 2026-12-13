@@ -113,6 +113,7 @@ try {
         foreach (stack_cas_contrib_library_tools::build_library($name) as $path => $content) {
             $outputs[$root . '/' . $path] = $content;
         }
+        $manifest = json_decode($outputs[$root . '/stack/contribsrc/' . $name . '/' . $name . '.stacklib'], true);
     }
 } catch (stack_exception $e) {
     cli_error($e->getMessage());
@@ -126,4 +127,16 @@ foreach ($outputs as $path => $content) {
         cli_error('Cannot write ' . $path);
     }
     echo 'Wrote ' . substr($path, strlen($root) + 1) . "\n";
+}
+
+// Calls that nothing accounts for: a missed dependency fails silently when a question runs.
+$unresolved = stack_cas_contrib_library_tools::unresolved_report($manifest);
+if (count($unresolved) > 0) {
+    echo "\nWarning: these calls are not to an item of this library, a library named in an @require,\n" .
+        "or a function STACK knows. Add an @require, an @external (a Maxima function STACK does not\n" .
+        "list) or an @inert (a function deliberately left undefined), or fix the name.\n" .
+        "The unit tests fail until every one is accounted for.\n";
+    foreach ($unresolved as $line) {
+        echo '    ' . $line . "\n";
+    }
 }

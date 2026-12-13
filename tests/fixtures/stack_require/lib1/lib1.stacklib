@@ -4,7 +4,7 @@
             "sha1": "ebed2ca9c024e66cf53bde269e49de8ac3d8dea3"
         },
         "tests\/fixtures\/stack_require\/lib1\/lib1b.mac": {
-            "sha1": "c1b2e4a1608dbc62a8722b7ba23459efebbbaad7"
+            "sha1": "145246a9adeb632ae592046370b48e06bb21650d"
         }
     },
     "contents": {
@@ -61,7 +61,7 @@
             "requires": [
                 "local\/lib1b_value1"
             ],
-            "src": "tests\/fixtures\/stack_require\/lib1\/lib1b.mac: line 14"
+            "src": "tests\/fixtures\/stack_require\/lib1\/lib1b.mac: line 15"
         },
         {
             "code": "s_test_case(simp):=block([],is(tex1(lib1b_value1) = \"\\\\sqrt{2}\"));\n",
@@ -69,7 +69,7 @@
                 "local\/lib1a_value1",
                 "local\/lib1b_value1"
             ],
-            "src": "tests\/fixtures\/stack_require\/lib1\/lib1b.mac: line 16"
+            "src": "tests\/fixtures\/stack_require\/lib1\/lib1b.mac: line 17"
         }
     ]
 }

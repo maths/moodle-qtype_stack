@@ -31,6 +31,7 @@ require_once($CFG->dirroot . '/course/lib.php');
 require_once($CFG->libdir . '/filelib.php');
 require_once(__DIR__ . '/../locallib.php');
 require_once(__DIR__ . '/../stack/cas/connector.healthcheck.class.php');
+require_once(__DIR__ . '/../stack/cas/contriblibrarytools.class.php');
 
 // Check permissions.
 require_login();
@@ -180,6 +181,28 @@ foreach ($healthcheck->get_test_results() as $test) {
         echo $OUTPUT->heading($heading, 3);
         echo $test['details'];
     }
+}
+
+// Libraries for stack_require: whether each manifest is up to date with its sources.
+echo '<hr />';
+echo $OUTPUT->heading(stack_string('healthcheckcontriblibs'), 3);
+$libdirs = glob(stack_cas_contrib_library_tools::contribsrc_dir() . '/*', GLOB_ONLYDIR);
+if (count($libdirs) === 0) {
+    echo html_writer::tag('p', stack_string('healthcheckcontriblibsnone'));
+} else {
+    echo html_writer::tag('p', stack_string('healthcheckcontriblibsintro'));
+    $table = new html_table();
+    $table->head = [stack_string('healthcheckcontriblibsname'), stack_string('healthcheckcontriblibsstatus')];
+    foreach ($libdirs as $dir) {
+        $name = basename($dir);
+        $status = stack_cas_contrib_library_tools::manifest_status($name);
+        $text = stack_string('healthcheckcontriblibs' . $status);
+        if ($status !== 'current') {
+            $text = stack_string('testsuitefail') . ' ' . $text;
+        }
+        $table->data[] = [html_writer::tag('code', s($name)), $text];
+    }
+    echo html_writer::table($table);
 }
 
 echo $OUTPUT->footer();

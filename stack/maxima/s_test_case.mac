@@ -59,6 +59,9 @@ read_s_test_file(filename) := block([filedescr, stream, oneline, soneline, eof, 
 /* Automatically find files in the contrib directory.     */
 contrib_files:directory(sconcat(stacklocation, "/stack/maxima/contrib/*.mac"))$
 if emptyp(contrib_files) then print("WARNING: you need to redefine the stacklocation variable correctly to run the tests!");
+/* A stack_require library keeps its tests in its own folder, stack/contribsrc/<name>/.  */
+/* Its code is loaded from stack/maxima/contrib/<name>.mac, which the builder generates. */
+contrib_files:append(contrib_files, directory(sconcat(stacklocation, "/stack/contribsrc/*/*_test.mac")))$
 /* linearalgebra_contrib.mac is a copy of the core linear algebra functions for STACK before 4.9.0.   */
 /* All files are loaded into one session, so loading it would replace the current core definitions. */
 contrib_files:sublist(contrib_files, lambda([ex], ssearch("linearalgebra_contrib.mac", ex) = false))$

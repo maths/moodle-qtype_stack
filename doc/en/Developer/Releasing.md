@@ -32,6 +32,7 @@ Unless you want to discuss something confidential with the developers, please do
 * Run `php cli/unicode_data_process.php` to update unicode mappings.
 * Run `php cli/ast_test_generator.php` to confirm if auto-generated tests have not changed.
 * Run `php cli/stack_maxima_compiler.php` to process `stack/maximasrc` and generate `stack/maxima/maximasrccompiled.mac`, the test version, and the documentation.
+* Run `php cli/contriblibbuilder.php <name>` for every library in `stack/contribsrc/`, to regenerate its manifest, `stack/maxima/contrib/<name>.mac` and its documentation.  The unit test `test_contribsrc_outputs_up_to_date` fails on any library missed, and the healthcheck page lists the state of each manifest.
 * Run Maxima unit tests for the `stack/maximasrc` content with `load("maximasrccompiled_tests.mac");`, it should say `"All tests successfully executed."`
 * Run Maxima unit tests of contributed packages by re-defining `stacklocation` and running `s_test_case.mac` in the sandbox.  E.g.
 

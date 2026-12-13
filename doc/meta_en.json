@@ -782,6 +782,20 @@
                 ]
             }
         ]
+        },
+        {
+        "ContribLibraries":[
+            {
+                "file": "index.md",
+                "title": "Contributed libraries for stack_require - STACK Documentation",
+                "description": "Contributed libraries that stack_require can load function by function, with the reference documentation of each."
+            },
+            {
+                "file": "rand_matrix.md",
+                "title": "Contributed library: rand_matrix - STACK Documentation",
+                "description": "Reference documentation for the contributed library rand_matrix: its functions and their arguments."
+            }
+        ]
         }
       ]
       },
@@ -958,6 +972,11 @@
         "file":"Future_plans.md",
         "title":"STACK Future Plans",
         "description":"A list of features planned to be implemented to STACK in the future."
+        },
+        {
+        "file":"Granular_inclusions.md",
+        "title":"Granular inclusions: libraries for stack_require - STACK Documentation",
+        "description":"How to write, build and test contributed libraries that stack_require can load function by function."
         },
         {
         "file":"Language_packs.md",

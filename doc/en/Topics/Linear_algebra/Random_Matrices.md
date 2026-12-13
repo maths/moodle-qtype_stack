@@ -2,9 +2,12 @@
 
 The paper [Setting linear algebra problems](https://www.researchgate.net/publication/228855146_Setting_linear_algebra_problems) by John Steele (2003) provides interesting mathematical background.
 
-STACK has a contributed library for creating structured random matrices.  The code is online in the [contributed library](https://github.com/maths/moodle-qtype_stack/blob/master/stack/maxima/contrib/rand_matrix.mac).  To use this library you must load it into the question variables.
+STACK has a contributed library for creating structured random matrices.  The code is online in the [contributed library](https://github.com/maths/moodle-qtype_stack/blob/master/stack/contribsrc/rand_matrix/rand_matrix.mac).  To use this library you must load it into the question variables.
 
 * To use the latest code from GitHub: `stack_include_contrib("rand_matrix.mac");`
+* To load only the functions you use, from the copy installed with STACK: `stack_require("rand_matrix", ["rand_diagonalizable"]);`, naming the functions you need.  See [inclusions](../../Authoring/Inclusions.md).
+
+The [reference documentation](../../CAS/ContribLibraries/rand_matrix.md) for `rand_matrix`, generated from its source, lists every function and its arguments.
 
 ## Structured Random Matrices
 

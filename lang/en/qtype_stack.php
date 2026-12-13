@@ -510,6 +510,10 @@ $string['languageproblemsextra']   = 'The field {$a->field} has the following la
 $string['alttextmissing']    = 'One or more images appears to have a missing or empty \'alt\' tag in "{$a->field}" ({$a->num}).';
 $string['todowarning']       = 'You have un-resolved todo blocks in "{$a->field}".';
 $string['studentreadablevariables'] = 'The question variables assign to {$a->names}, which students are permitted to type. A student who types one of these names will see the value you give it. If this was unintended then rename these variables.';
+$string['stackrequirebuiltfromsource'] = 'Library "{$a->lib}" has no up-to-date manifest, so it is built from its sources when this question compiles. This is expected while the library is being developed. In a released STACK, please report it.';
+$string['stackrequirecount'] = '{$a->lib} (uses {$a->used} of its {$a->total} items)';
+$string['stackrequiresuggestion'] = 'This question includes whole libraries but uses only some of their items: {$a->libs}. In place of the include, it could load just those items with: {$a->line} Check the question tests still pass after changing.';
+$string['stackrequireunusedinclude'] = 'This question includes {$a->lib} but uses none of its items. Check whether the include is needed.';
 
 // Admin settings.
 $string['settingajaxvalidation'] = 'Instant validation';
@@ -845,6 +849,14 @@ $string['healthcheckconnect'] = 'Trying to connect to the CAS';
 $string['healthcheckconnectintro'] = 'We are trying to evaluate the following CAS text:';
 $string['healthcheckfilters'] = 'Please ensure that the {$a->filter} is enabled on the <a href="{$a->url}">Manage filters</a> page.';
 $string['healthchecknombstring'] = 'STACK v4.3 and later requires the PHP module mbstring, which is missing.  Please read the installation docs.';
+$string['healthcheckcontriblibs'] = 'Libraries for stack_require';
+$string['healthcheckcontriblibscurrent'] = 'Manifest up to date.';
+$string['healthcheckcontriblibsintro'] = 'Each library in <code>stack/contribsrc/</code> should have a manifest built from its current sources. A library without one still works, but is built from its sources each time a question using it compiles, which is slower. Rebuild with <code>php cli/contriblibbuilder.php &lt;name&gt;</code>.';
+$string['healthcheckcontriblibsmissing'] = 'No manifest: built from its sources when a question compiles.';
+$string['healthcheckcontriblibsname'] = 'Library';
+$string['healthcheckcontriblibsnone'] = 'There are no libraries in <code>stack/contribsrc/</code>.';
+$string['healthcheckcontriblibsstale'] = 'Manifest older than its sources: built from its sources when a question compiles.';
+$string['healthcheckcontriblibsstatus'] = 'Status';
 $string['healthchecklatex'] = 'Check LaTeX is being converted correctly';
 $string['healthchecklatexintro'] = 'STACK generates LaTeX on the fly, and enables teachers to write LaTeX in questions. It assumes that LaTeX will be converted by a moodle filter.  Below are samples of displayed and inline expressions in LaTeX which should be appear correctly in your browser.  Problems here indicate incorrect moodle filter settings, not faults with STACK itself. STACK only uses the single and double dollar notation itself, but some question authors may be relying on the other forms.';
 $string['healthchecklatexmathjax'] = 'STACK relies on the Moodle MathJax filter.  An alternative is to add javascript code to Moodle\'s additional HTML.  See the STACK installation docs for more details of this option.';

@@ -27,7 +27,7 @@ load("rand_matrix.mac");
 stack_randseed(42);
 
 s_test_case(matrix_size(rand_matrix(4,2,6)),[4,2]);
-s_test_case_simp(rand_matrix(2,4,6),matrix([6,4,0,2],[0,-1,-5,3]));
+s_test_case_simp(rand_matrix(2,4,6),matrix([-1,2,6,2],[-4,-3,5,4]));
 s_test_case(every(lambda([ex], ev(is(ex>=-6) and is(ex<=6),simp)),list_matrix_entries(rand_matrix(4,2,6))),true);
 
 s_test_case(matrix_size(rand_invertible(3,2)),[3,3]);
@@ -61,7 +61,7 @@ _diagp(M):= block([dia,imax,jmax,ii,jj],
   return(dia)
 );
 
-s_test_case(_diagp(ev(dispJordan(jordan(rand_diagonalisable(3,2))),simp)),true);
+s_test_case(_diagp(ev(dispJordan(jordan(rand_diagonalizable(3,2))),simp)),true);
 s_test_case(_diagp(ev(dispJordan(jordan(rand_defective(3,2))),simp)),false);
 s_test_case(_diagp(rand_diag(5,2,4)),true);
 s_test_case(every(lambda([ex], ev(is(ex>=-4) and is(ex<=4),simp)),list_matrix_entries(rand_diag(5,2,4))),true);

@@ -362,6 +362,7 @@ class stack_cas_contrib_library_tools {
                         's_test_case_error' => true]),
                     array_keys($ids)
                 ));
+                $seed = $results['tests'][$i]['seed'] ?? null;
                 $results['tests'][$i] = [
                     'form' => 'calls',
                     'code' => maxima_parser_utils::strip_comments($fakeast)->toString(
@@ -370,6 +371,9 @@ class stack_cas_contrib_library_tools {
                     'requires' => array_keys($ids),
                     'src' => $results['tests'][$i]['src'],
                 ];
+                if ($seed !== null) {
+                    $results['tests'][$i]['seed'] = $seed;
+                }
                 if (count($unresolved) > 0) {
                     $results['tests'][$i]['unresolved'] = $unresolved;
                 }
@@ -918,7 +922,9 @@ class stack_cas_contrib_library_tools {
      * keeps both: first every statement in order (the test calls too, whose arguments
      * are evaluated, which matters for random numbers), then each test call again, in
      * order, evaluated as a test. `load(...)` statements are dropped: the library comes
-     * from the script's requirements.
+     * from the script's requirements. A `stack_randseed(n)` before any other statement
+     * becomes the script's `seed`: teachers' code may not call it, so the test runner
+     * seeds the session instead.
      *
      * @param string $part the file's path.
      * @param MP_Root $ast the parsed file.
@@ -927,9 +933,26 @@ class stack_cas_contrib_library_tools {
     private static function call_test_script(string $part, MP_Root $ast): array {
         $items = [];
         $calls = [];
+        $seed = null;
         foreach ($ast->items as $item) {
             if ($item instanceof MP_Statement && $item->statement instanceof MP_FunctionCall &&
                     $item->statement->name->toString() === 'load') {
+                continue;
+            }
+            if ($item instanceof MP_Statement && $item->statement instanceof MP_FunctionCall &&
+                    $item->statement->name->toString() === 'stack_randseed') {
+                $args = $item->statement->arguments;
+                $first = true;
+                foreach ($items as $earlier) {
+                    if ($earlier instanceof MP_Statement) {
+                        $first = false;
+                    }
+                }
+                if ($seed !== null || !$first || count($args) !== 1 || !($args[0] instanceof MP_Integer)) {
+                    throw new stack_exception('stack_cas_contrib_library_tools: in ' . $part .
+                        ', stack_randseed may only be called once, with an integer, before any other statement.');
+                }
+                $seed = (int) $args[0]->value;
                 continue;
             }
             $items[] = $item;
@@ -937,7 +960,7 @@ class stack_cas_contrib_library_tools {
                 $calls[] = ['ast' => $item, 'src' => $part . ': line ' . $item->position['start-line']];
             }
         }
-        return ['form' => 'calls', 'ast' => $items, 'calls' => $calls, 'src' => $part];
+        return ['form' => 'calls', 'ast' => $items, 'calls' => $calls, 'seed' => $seed, 'src' => $part];
     }
 
     /**
@@ -1273,8 +1296,26 @@ class stack_cas_contrib_library_tools {
                         $r['param-block'] = "| Argument name | type | description |\n";
                         $r['param-block'] .= "| ------------- | ---- | ----------- |\n";
                     }
-                    $aname = trim(explode(',', $matches[3][$i], 2)[0]);
-                    $adesc = trim(explode(',', $matches[3][$i], 2)[1]);
+                    // The documented form is `@param[type] name, description`. Some libraries
+                    // write `@param[type] name description` or `@param[type] Optional: name
+                    // description`: take the first word as the name.
+                    $ptext = trim($matches[3][$i]);
+                    $optional = false;
+                    if (preg_match('/^Optional:\s*/i', $ptext, $om)) {
+                        $optional = true;
+                        $ptext = substr($ptext, strlen($om[0]));
+                    }
+                    if (preg_match('/^([^\s,]+)\s*,\s*(.*)$/s', $ptext, $pm) ||
+                            preg_match('/^(\S+)\s*(.*)$/s', $ptext, $pm)) {
+                        $aname = $pm[1];
+                        $adesc = $pm[2];
+                    } else {
+                        $aname = $ptext;
+                        $adesc = '';
+                    }
+                    if ($optional) {
+                        $adesc = 'Optional. ' . $adesc;
+                    }
                     $r['params'][] = $aname;
                     $r['param-block'] .= "| $aname | " . $matches[2][$i] . ' | ';
                     $r['param-block'] .= str_replace("\n", ' ', str_replace("\n\n", '<br>', trim($adesc))) . " |\n";

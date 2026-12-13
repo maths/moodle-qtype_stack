@@ -433,7 +433,9 @@ final class stack_require_test extends qtype_stack_testcase {
                 $lib, $manifests, implode(' ', $test['requires'])
             );
         }
-        $kv = new stack_cas_keyval("simp:false;\n" . $code . $preamble . "\n" . $test['code']);
+        // The script's own `stack_randseed(n)`, which teachers' code may not call.
+        $kv = new stack_cas_keyval("simp:false;\n" . $code . $preamble . "\n" . $test['code'], null,
+            $test['seed'] ?? null);
         $this->assertTrue($kv->get_valid(), $test['src'] . ': ' . implode(', ', $kv->get_errors()));
         $ses = $kv->get_session();
         foreach ([
@@ -745,5 +747,25 @@ final class stack_require_test extends qtype_stack_testcase {
         ]);
         $this->assertEquals(['local/ctdeps_a'], $manifest['contents']['ctdeps_b']['requires']);
         $this->assertEquals([], $manifest['contents']['ctdeps_a']['requires']);
+    }
+
+    /**
+     * A call-form script's `stack_randseed(n)` becomes the manifest's `seed`, and only
+     * before any other statement.
+     */
+    public function test_call_form_seed(): void {
+        $manifest = stack_cas_contrib_library_tools::generate_manifest('genmanifest: seeded.mac seeded_test.mac', null, [
+            'seeded.mac' => 'seeded_f(x):=x+1;',
+            'seeded_test.mac' => "load(\"seeded.mac\");\nstack_randseed(42);\ns_test_case_simp(seeded_f(1),2);\n",
+        ]);
+        $this->assertEquals(42, $manifest['tests'][0]['seed']);
+        $this->assertStringNotContainsString('stack_randseed', $manifest['tests'][0]['code']);
+
+        $this->expectException(\stack_exception::class);
+        $this->expectExceptionMessage('stack_randseed may only be called once');
+        stack_cas_contrib_library_tools::generate_manifest('genmanifest: seeded2.mac seeded2_test.mac', null, [
+            'seeded2.mac' => 'seeded2_f(x):=x+1;',
+            'seeded2_test.mac' => "s_test_case_simp(seeded2_f(1),2);\nstack_randseed(42);\n",
+        ]);
     }
 }

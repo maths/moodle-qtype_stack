@@ -2085,6 +2085,80 @@ class qtype_stack_question extends question_graded_automatically_with_countback
     }
 
     /**
+     * The names this question's own code reads or calls, and those it defines, for
+     * the `stack_require` suggestion. Read from the raw fields, so code a
+     * `stack_include` brings in is not counted. Covers the question and feedback
+     * variables, every PRT node's expressions and feedback, the CASText fields, and
+     * functions named in inputs' `validator` and `feedback` options.
+     * @return array [used names as keys, defined names as keys].
+     */
+    private function names_used_by_question(): array {
+        $used = [];
+        $defined = [];
+        $add = function ($ast) use (&$used, &$defined) {
+            if (!($ast instanceof MP_Node)) {
+                return;
+            }
+            $usage = maxima_parser_utils::variable_usage_finder($ast);
+            $used = array_merge($used, $usage['read'], $usage['calls']);
+            $defined = array_merge($defined, $usage['write'], $usage['declares']);
+        };
+        $maxima = function ($code) use ($add) {
+            if ($code === null || trim((string) $code) === '') {
+                return;
+            }
+            try {
+                $add(maxima_parser_utils::parse_and_insert_missing_semicolons((string) $code));
+            } catch (Throwable $e) {
+                // Invalid code is reported elsewhere.
+                return;
+            }
+        };
+        $castext = function ($text) use ($add) {
+            if ($text === null || trim((string) $text) === '') {
+                return;
+            }
+            try {
+                $add(castext2_parser_utils::compile((string) $text, null, ['context' => 'require-suggestion']));
+            } catch (Throwable $e) {
+                return;
+            }
+        };
+
+        $maxima($this->questionvariables);
+        foreach ([$this->questiontext, $this->specificfeedback, $this->generalfeedback, $this->questionnote,
+                $this->prtcorrect, $this->prtpartiallycorrect, $this->prtincorrect] as $text) {
+            $castext($text);
+        }
+        foreach ($this->prts as $prt) {
+            $maxima($prt->get_feedbackvariables_keyvals());
+            foreach ($prt->get_nodes() as $node) {
+                $maxima($node->sans ?? '');
+                $maxima($node->tans ?? '');
+                $maxima($node->testoptions ?? '');
+                $castext($node->truefeedback ?? '');
+                $castext($node->falsefeedback ?? '');
+            }
+        }
+        foreach ($this->inputs as $input) {
+            foreach (['validator', 'feedback'] as $option) {
+                $value = $input->get_extra_option($option, false);
+                if (!is_string($value) || $value === '') {
+                    continue;
+                }
+                $parsed = stack_input::parse_bespoke_function($value);
+                if ($parsed !== null) {
+                    $used[$parsed[0]] = true;
+                    foreach ($parsed[1] as $arg) {
+                        $maxima($arg);
+                    }
+                }
+            }
+        }
+        return [$used, $defined];
+    }
+
+    /**
      * Unfortunately, "errors" stop a question being saved.  So, we have a parallel warning mechanism.
      * Warnings need to be addressed but should not stop a question being saved.
      */
@@ -2203,6 +2277,34 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             $status = stack_cas_contrib_library_tools::manifest_status($lib);
             if ($status === 'missing' || $status === 'stale') {
                 $warnings[] = stack_string_error('stackrequirebuiltfromsource', ['lib' => $lib]);
+            }
+        }
+
+        // 5b. Whole libraries included where `stack_require` could load only the items used.
+        // A suggestion, with the exact line to paste: the question is never changed.
+        $libs = stack_cas_contrib_library_tools::included_contrib_libraries((string) $this->questionvariables);
+        if (count($libs) > 0) {
+            [$used, $defined] = $this->names_used_by_question();
+            $suggestions = stack_cas_contrib_library_tools::require_suggestions($libs, $used, $defined);
+            $useful = [];
+            foreach ($suggestions as $lib => $suggestion) {
+                if (count($suggestion['items']) === 0) {
+                    $warnings[] = stack_string_error('stackrequireunusedinclude', ['lib' => $lib . '.mac']);
+                } else {
+                    $useful[$lib] = $suggestion;
+                }
+            }
+            if (count($useful) > 0) {
+                $counts = [];
+                foreach ($useful as $lib => $suggestion) {
+                    $counts[] = stack_string('stackrequirecount', ['lib' => $lib . '.mac',
+                        'used' => count($suggestion['items']), 'total' => $suggestion['total']]);
+                }
+                $warnings[] = stack_string_error('stackrequiresuggestion', [
+                    'libs' => implode(', ', $counts),
+                    // Plain text: the warning is also the icon's title attribute.
+                    'line' => s(stack_cas_contrib_library_tools::require_line($useful)),
+                ]);
             }
         }
 

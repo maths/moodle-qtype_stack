@@ -1227,6 +1227,99 @@ class stack_cas_contrib_library_tools {
     }
 
     /**
+     * The libraries in `stack/contribsrc/` that question variables include whole, with
+     * `stack_include_contrib("<lib>.mac")`, `stack_include("contrib://<lib>.mac")` or
+     * `stack_include("contribl://<lib>.mac")`. Read from the raw text: the includes
+     * are not expanded.
+     * @param string $keyvals the question variables.
+     * @return array library names, in order of first appearance.
+     */
+    public static function included_contrib_libraries(string $keyvals): array {
+        if (trim($keyvals) === '') {
+            return [];
+        }
+        try {
+            $ast = maxima_parser_utils::parse_and_insert_missing_semicolons($keyvals);
+        } catch (Throwable $e) {
+            return [];
+        }
+        if (!($ast instanceof MP_Root)) {
+            return [];
+        }
+        $libs = [];
+        $ast->callbackRecurse(function ($node) use (&$libs) {
+            if ($node instanceof MP_FunctionCall && $node->name instanceof MP_Identifier &&
+                    count($node->arguments) === 1 && $node->arguments[0] instanceof MP_String) {
+                $name = $node->name->value;
+                $arg = $node->arguments[0]->value;
+                $match = [];
+                if ($name === 'stack_include_contrib' &&
+                        preg_match('/^([a-zA-Z0-9_]+)(\.mac)?$/', $arg, $match)) {
+                    $libs[$match[1]] = $match[1];
+                } else if ($name === 'stack_include' &&
+                        preg_match('#^contribl?://([a-zA-Z0-9_]+)\.mac$#', $arg, $match)) {
+                    $libs[$match[1]] = $match[1];
+                }
+            }
+            return true;
+        });
+        $found = [];
+        foreach ($libs as $lib) {
+            if (self::manifest_status($lib) !== 'nofolder') {
+                $found[] = $lib;
+            }
+        }
+        return $found;
+    }
+
+    /**
+     * For each library a question includes whole, the items it actually uses.
+     * @param array $libs library names, from `included_contrib_libraries()`.
+     * @param array $used names the question reads or calls, as keys.
+     * @param array $defined names the question defines itself, as keys.
+     * @return array lib => ['items' => sorted item names, 'total' => the library's item count].
+     */
+    public static function require_suggestions(array $libs, array $used, array $defined): array {
+        $result = [];
+        foreach ($libs as $lib) {
+            $manifest = self::fetch_library($lib);
+            if (!is_array($manifest) || !isset($manifest['contents'])) {
+                continue;
+            }
+            $items = [];
+            $total = 0;
+            foreach (array_keys($manifest['contents']) as $id) {
+                if (strpos($id, 'preamble ') === 0) {
+                    continue;
+                }
+                $total++;
+                if (isset($used[$id]) && !isset($defined[$id])) {
+                    $items[] = (string) $id;
+                }
+            }
+            sort($items, SORT_STRING);
+            $result[$lib] = ['items' => $items, 'total' => $total];
+        }
+        return $result;
+    }
+
+    /**
+     * The `stack_require` line that loads the given items: one statement for every library.
+     * @param array $suggestions lib => ['items' => [...]], libraries with no items left out.
+     * @return string e.g. `stack_require("rand_matrix", ["rand_diag", "rand_orth"]);`
+     */
+    public static function require_line(array $suggestions): string {
+        $args = [];
+        foreach ($suggestions as $lib => $s) {
+            if (count($s['items']) === 0) {
+                continue;
+            }
+            $args[] = '"' . $lib . '", ["' . implode('", "', $s['items']) . '"]';
+        }
+        return 'stack_require(' . implode(', ', $args) . ');';
+    }
+
+    /**
      * Which of a library's generated files differ from what the builder would write
      * now: its manifest, `stack/maxima/contrib/<name>.mac`, and its documentation.
      * Used by the unit test that stops a release shipping a stale or hand-edited file.

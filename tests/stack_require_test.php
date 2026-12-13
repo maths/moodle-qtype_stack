@@ -768,4 +768,148 @@ final class stack_require_test extends qtype_stack_testcase {
             'seeded2_test.mac' => "s_test_case_simp(seeded2_f(1),2);\nstack_randseed(42);\n",
         ]);
     }
+
+    /**
+     * A test question whose variables include the whole of `rand_matrix`.
+     * @param string $qv question variables after the include.
+     * @param string $include the include statement.
+     * @return \qtype_stack_question
+     */
+    private function rand_matrix_question(string $qv,
+            string $include = 'stack_include("contribl://rand_matrix.mac");'): \qtype_stack_question {
+        $q = \test_question_maker::make_question('stack', 'test0');
+        $q->questionvariables = $include . "\n" . $qv;
+        return $q;
+    }
+
+    /**
+     * The suggestion warning for a question, or '' if there is none.
+     * @param \qtype_stack_question $q
+     * @return string
+     */
+    private function suggestion(\qtype_stack_question $q): string {
+        foreach ($q->validate_warnings() as $warning) {
+            if (strpos($warning, 'it could load just those items') !== false) {
+                return $warning;
+            }
+        }
+        return '';
+    }
+
+    /**
+     * One item used in the question variables gives a line with that item alone: the
+     * library's own dependencies are left to `stack_require`.
+     */
+    public function test_require_suggestion_question_variables(): void {
+        foreach ([
+            'stack_include("contribl://rand_matrix.mac");',
+            'stack_include("contrib://rand_matrix.mac");',
+            'stack_include_contrib("rand_matrix.mac");',
+        ] as $include) {
+            $q = $this->rand_matrix_question('M:rand_diagonalizable(3,2);', $include);
+            $warning = $this->suggestion($q);
+            $this->assertStringContainsString('rand_matrix.mac (uses 1 of its 19 items)', $warning, $include);
+            $this->assertStringContainsString(
+                s('stack_require("rand_matrix", ["rand_diagonalizable"]);'), $warning, $include);
+        }
+    }
+
+    /**
+     * Items used only in CASText, only in feedback variables, only in a PRT node,
+     * or only as an input's validator, are each found.
+     */
+    public function test_require_suggestion_other_fields(): void {
+        $q = $this->rand_matrix_question('a:1;');
+        $q->questiontext .= ' {@rand_diag(2,2)@}';
+        $this->assertStringContainsString(s('["rand_diag"]'), $this->suggestion($q));
+
+        $q = $this->rand_matrix_question('a:1;');
+        $property = new \ReflectionProperty($q->prts['firsttree'], 'feedbackvariables');
+        $property->setValue($q->prts['firsttree'], 'fv:rand_triu(2,2);');
+        $this->assertStringContainsString(s('["rand_triu"]'), $this->suggestion($q));
+
+        $q = $this->rand_matrix_question('a:1;');
+        $nodes = $q->prts['firsttree']->get_nodes();
+        $nodes[0]->tans = 'rand_tril(2,2)';
+        $q->prts['firsttree']->set_nodes($nodes);
+        $this->assertStringContainsString(s('["rand_tril"]'), $this->suggestion($q));
+
+        $q = $this->rand_matrix_question('a:1;');
+        $nodes = $q->prts['firsttree']->get_nodes();
+        $nodes[0]->truefeedback = 'See {@rand_perm_matrix(3)@}.';
+        $q->prts['firsttree']->set_nodes($nodes);
+        $this->assertStringContainsString(s('["rand_perm_matrix"]'), $this->suggestion($q));
+
+        $q = $this->rand_matrix_question('a:1;');
+        $q->inputs['ans1'] = \stack_input_factory::make('algebraic', 'ans1', '2', null,
+            ['boxWidth' => 5, 'options' => 'validator:rand_orth']);
+        $this->assertStringContainsString(s('["rand_orth"]'), $this->suggestion($q));
+    }
+
+    /**
+     * An item the question defines itself is not suggested, and items come in
+     * alphabetical order.
+     */
+    public function test_require_suggestion_own_definitions(): void {
+        $q = $this->rand_matrix_question("rand_diag(m,n):=zeromatrix(m,n);\na:rand_diag(2,2);\n" .
+            "b:rand_orth(2);\nc:rand_defective(3);");
+        $this->assertStringContainsString(s('stack_require("rand_matrix", ["rand_defective", "rand_orth"]);'),
+            $this->suggestion($q));
+    }
+
+    /**
+     * An include whose items are never used gives the other message, and a library
+     * with no folder in `stack/contribsrc/` gives no suggestion.
+     */
+    public function test_require_suggestion_unused_and_other_libraries(): void {
+        $q = $this->rand_matrix_question('a:1;');
+        $warnings = implode(' ', $q->validate_warnings());
+        $this->assertStringContainsString('includes rand_matrix.mac but uses none of its items', $warnings);
+        $this->assertEquals('', $this->suggestion($q));
+
+        $q = $this->rand_matrix_question('a:de_aug(aug(ident(2),matrix([3],[4])));',
+            'stack_include("contribl://matrix.mac");');
+        $warnings = implode(' ', $q->validate_warnings());
+        $this->assertEquals('', $this->suggestion($q));
+        $this->assertStringNotContainsString('but uses none of its items', $warnings);
+    }
+
+    /**
+     * Several libraries give one combined statement.
+     */
+    public function test_require_line_several_libraries(): void {
+        $this->assertEquals('stack_require("rand_matrix", ["rand_diag", "rand_orth"], "other", ["other_f"]);',
+            stack_cas_contrib_library_tools::require_line([
+                'rand_matrix' => ['items' => ['rand_diag', 'rand_orth'], 'total' => 19],
+                'unused' => ['items' => [], 'total' => 3],
+                'other' => ['items' => ['other_f'], 'total' => 2],
+            ]));
+    }
+
+    /**
+     * The suggested line, pasted in place of the include, gives the same question:
+     * the same values for the same seed, and no warning.
+     */
+    public function test_require_suggestion_pasted(): void {
+        $qv = "M:rand_diagonalizable(3,2);\nO:rand_orth(3);\nta:M;";
+        $q = $this->rand_matrix_question($qv);
+        $line = 'stack_require("rand_matrix", ["rand_diagonalizable", "rand_orth"]);';
+        $this->assertStringContainsString(s($line), $this->suggestion($q));
+
+        $pasted = $this->rand_matrix_question($qv, $line);
+        $this->assertEquals('', $this->suggestion($pasted));
+        $this->assertStringNotContainsString('rand_matrix', implode(' ', $pasted->validate_warnings()));
+
+        foreach ([3, 17] as $seed) {
+            $a = $this->rand_matrix_question($qv);
+            $a->start_attempt(new \question_attempt_step(), $seed);
+            $b = $this->rand_matrix_question($qv, $line);
+            $b->start_attempt(new \question_attempt_step(), $seed);
+            $this->assertEquals([], $a->runtimeerrors ?? []);
+            $this->assertEquals([], $b->runtimeerrors ?? []);
+            $this->assertStringContainsString('M:matrix(', $a->get_question_session_keyval_representation());
+            $this->assertEquals($a->get_question_session_keyval_representation(),
+                $b->get_question_session_keyval_representation());
+        }
+    }
 }

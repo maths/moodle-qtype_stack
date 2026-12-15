@@ -53,3 +53,25 @@ Feature: STACK script for interacting with the CAS.
     Then the following fields match these values:
       | General feedback                  | 1 + 1 = {@ 1+1 @}.  |
       | Question variables                | t1:3;               |
+
+  @javascript
+  Scenario: Save changes back to the question
+    When the following "courses" exist:
+      | fullname | shortname | category |
+      | Course 1 | C1        | 0        |
+    And the following "question categories" exist:
+      | contextlevel | reference | name           |
+      | Course       | C1        | Test questions |
+    And the following "questions" exist:
+      | questioncategory | qtype | name                  | template |
+      | Test questions   | stack | Simple STACK question | test1    |
+    And I am on the "Course 1" "core_question > course question bank" page logged in as "admin"
+    And I choose "STACK question dashboard" action for "Simple STACK question" in the question bank
+    And I follow "Send general feedback to the CAS"
+
+    When I set the field "cas" to "1 + 1 = {@ 1+1 @}."
+    And I set the field "maximavars" to "t1:3;"
+    And I press "Save back to question"
+    Then the following fields match these values:
+      | cas        | 1 + 1 = {@ 1+1 @}. |
+      | maximavars | t1:3;              |

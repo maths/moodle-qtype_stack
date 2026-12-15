@@ -197,6 +197,7 @@ if ($string) {
             $savedmsg = stack_string('savechatmsg');
             $redirectparams = $urlparams;
             $redirectparams['questionid'] = $questionid;
+            $redirectparams['initialise'] = true;
             redirect(new moodle_url('/question/type/stack/adminui/caschat.php', $redirectparams), $savedmsg);
         }
     }

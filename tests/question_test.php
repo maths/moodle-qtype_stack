@@ -607,4 +607,27 @@ final class question_test extends qtype_stack_testcase {
         // A word that merely contains "rand" is not a random function.
         $this->assertFalse((bool) qtype_stack_question::random_variants_check('operand:x+1;'));
     }
+
+    public function test_validate_warnings_parsons_input_without_block(): void {
+        // A parsons input with no [[parsons]] block naming it renders nothing to drag (issue #2015).
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->inputs['ans1'] = stack_input_factory::make('parsons', 'ans1', '[ta, steps]');
+        $q->questiontext = 'Order the steps. [[input:ans1]] [[validation:ans1]]';
+        $expected = stack_string_error('parsonsinputnoblock', 'ans1');
+
+        $this->assertContains($expected, $q->validate_warnings());
+
+        $q->questiontext = 'Order the steps. [[parsons input="ans1"]]{# stackjson_stringify(steps) #}[[/parsons]] ' .
+            '[[input:ans1]] [[validation:ans1]]';
+        $this->assertNotContains($expected, $q->validate_warnings());
+    }
+
+    public function test_validate_warnings_parsons_block_for_another_input(): void {
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->inputs['ans1'] = stack_input_factory::make('parsons', 'ans1', '[ta, steps]');
+        $q->questiontext = 'Order the steps. [[parsons input="ans2"]]{# stackjson_stringify(steps) #}[[/parsons]] ' .
+            '[[input:ans1]] [[validation:ans1]]';
+
+        $this->assertContains(stack_string_error('parsonsinputnoblock', 'ans1'), $q->validate_warnings());
+    }
 }

@@ -3465,4 +3465,20 @@ final class castext_test extends qtype_stack_testcase {
         $cs2->instantiate();
         $this->assertEquals($exp, $at1->get_rendered());
     }
+
+    /**
+     * The inputs named by [[parsons]] blocks (issue #2015).
+     * @covers \castext2_parser_utils::get_parsons_block_inputs
+     */
+    public function test_get_parsons_block_inputs(): void {
+
+        $this->assertEquals([], castext2_parser_utils::get_parsons_block_inputs(''));
+        $this->assertEquals([], castext2_parser_utils::get_parsons_block_inputs(null));
+        $this->assertEquals([], castext2_parser_utils::get_parsons_block_inputs('[[input:ans1]] [[validation:ans1]]'));
+
+        $raw = '[[parsons input="ans2"]]{# steps #}[[/parsons]] [[input:ans2]] [[validation:ans2]]' .
+            '[[if test="true"]][[parsons input="ans1"]]{# steps #}[[/parsons]][[/if]]' .
+            '[[parsons input="ans2"]]{# steps #}[[/parsons]][[parsons]]{# steps #}[[/parsons]]';
+        $this->assertEquals(['ans1', 'ans2'], castext2_parser_utils::get_parsons_block_inputs($raw));
+    }
 }

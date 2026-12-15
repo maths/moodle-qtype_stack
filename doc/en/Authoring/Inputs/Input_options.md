@@ -33,7 +33,7 @@ min/max sf/dp     |  .  |  Y  |  Y    |   .    |   .    |   .   |   .   |   .  |
 `nounits`      |  Y  |  Y  |  Y    |   Y    |   Y    |   Y   |   Y   |   Y  |  .  |    .     |   Y   |   .    |   .   |   .
 `checkvars`    |  Y  |  .  |  .    |   Y    |   Y    |   .   |   .   |   .  |  .  |    .     |   Y   |   .    |   .   |   .
 `validator`    |  Y  |  Y  |  Y    |   Y    |   Y    |   .   |   .   |   .  |  .  |    .     |   .   |   Y    |   .   |   Y
-`feedback`     |  Y  |  .  |  Y    |   Y    |   Y    |   .   |   .   |   .  |  .  |    .     |   .   |   .    |   .   |   .
+`feedback`     |  Y  |  Y  |  Y    |   Y    |   Y    |   .   |   .   |   .  |  .  |    .     |   .   |   Y    |   .   |   Y
 `monospace`    |  Y  |  Y  |  Y    |   .    |   Y    |   .   |   .   |   .  |  .  |    Y     |   Y   |   .    |   .   |   Y
 `manualgraded` |  Y  |  Y  |  Y    |   Y    |   Y    |   .   |   .   |   .  |  .  |    Y     |   Y   |   Y    |   Y   |   Y
 
@@ -147,7 +147,7 @@ Writing bespoke validators is an advanced feature, but offers two significant be
 1. Students are less likely to be penalised on a technicality, especially in high-stakes situations;
 2. Potential response tree authoring becomes much easier and more reliable because the validation acts as a "guard clause" only allowing correctly structured information through to the PRT.  This means type-checking need not be done in the PRT before assessment.
 
-The extra option `validator` is designed to allow you to choose extra expressions to be invalid.  The extra option `feedback` will simply print an additional message to students in the validation feedback.
+The extra option `validator` is designed to allow you to choose extra expressions to be invalid.  The extra option `feedback` will simply print an additional message to students in the validation feedback.  The two options take the same values, and are available on the same inputs: the name of a function, e.g. `validator:validate_nummat`, optionally followed by further arguments in brackets, e.g. `validator:validate_vars([x1,x2,x3])`.  The student's answer is passed as the function's first argument.
 
 ### Extra option: monospace ###
 

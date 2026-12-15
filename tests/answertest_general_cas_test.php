@@ -859,4 +859,36 @@ final class answertest_general_cas_test extends qtype_stack_testcase {
             $this->assertEquals('true', $statements[$i]->get_value(), $call);
         }
     }
+
+    public function test_validator_option(): void {
+        // The Validator test's option takes the same values as an input's validator option (issue #2013).
+        $this->assertEquals('validate_nofunctions', stack_ans_test_controller::validator_option('validate_nofunctions'));
+        $this->assertEquals('validate_nofunctions', stack_ans_test_controller::validator_option('validate_nofunctions()'));
+        $this->assertEquals(
+            'lambda([%_ATVALANS],validate_vars(%_ATVALANS,[x1,x2]))',
+            stack_ans_test_controller::validator_option('validate_vars([x1, x2])')
+        );
+        $this->assertEquals(
+            'lambda([%_ATVALANS],f(%_ATVALANS,ans2,"a, b"))',
+            stack_ans_test_controller::validator_option('f(ans2, "a, b")')
+        );
+        // Anything else is left for the answer test to report.
+        $this->assertEquals('[validate_nofunctions]', stack_ans_test_controller::validator_option('[validate_nofunctions]'));
+        $this->assertEquals('1/0', stack_ans_test_controller::validator_option('1/0'));
+    }
+
+    public function test_validator_further_arguments(): void {
+        // The Validator answer test applies f(a) as f(sans, a).
+        $sa = stack_ast_container::make_from_teacher_source('f(x)', '', new stack_cas_security());
+        $ta = stack_ast_container::make_from_teacher_source('null', '', new stack_cas_security());
+        $op = stack_ast_container::make_from_teacher_source(
+            'stack_multi_validator([validate_nofunctions])',
+            '',
+            new stack_cas_security()
+        );
+        $at = new stack_answertest_general_cas($sa, $ta, 'Validator', $op);
+        $this->assertFalse($at->do_test());
+        $this->assertEquals(0, $at->get_at_mark());
+        $this->assertStringContainsString('User-defined functions are not permitted', $at->get_at_feedback());
+    }
 }

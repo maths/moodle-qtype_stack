@@ -2430,6 +2430,25 @@ class qtype_stack extends question_type {
             }
         }
 
+        // A parsons input needs a [[parsons]] block naming it, or students have nothing to drag.
+        $parsonsblocks = null;
+        foreach ($inputs as $inputname => $counts) {
+            if (($fromform[$inputname . 'type'] ?? '') !== 'parsons' || $counts[self::INPUTS] == 0) {
+                continue;
+            }
+            if ($parsonsblocks === null) {
+                try {
+                    $parsonsblocks = castext2_parser_utils::get_parsons_block_inputs($fromform['questiontext']['text']);
+                } catch (Throwable $e) {
+                    // A question text which does not parse is reported by its own check.
+                    break;
+                }
+            }
+            if (!in_array($inputname, $parsonsblocks, true)) {
+                $errors['questiontext'][] = stack_string('parsonsinputnoblock', $inputname);
+            }
+        }
+
         if (empty($inputs) && !empty($prts)) {
             $errors['questiontext'][] = stack_string('noprtsifnoinputs');
         }
@@ -2597,6 +2616,19 @@ class qtype_stack extends question_type {
             $stackinput = $stackinputfactory->make($inputtype, $inputname, $modelans, null, $parameters, false);
             $stackinput->validate_extra_options();
             $errors[$inputname . 'options'] = $stackinput->get_errors();
+            // A validator or feedback option may not name an input, as its function or in its further arguments.
+            foreach (['validator', 'feedback'] as $kind) {
+                $value = $stackinput->get_extra_option($kind);
+                if (is_string($value)) {
+                    $named = stack_input::bespoke_function_inputs($value, array_keys($inputs));
+                    if ($named) {
+                        $errors[$inputname . 'options'][] = stack_string(
+                            'inputvalidatornamesinput',
+                            ['opt' => $kind, 'inputs' => implode(', ', $named)]
+                        );
+                    }
+                }
+            }
         }
 
         // 3) Validate all prts.

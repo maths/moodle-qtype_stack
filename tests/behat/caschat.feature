@@ -71,7 +71,7 @@ Feature: STACK script for interacting with the CAS.
 
     When I set the field "cas" to "1 + 1 = {@ 1+1 @}."
     And I set the field "maximavars" to "t1:3;"
-    And I press "Save back to question"
+    And I press "Save as new question version"
     Then the following fields match these values:
       | cas        | 1 + 1 = {@ 1+1 @}. |
       | maximavars | t1:3;              |

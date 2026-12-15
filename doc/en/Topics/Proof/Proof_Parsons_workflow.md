@@ -11,8 +11,8 @@ This suggested workflow provides a tool to automatically add in these extra slas
 3. Write the full proof, in simple LaTeX, as the worked solution and confirm the LaTeX works within the CAStext (without extra slashes).
 4. Move your lines from the worked solution to the question variables and form the `proof_steps` list.  Do not add extra slashes!
 5. At the bottom of the page, choose the "Protect slashes within Maxima string variables" option. This is a one-off conversion and it will add slashes.
-6. Now, define the teacher's answer using your `proof_steps` and the `proof()` functions which STACK provides.  Make sure your worked solution displays properly, e.g. by using the `{@proof_display(ta, proof_steps)@}` command.  Once you are happy, save these values (question variables and general feedback) back to your question.
+6. Now, define the teacher's answer using your `proof_steps` and the `proof()` functions which STACK provides.  Make sure your worked solution displays properly, e.g. by using the `{@proof_display(ta, proof_steps)@}` command.  Once you are happy, save these values (question variables and general feedback) as a new version of your question.
 
 The "Protect slashes within Maxima string variables" option will add slashes _every time_ the option is selected, so this is effectively a one-off process.  However, you can write the full proof in normal LaTeX before converting to Maxima strings.
 
-Clearly, you can also use this option on fragments and copy/paste back to a question (without "save back to question" which replaces the question variables etc.).
+Clearly, you can also use this option on fragments and copy/paste them into a question instead of creating a new question version from the CAS chat page.

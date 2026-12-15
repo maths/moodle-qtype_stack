@@ -46,7 +46,7 @@ From the STACK question dashboard follow the link to "Send general feedback to t
 
 Add in further question variables, calculations etc. as needed and use these in the worked solution.  _An effective way to create equivalent random variants is to ensure invariance of the worked solution._  If you cannot create a single worked solution for all variants then you can consider using question blocks, or separate questions and selecting questions in the quiz.  A single question need not be the most general possible.
 
-Once you are happy with the general feedback press the "Save back to question" button. This replaces the question variables and general feedback.  Be aware that if you still have the edit form open, and you subsequently save the edit form again, then you will replace your question variables and general feedback with the contents of the edit form.
+Once you are happy with the general feedback, press the "Save as new question version" button. This creates a new Moodle question version containing the question variables and general feedback from this page. Be aware that if you still have the edit form open and subsequently save it, Moodle may create a later version containing the values that were in that form.
 
 ### 4. Add random variants
 

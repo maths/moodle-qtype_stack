@@ -791,6 +791,16 @@
                 "description": "Contributed libraries that stack_require can load function by function, with the reference documentation of each."
             },
             {
+                "file": "contrib_data_libs.md",
+                "title": "Contributed library: contrib_data_libs - STACK Documentation",
+                "description": "Basic functions that other stack_require libraries can use to decouple logic from data."
+            },
+            {
+                "file": "contrib_lang_packs.md",
+                "title": "Contributed library: contrib_lang_packs - STACK Documentation",
+                "description": "Basic functions for handling language-packs for contrib libraries that have not yet or might never start using the castext('[[commonstring/]]') mechanisms..."
+            },
+            {
                 "file": "rand_matrix.md",
                 "title": "Contributed library: rand_matrix - STACK Documentation",
                 "description": "Functions for generating structured random matrices: invertible, orthogonal, diagonalisable, defective, triangular and diagonal, with integer entries."

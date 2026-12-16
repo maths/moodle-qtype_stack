@@ -1,0 +1,64 @@
+s_test_case(simp):=block([],
+	contrib_lang_packs_define("test-lib","en",[["somekey","Foo"]]),
+	(not contrib_lang_packs_exists("test-lib","en","nonexistent")) and contrib_lang_packs_exists("test-lib","en","somekey")
+);
+
+
+s_test_case(simp):=block([%_STACK_LANG:"en"],
+	contrib_lang_packs_define("test-lib","en",[["somekey","Foo"]]),
+	contrib_lang_packs_override("test-lib","en","somekey","Bar"),
+	is(contrib_lang_packs_get("test-lib","en")="Bar")
+);
+
+
+s_test_case(simp):=block([%_STACK_LANG:"en"],
+	contrib_lang_packs_define("test-lib","en",[["somekey","Foo"]]),
+	contrib_lang_packs_extend("test-lib","en",[["somekey","Bar2"]]),
+	is(contrib_lang_packs_get("test-lib","en")="Bar2")
+);
+
+
+
+s_test_case(simp):=block([],
+	contrib_lang_packs_define("test-lib","en",[["somekey","Foo"]]),
+	not contrib_lang_packs_exists("test-lib","en","nonexistent")
+);
+s_test_case(simp):=block([],
+	contrib_lang_packs_define("test-lib","en",[["somekey","Foo"]]),
+	contrib_lang_packs_exists("test-lib","en","foo")
+);
+
+
+
+
+
+
+s_test_case(simp):=block([],
+	contrib_lang_packs_define("test-lib","en",[["somekey","Foo"]]),
+	contrib_lang_packs_define("test-lib","fi",[["somekey","Foo"]]),
+	is(contrib_lang_packs_list_langs("test-lib",["en","fi"]))
+);
+
+
+
+
+s_test_case(simp):=block([%_STACK_LANG:"en"],
+	contrib_lang_packs_define("test-lib","en",[["somekey","Foo"]]),
+	contrib_lang_packs_define("test-lib","fi",[["somekey","Fii"]]),
+	is(contrib_lang_packs_get("test-lib","somekey")="Foo")
+);
+s_test_case(simp):=block([%_STACK_LANG:"fi"],
+	contrib_lang_packs_define("test-lib","en",[["somekey","Foo"]]),
+	contrib_lang_packs_define("test-lib","fi",[["somekey","Fii"]]),
+	is(contrib_lang_packs_get("test-lib","somekey")="Fii")
+);
+s_test_case(simp):=block([%_STACK_LANG:"en"],
+	contrib_lang_packs_define("test-lib","en",[["somekey","Foo"]]),
+	contrib_lang_packs_define("test-lib","fi",[["somekey","Fii"]]),
+	is(contrib_lang_packs_get("test-lib","nonekey")="[Language string missing for lib: test-lib key: nonekey lang: en]")
+);
+s_test_case(simp):=block([%_STACK_LANG:"en"],
+	/* @inert castext */
+	contrib_lang_packs_define("test-lib","en",[["somekey",lambda([],castext("Test"))]]),
+	is(contrib_lang_packs_get("test-lib","somekey")=castext("Test"))
+);

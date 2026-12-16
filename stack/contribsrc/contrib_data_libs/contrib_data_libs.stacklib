@@ -1,0 +1,64 @@
+{
+    "src": {
+        "stack\/contribsrc\/contrib_data_libs\/contrib_data_libs.mac": {
+            "sha1": "54ca5098676867c47dbdf56bb23052540b0d005d"
+        }
+    },
+    "contents": {
+        "contrib_data": {
+            "requires": [],
+            "src": "stack\/contribsrc\/contrib_data_libs\/contrib_data_libs.mac",
+            "code": "contrib_data:if listp(contrib_data) then contrib_data else [];\n"
+        },
+        "contrib_data_define": {
+            "requires": [
+                "local\/contrib_data"
+            ],
+            "src": "stack\/contribsrc\/contrib_data_libs\/contrib_data_libs.mac",
+            "code": "contrib_data_define(name,initialvalue):=block([%_indx],%_indx:ev(sublist_indices(contrib_data,lambda([%_item],is(%_item[1] = name))),simp),if emptyp(%_indx) then (push([name,initialvalue],contrib_data),return(true)),false);\n"
+        },
+        "contrib_data_get": {
+            "requires": [
+                "local\/contrib_data"
+            ],
+            "src": "stack\/contribsrc\/contrib_data_libs\/contrib_data_libs.mac",
+            "code": "contrib_data_get(name):=assoc(name,contrib_data,und);\n"
+        },
+        "contrib_data_assoc": {
+            "requires": [
+                "local\/contrib_data"
+            ],
+            "src": "stack\/contribsrc\/contrib_data_libs\/contrib_data_libs.mac",
+            "code": "contrib_data_assoc(name,key):=block([%_tmp],%_tmp:assoc(name,contrib_data,und),if is(%_tmp = und) then return(und),assoc(key,%_tmp,und));\n"
+        },
+        "contrib_data_pred": {
+            "requires": [
+                "local\/contrib_data"
+            ],
+            "src": "stack\/contribsrc\/contrib_data_libs\/contrib_data_libs.mac",
+            "code": "contrib_data_pred(name,predicate):=block([%_tmp],%_tmp:assoc(name,contrib_data,und),if is(%_tmp = und) then return(und),sublist(%_tmp,predicate));\n"
+        },
+        "contrib_data_length": {
+            "requires": [
+                "local\/contrib_data"
+            ],
+            "src": "stack\/contribsrc\/contrib_data_libs\/contrib_data_libs.mac",
+            "code": "contrib_data_length(name):=block([%_tmp],%_tmp:assoc(name,contrib_data,und),if is(%_tmp = und) then return(0),length(%_tmp));\n"
+        },
+        "contrib_data_append": {
+            "requires": [
+                "local\/contrib_data"
+            ],
+            "src": "stack\/contribsrc\/contrib_data_libs\/contrib_data_libs.mac",
+            "code": "contrib_data_append(name,values):=block([%_indx],%_indx:ev(sublist_indices(contrib_data,lambda([%_item],is(%_item[1] = name))),simp),if emptyp(%_indx) then return(false),contrib_data[first(%_indx)]:append(contrib_data[first(%_indx)],values),true);\n"
+        },
+        "contrib_data_prepend": {
+            "requires": [
+                "local\/contrib_data"
+            ],
+            "src": "stack\/contribsrc\/contrib_data_libs\/contrib_data_libs.mac",
+            "code": "contrib_data_prepend(name,values):=block([%_indx],%_indx:ev(sublist_indices(contrib_data,lambda([%_item],is(%_item[1] = name))),simp),if emptyp(%_indx) then return(false),contrib_data[first(%_indx)]:append(values,contrib_data[first(%_indx)]),true);\n"
+        }
+    },
+    "tests": []
+}

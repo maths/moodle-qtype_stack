@@ -1,0 +1,139 @@
+{
+    "src": {
+        "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs.mac": {
+            "sha1": "c5825c6ae4cc916171f0773ec81ebd16c1456a77"
+        },
+        "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs_test.mac": {
+            "sha1": "4effa2935fbafc8f79864f329f56e3a9864192b2"
+        }
+    },
+    "contents": {
+        "contrib_lang_packs_define": {
+            "requires": [
+                "contrib_data_libs\/contrib_data_define"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs.mac",
+            "code": "contrib_lang_packs_define(libname,language,basickeys):=contrib_data_define(sconcat(libname,\"-\",language),basickeys);\n"
+        },
+        "contrib_lang_packs_override": {
+            "requires": [
+                "contrib_data_libs\/contrib_data_prepend"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs.mac",
+            "code": "contrib_lang_packs_override(libname,language,key,value):=contrib_data_prepend(sconcat(libname,\"-\",language),[[key,value]]);\n"
+        },
+        "contrib_lang_packs_extend": {
+            "requires": [
+                "contrib_data_libs\/contrib_data_prepend"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs.mac",
+            "code": "contrib_lang_packs_extend(libname,language,extensionkeys):=contrib_data_prepend(sconcat(libname,\"-\",language),extensionkeys);\n"
+        },
+        "contrib_lang_packs_exists": {
+            "requires": [
+                "contrib_data_libs\/contrib_data_assoc"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs.mac",
+            "code": "contrib_lang_packs_exists(libname,language,key):=not is(contrib_data_assoc(sconcat(libname,\"-\",language),key) = und);\n"
+        },
+        "contrib_lang_packs_list_langs": {
+            "requires": [
+                "contrib_data_libs\/contrib_data"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs.mac",
+            "code": "contrib_lang_packs_list_langs(libname):=block([simp:true,%_tmp,%_prefix],%_prefix:sconcat(libname,\"-\"),%_tmp:sublist(map(first,contrib_data),lambda([%_cand],is(ssearch(%_prefix,%_cand) = 1))),%_prefix:2+slength(libname),map(lambda([%_key],substring(%_key,%_prefix)),%_tmp));\n"
+        },
+        "contrib_lang_packs_get": {
+            "requires": [
+                "contrib_data_libs\/contrib_data_assoc",
+                "local\/contrib_lang_packs_list_langs"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs.mac",
+            "code": "contrib_lang_packs_get(libname,key):=block([%_tmp,%_tmp2],%_tmp:contrib_data_assoc(sconcat(libname,\"-\",%_STACK_LANG),key),if is(%_tmp = und) then (%_tmp2:contrib_lang_packs_list_langs(libname),if is(length(%_tmp2) > 0) and not is(first(%_tmp2) = %_STACK_LANG) then %_tmp:contrib_data_assoc(sconcat(libname,\"-\",first(%_tmp2)),key)),if is(%_tmp = und) then return(sconcat(\"[Language string missing for lib: \",libname,\" key:\",key,\" lang: \",%_STACK_LANG,\"]\")),if not stringp(%_tmp) then %_tmp() else %_tmp);\n"
+        }
+    },
+    "tests": [
+        {
+            "code": "s_test_case(simp):=block([],contrib_lang_packs_define(\"test-lib\",\"en\",[[\"somekey\",\"Foo\"]]),(not contrib_lang_packs_exists(\"test-lib\",\"en\",\"nonexistent\")) and contrib_lang_packs_exists(\"test-lib\",\"en\",\"somekey\"));\n",
+            "requires": [
+                "local\/contrib_lang_packs_define",
+                "local\/contrib_lang_packs_exists"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs_test.mac: line 1"
+        },
+        {
+            "code": "s_test_case(simp):=block([%_STACK_LANG:\"en\"],contrib_lang_packs_define(\"test-lib\",\"en\",[[\"somekey\",\"Foo\"]]),contrib_lang_packs_override(\"test-lib\",\"en\",\"somekey\",\"Bar\"),is(contrib_lang_packs_get(\"test-lib\",\"en\") = \"Bar\"));\n",
+            "requires": [
+                "local\/contrib_lang_packs_define",
+                "local\/contrib_lang_packs_override",
+                "local\/contrib_lang_packs_get"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs_test.mac: line 7"
+        },
+        {
+            "code": "s_test_case(simp):=block([%_STACK_LANG:\"en\"],contrib_lang_packs_define(\"test-lib\",\"en\",[[\"somekey\",\"Foo\"]]),contrib_lang_packs_extend(\"test-lib\",\"en\",[[\"somekey\",\"Bar2\"]]),is(contrib_lang_packs_get(\"test-lib\",\"en\") = \"Bar2\"));\n",
+            "requires": [
+                "local\/contrib_lang_packs_define",
+                "local\/contrib_lang_packs_extend",
+                "local\/contrib_lang_packs_get"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs_test.mac: line 14"
+        },
+        {
+            "code": "s_test_case(simp):=block([],contrib_lang_packs_define(\"test-lib\",\"en\",[[\"somekey\",\"Foo\"]]),not contrib_lang_packs_exists(\"test-lib\",\"en\",\"nonexistent\"));\n",
+            "requires": [
+                "local\/contrib_lang_packs_define",
+                "local\/contrib_lang_packs_exists"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs_test.mac: line 22"
+        },
+        {
+            "code": "s_test_case(simp):=block([],contrib_lang_packs_define(\"test-lib\",\"en\",[[\"somekey\",\"Foo\"]]),contrib_lang_packs_exists(\"test-lib\",\"en\",\"foo\"));\n",
+            "requires": [
+                "local\/contrib_lang_packs_define",
+                "local\/contrib_lang_packs_exists"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs_test.mac: line 26"
+        },
+        {
+            "code": "s_test_case(simp):=block([],contrib_lang_packs_define(\"test-lib\",\"en\",[[\"somekey\",\"Foo\"]]),contrib_lang_packs_define(\"test-lib\",\"fi\",[[\"somekey\",\"Foo\"]]),is(contrib_lang_packs_list_langs(\"test-lib\",[\"en\",\"fi\"])));\n",
+            "requires": [
+                "local\/contrib_lang_packs_define",
+                "local\/contrib_lang_packs_list_langs"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs_test.mac: line 36"
+        },
+        {
+            "code": "s_test_case(simp):=block([%_STACK_LANG:\"en\"],contrib_lang_packs_define(\"test-lib\",\"en\",[[\"somekey\",\"Foo\"]]),contrib_lang_packs_define(\"test-lib\",\"fi\",[[\"somekey\",\"Fii\"]]),is(contrib_lang_packs_get(\"test-lib\",\"somekey\") = \"Foo\"));\n",
+            "requires": [
+                "local\/contrib_lang_packs_define",
+                "local\/contrib_lang_packs_get"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs_test.mac: line 45"
+        },
+        {
+            "code": "s_test_case(simp):=block([%_STACK_LANG:\"fi\"],contrib_lang_packs_define(\"test-lib\",\"en\",[[\"somekey\",\"Foo\"]]),contrib_lang_packs_define(\"test-lib\",\"fi\",[[\"somekey\",\"Fii\"]]),is(contrib_lang_packs_get(\"test-lib\",\"somekey\") = \"Fii\"));\n",
+            "requires": [
+                "local\/contrib_lang_packs_define",
+                "local\/contrib_lang_packs_get"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs_test.mac: line 50"
+        },
+        {
+            "code": "s_test_case(simp):=block([%_STACK_LANG:\"en\"],contrib_lang_packs_define(\"test-lib\",\"en\",[[\"somekey\",\"Foo\"]]),contrib_lang_packs_define(\"test-lib\",\"fi\",[[\"somekey\",\"Fii\"]]),is(contrib_lang_packs_get(\"test-lib\",\"nonekey\") = \"[Language string missing for lib: test-lib key: nonekey lang: en]\"));\n",
+            "requires": [
+                "local\/contrib_lang_packs_define",
+                "local\/contrib_lang_packs_get"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs_test.mac: line 55"
+        },
+        {
+            "code": "s_test_case(simp):=block([%_STACK_LANG:\"en\"],contrib_lang_packs_define(\"test-lib\",\"en\",[[\"somekey\",lambda([],castext(\"Test\"))]]),is(contrib_lang_packs_get(\"test-lib\",\"somekey\") = castext(\"Test\")));\n",
+            "requires": [
+                "local\/contrib_lang_packs_define",
+                "local\/contrib_lang_packs_get"
+            ],
+            "src": "stack\/contribsrc\/contrib_lang_packs\/contrib_lang_packs_test.mac: line 60"
+        }
+    ]
+}

@@ -3,4 +3,6 @@
 
 These libraries can be loaded item by item with `stack_require`, or whole with `stack_include`.
 
+* [`contrib_data_libs`](contrib_data_libs.md)
+* [`contrib_lang_packs`](contrib_lang_packs.md)
 * [`rand_matrix`](rand_matrix.md)

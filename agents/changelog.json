@@ -384,6 +384,14 @@
             "workaround": "Check that the question text has a `[[parsons]]` block whose `input` names each Parsons input.",
             "issue": 2015,
             "version": "dev"
+        },
+        {
+            "id": "save-all-updates-as-a-new-version",
+            "type": "feature",
+            "description": "Whenever we update a part of the question we now create a new version and update the ATLAS ID.",
+            "workaround": "",
+            "issue": 1981,
+            "version": "dev"
         }
     ]
 }

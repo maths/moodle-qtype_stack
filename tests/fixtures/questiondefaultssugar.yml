@@ -86,7 +86,7 @@ node:
 # No default for deployed seed.
 qtest:
   testcase: '1'
-  description:
+  description: ''
 testinput:
   name: 'ans1'
   value: ''

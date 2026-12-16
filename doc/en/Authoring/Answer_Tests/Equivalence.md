@@ -72,6 +72,16 @@ There are also some cases which Maxima can't establish as being equivalent.  For
 
 This is Cardano's example from Ars Magna, but currently the AlgEquiv test cannot establish these are equivalent.  There are some other examples in the test suite which fail for mathematical reasons.  In cases like this, where you know you have a number, you may need to supplement the AlgEquiv test with another numerical test.
 
+Another way is to write your own simplification, suited to the answers you expect, in the feedback variables of the PRT.  For example, the test denests radicals nested two deep, such as \(\sqrt{19+6\sqrt{10}} = 3+\sqrt{10}\), but not all radicals nested three deep.  The following is \(3\), but the AlgEquiv test cannot establish this.
+
+    sa: sqrt(-(2*sqrt(10)*sqrt(6*sqrt(10)+19))+2^(3/2)*sqrt(6*sqrt(10)+19)-2^(3/2)*sqrt(10)+6*sqrt(10)+31)-sqrt(2);
+
+If you expect answers of this kind, then denest, expand and denest again before testing, as in
+
+    sa1: sqrtdenest(expand(radcan(sqrtdenest(sa))));
+
+and compare `sa1` with the teacher's answer, using AlgEquiv.  Here `sa1` is \(3\).  The test does not do this for you, because `expand` (like `radcan` above) can lead to computational explosion.  For example, comparing \((x-3)^{5999}\) with \((x-3)^{6000}\) by expanding both would break the system, while the AlgEquiv test rejects them quickly.  The teacher, however, knows which answers to expect in their question, and can expand the student's answer when they know this will not lead to a hideous expansion.
+
 We recommend you do _not_ use algebraic equivalence testing for floating point numbers.  Instead use one of the [numerical tests](Numerical.md).  Examples of why algebraic equivalence fails when you might expect it to pass, e.g. `ATAlgEquiv(452,4.52*10^2)` (Maxima 5.44.0, November 2022), are given in the documentation on [numerical rounding](../../CAS/Numbers.md).
 
 In establishing equivalence with zero, this test tries to factor the expression and then check whether any of the factors are zero.  This works very well most of the time.  Expanding out expressions is not used, indeed we avoid operations that lead to expression growth.
@@ -103,7 +113,8 @@ Algebraic equivalence evaluates as much as possible, to try to establish equival
 
 Even with this answer test `noundiff(y,x)` and `noundiff(y(x),x)` are different!
 
-Note, that logic nouns such as `nounand` are still evaluated by this test!  Sorry, but logical noun functions are dealt with internally in a very different way than Maxima noun functions such as `'diff(y,x)` and the parallel `noundiff`.  Use a different test, such as `EqualComAss`.
+!!! warning
+    Logic nouns such as `nounand` are still evaluated by this test!  Sorry, but logical noun functions are dealt with internally in a very different way than Maxima noun functions such as `'diff(y,x)` and the parallel `noundiff`.  Use a different test, such as `EqualComAss`.
 
 It was the need to selectively evaluate some nouns but not others that led to the development of the [rule-based answer tests](Rule_based.md) to deal with the need for these options in a coherent way.
 
@@ -117,7 +128,8 @@ There is no explicit simplification here (unlike AlgEquiv).
 This test always assumes [simplification](../../CAS/Simplification.md) is off, i.e. `simp:false`, regardless of any question settings.  If this is too strict, use `ev(ex,simp)` in the arguments to simplify them explicitly first.
 When simplification is off this test effectively tests whether the parse trees are identical.
 
-Please note, the behaviour of this test relies on the internal representation of expressions by Maxima, rather than an explicit mathematical property such as "equivalence".  Explicit properties should be tested in preference to using this test!
+!!! warning
+    The behaviour of this test relies on the internal representation of expressions by Maxima, rather than an explicit mathematical property such as "equivalence".  Explicit properties should be tested in preference to using this test!
 
 ### SubstEquiv ###
 

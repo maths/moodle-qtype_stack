@@ -9,7 +9,9 @@ For an optional review of mathematical purpose, feedback and learner interaction
 see [Question quality review](stack_question_review.md). For questions in which
 students type working or a proof, see also [Free-text inputs](stack_free_text.md);
 for drag-and-drop questions, [Drag-and-drop (Parsons) questions](stack_parsons.md).
-Agree the intended use with the author; technical test success alone does not establish 
+When STACK itself gets in the way (a defect, a missing feature, code you write
+twice), suggest the change upstream: see [Improving STACK itself](stack_upstream.md).
+Agree the intended use with the author; technical test success alone does not establish
 educational suitability.
 
 ### What a STACK question is made of
@@ -256,6 +258,14 @@ evaluated for each variant.
   `[[define x='...'/]]`, `[[comment]]...[[/comment]]` and
   `[[lang code='en']]...[[/lang]]` (one file per block in
   `stack/cas/castext2/blocks/`).
+- **Never write `[` directly before `[[`.** Until issue #1965 is fixed, a `[`
+  immediately before a placeholder or a block stops it being recognised.
+  `\[[[if test='...']]` fails to parse, and the question is marked broken;
+  `\[[[input:ans1]]\]` and `[[[validation:ans1]]` give no error, but are read
+  as plain text, so the input or its validation silently disappears. Put a
+  space between them: `\[ [[if test='...']]`. The space is harmless, so it can
+  stay once the issue is fixed. In Moodle XML, `<![CDATA[[[` at the start of a
+  field is not an instance: its first `[` belongs to the CDATA marker.
 
 ### Leave notes for a human in todo blocks
 
@@ -296,25 +306,30 @@ and its tags 4.8.0 or later; check the question's `<stackversion>` first.
   or a missing feature, in the STACK version the question targets, which may
   be older than the current release. Record each one in the question that
   uses it, so it can be found and removed once STACK is fixed:
-  - a todo block tagged `stack-workaround` and the issue,
-    `tags="stack-workaround, iss1234"`, naming the issue, the STACK version
+  - a todo block tagged `stack-workaround` and the defect's tag:
+    `iss1234` for GitHub issue 1234, or, while there is no issue, the `id`
+    of its entry in `agents/changelog.json` (or of your draft entry), as in
+    `tags="stack-workaround, iss1234"`. It names the defect, the STACK version
     the question targets (its `<stackversion>`), the version that fixes it if
-    known, and the code to restore;
-  - a Maxima comment, `/* iss1234 */`, on each line of the workaround in the
-    question variables, feedback variables or PRT, because a todo block
-    cannot go in Maxima code.
+    known (the entry's `version`), and the code to restore;
+  - a Maxima comment with the same tag, `/* iss1234 */`, on each line of the
+    workaround in the question variables, feedback variables or PRT, because
+    a todo block cannot go in Maxima code.
 
-  Before writing a workaround, search the project for a `stack-workaround`
-  block with the same issue and reuse its code and tag, so that every question
-  avoids the defect in the same way. If there is no issue yet, tell the user
-  and give a minimal reproduction; do not raise issues yourself. These blocks
-  are markers, not requests: leave them until the question targets a STACK
-  version with the fix, then restore the code, delete the block and the
-  comments, and re-run the question tests.
+  Before writing a workaround, read the defect's entry in
+  `agents/changelog.json`, which may give the workaround, and search the
+  project for a `stack-workaround` block with the same tag; reuse its code, so
+  that every question avoids the defect in the same way. If the defect has no
+  entry, draft one and report it upstream ([Improving STACK
+  itself](stack_upstream.md)); never raise issues yourself. These blocks are
+  markers, not requests: leave them until the question targets a STACK version
+  with the fix, then restore the code, delete the block and the comments, and
+  re-run the question tests.
 - **Recurring bespoke code.** When the same hand-written code recurs across
   questions (random generation, a validator, feedback variables, a test for a
-  property), tell the user it may belong in STACK, with an example. That is a
-  candidate improvement, not a workaround: do not tag it.
+  property), propose it as a STACK library function ([Improving STACK
+  itself](stack_upstream.md#propose-a-library-function)). That is a candidate
+  improvement, not a workaround: do not tag it.
 - **Effects.** A block does not stop validation, import, preview or the
   question tests. The editing form warns "You have un-resolved todo blocks",
   and the bulk tester reports the question as needing attention. Both are
@@ -374,19 +389,32 @@ set differs from the teacher's answer's variables, write a validator.
 
 **Validators.** The extra option `validator:validate_vars` calls a function
 the question variables define. It returns `""` (or `true`) for valid and a
-message for invalid.
+message for invalid. The extra option `feedback` works the same way, but its
+message is shown without making the answer invalid.
 
 - It runs only after STACK's own validation has passed, and always with
   `simp:false`. A set literal is then not put into canonical order, so
   `subsetp(setify(listofvars(ex)), {x1,x2,x3})` rejects the correct `x2+x1`.
   Wrap such tests in `ev(..., simp)`, or test membership with
   `every(lambda([v], member(v, [x1,x2,x3])), listofvars(ex))`.
-- It takes one argument, the student's answer, and must not name an input. It
-  can use the other question variables, such as the teacher's answer.
+- Its first argument is the student's answer, which STACK supplies. Further
+  arguments may follow the name in the option, on STACK versions with the
+  change-log entry `validator-arguments`:
+  `validator:validate_vars([x1,x2,x3])` calls `validate_vars` with the
+  student's answer, then `[x1,x2,x3]`.
+- Never name an input, in the function or in the option's arguments. No other
+  input has a value when the function runs, so another input's name is an
+  unknown symbol, not that student's answer. (With `validator-arguments`,
+  STACK refuses to save a question whose option names an input.) The function
+  and its arguments can use the question variables, such as the teacher's
+  answer.
 - Students cannot type the name of a question variable unless the input lists
   it in `<allowwords>`, so an allowed variable name should not also be a
   question variable.
 - An error inside the validator makes the answer invalid.
+- The answer test `Validator` applies a validator in a PRT. Its option takes
+  the same values, further arguments included; there the arguments may name
+  inputs, which have values when the PRT runs.
 - STACK supplies `stack_multi_validator`, `stack_seq_validator` and
   `validate_nofunctions` (`stack/maxima/validator.mac`).
 
@@ -527,6 +555,19 @@ the question variables, so it follows the random values. It is evaluated with
 simplify it. A variable named in a test must be defined in the question
 variables; feedback variables are not in scope.
 
+STACK then submits the value as written, as though a student had typed it, and
+validates it as a student's answer (`compute_response()` in
+`stack/questiontest.php`). Arithmetic on numbers, surds and question variables
+is fine: `sqrt(val2)/sqrt(n)` and `(1+2*%i)*ta1` stay unsimplified, as a
+student might type them. A value a student could not type is invalid, the PRT
+does not run, and the test comes back with no score. The usual cases are a sum
+or product of matrices (`ident(3) - P`), a call to a function the question
+defines (`ip(u, v)`), and a call that stays unevaluated, such as a contrib
+function whose library the question does not include. Compute such a value in
+the question variables, give its name the suffix `_test`, as in
+`IminusP_test: ident(3) - P;`, and put that name in the test input. The suffix
+tells a reader that the variable exists only for the tests.
+
 - Build wrong answers from the teacher's answer, such as `ta1 + 1`, not from
   independent values, which on some seed may equal the right answer.
 - Check that every wrong answer is wrong, and every diagnostic is reachable, on
@@ -602,6 +643,11 @@ PRTs and tests. Write one statement per line, each ending with `;`.
   `error`, `delay` and `font` (`stack/cas/security-map.json`). Assigning one
   stops the whole block with "The expression tab is forbidden.", so no
   variant runs. Choose descriptive names that are not Maxima's.
+- Many more names, such as `rk`, `af` and `av`, are forbidden only as
+  functions. One of these is harmless as a variable (`rk: 3` is valid), but
+  defining it as a function (`rk(x) := ...`) stops the whole block with
+  "Forbidden function: rk.". Give a function you define a descriptive name
+  too.
 - A name assigned here cannot be typed by a student, unless the input lists
   it in `<allowwords>` (`is_allowed_to_read()` in
   `stack/cas/cassecurity.class.php`). So do not use a name the student needs,
@@ -611,8 +657,11 @@ PRTs and tests. Write one statement per line, each ending with `;`.
   `is_allowed_to_call()` accept it before checking the question's names, so
   **students can type the name and read the teacher's value.** After
   `nu: rand([2,3,5]); ta1: 3*nu;` a student who types `nu` sees its value at
-  validation, and `3*nu` is marked correct on every seed. There is no warning
-  on the edit form. Short names are the usual cases: `mu`, `nu`, `xi`, `phi`,
+  validation, and `3*nu` is marked correct on every seed. From STACK
+  2026111800 (issue #1970) the editing form warns of such names, the bulk
+  tester lists the question as failing validation, and the API's test route
+  runs none of its tests; before that there was no warning. Short names are
+  the usual cases: `mu`, `nu`, `xi`, `phi`,
   `tr`, `np`, `nm`, `fb`, `deg`, `cf`, `sgn`, `ev`. Check each name against the
   map and rename any with an `s` entry (`nu1`, `muv`).
 - With `<questionsimplify>` 0 the question variables are not simplified (see
@@ -748,6 +797,13 @@ Then check:
   which of score, penalty and answer note did not match.
 - An empty `results` is not a pass. A randomised question with no deployed
   seeds is not tested at all.
+
+**Check Moodle portability too.** API testing normally permits omitted XML
+fields when the API can supply its own defaults. Before handing XML to Moodle,
+also run `/test` with `"strictMoodleCompatibility": true`; this reports
+Moodle XML-import incompatibilities and applies the import normalisations that
+can affect test results. See
+`api/API_XML_IMPORT_PARITY.md` for its precise scope.
 
 **One seed per request on STACK 4.14.0 and earlier.** In these releases the
 test route generates the variant of the first deployed seed only, and runs

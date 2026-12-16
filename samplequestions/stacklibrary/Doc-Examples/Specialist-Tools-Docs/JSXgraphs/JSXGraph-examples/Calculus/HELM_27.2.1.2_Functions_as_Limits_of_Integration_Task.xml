@@ -20,7 +20,7 @@
 <p> \(\displaystyle \displaystyle\int_{x=0}^{@aa@}\displaystyle\int_{y=x}^{@aa@}\left(x^2+y^2\right)\; \mathrm{d}y \, \mathrm{d}x\)</p>
 <p>The sketch should look something like this: </p>
 [[jsxgraph]]
-        var board = JXG.JSXGraph.initBoard(divid, { 
+        var board = JXG.JSXGraph.initBoard(divid, {title: 'Region of integration between two curves',  
             boundingbox: [-0.5, {#aa+1#}, {#aa+1#}, -0.5],
             keepaspectratio: true,
             axis: true,

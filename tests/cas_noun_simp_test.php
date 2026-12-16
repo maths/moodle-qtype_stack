@@ -31,6 +31,7 @@ use stack_cas_security;
 use stack_cas_session2;
 use stack_numbers_test_data;
 use stack_options;
+
 use function stack_utils\get_config;
 
 defined('MOODLE_INTERNAL') || die();
@@ -41,6 +42,9 @@ require_once(__DIR__ . '/fixtures/noun_simpfixtures.class.php');
 require_once(__DIR__ . '/../stack/cas/cassession2.class.php');
 require_once(__DIR__ . '/../stack/cas/keyval.class.php');
 require_once(__DIR__ . '/../stack/cas/ast.container.class.php');
+
+// The data providers for these tests are in another class, which this check cannot see.
+// phpcs:disable moodle.PHPUnit.TestCaseProvider.dataProviderSyntaxMethodNotFound
 
 /**
  * This file is for testing the "noun" operators defined in noun_simp.mac
@@ -69,10 +73,8 @@ final class cas_noun_simp_test extends qtype_stack_testcase {
 
     /**
      * Run numerous, compact, tests of the noun_simp.mac CAS functions.
-     * @codingStandardsIgnoreStart
      * Provider in another class/file throws false code check error.
      * @dataProvider stack_noun_simp_test_data::get_raw_test_data
-     * @codingStandardsIgnoreEnd
      */
     public function test_noun_simp(): void {
 

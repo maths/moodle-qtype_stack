@@ -39,7 +39,7 @@ JXG.Options.point.snapSizeX = 0.5;
 JXG.Options.point.snapSizeY = 0.5;
 
 /* A perfectly normal board. With keyboard accessibility tuned. */
-const board = JXG.JSXGraph.initBoard(divid, {showNavigation:false, boundingbox: [-10, 6, 10, -10], keyboard: {enabled: true, panShift:false, panCtrl:false}});
+const board = JXG.JSXGraph.initBoard(divid, {title: 'Directed graph construction area', showNavigation:false, boundingbox: [-10, 6, 10, -10], keyboard: {enabled: true, panShift:false, panCtrl:false}});
 /* Keyboard navigation needs tabindices, here even items that are hidden or 
    fixed and thus don't need them have been given an explicit value of "null", when
    we do not want them to be keyboard focusable.*/

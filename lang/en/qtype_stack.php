@@ -21,6 +21,7 @@
  * @copyright  2012 The Open University
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 // phpcs:disable moodle.Files.LangFilesOrdering.IncorrectOrder
 // phpcs:disable moodle.Files.LangFilesOrdering.UnexpectedComment
 $string['pluginname']        = 'STACK';
@@ -63,6 +64,7 @@ $string['stackversionerroralt']   = 'An alternative is {$a}.';
 $string['stackversionnewer']       = 'This question was authored with STACK version {$a->question}, which is newer than the version of STACK on this site ({$a->site}).  It may use features this site does not have.';
 $string['stackversionnodefeedback'] = 'Feedback of node {$a}';
 $string['stackversionmulerror']   = 'This question has an input which uses the "mul" option, which is not supported after STACK version 4.2.  Please edit this question.';
+$string['stackversionvectoralias'] = 'This question appears to test for the vector operator c or r, in the {$a}.  From STACK version 2026111800, c(...) and r(...) evaluate to column_vector(...) and row_vector(...) once the linear algebra functions are declared, as every linear algebra library does, so such a test is always false.  Test for column_vector or row_vector instead, for example safe_op(v) = "column_vector".';
 $string['stackversionregexp']     = 'The RegExp answer test is not supported after STACK version 4.3.  Please use the new SRegExp instead.';
 $string['stackfilesizeerror']      = 'One or more files (e.g. images) is more than 1MB in size.';
 $string['stackfileuseerror']      = 'One or more files (e.g. images) are associated internally with the {$a}, but none appear to be used in the current text itself.';
@@ -194,6 +196,7 @@ $string['inputoptionunknown'] = 'This input does not support the option \'{$a}\'
 $string['inputheading'] = 'Input: {$a}';
 $string['inputnamelength'] = 'Input names cannot be longer than 18 characters. \'{$a}\' is too long.';
 $string['inputnameform'] = 'Input names must only be letters followed (optionally) by numbers. \'{$a}\' is illegal.';
+$string['missinginputname'] = 'Missing input name in the XML.';
 $string['inputremovedconfirmbelow'] = 'Input \'{$a}\' has been removed. Please confirm this below.';
 $string['inputremovedconfirm'] = 'I confirm that I want to remove this input from this question.';
 $string['inputlanguageproblems'] = 'There are inconsistencies in the input and validation tags between languages.';
@@ -236,11 +239,13 @@ $string['numericalinputminmaxerr'] = 'The required minimum number of numerical p
 $string['numericalinputminsfmaxdperr'] = 'Do not specify requirements for both decimal places and significant figures in the same input.';
 $string['numericalinputoptinterr'] = 'The value of the option <code>{$a->opt}</code> should be an integer, but in fact it is <code>{$a->val}</code>.';
 $string['numericalinputoptboolerr'] = 'The value of the option <code>{$a->opt}</code> should be boolean, but in fact it is <code>{$a->val}</code>.';
-$string['inputvalidatorerr'] = 'The name of a validator function must be a valid maxima identifier in the form of letters a-zA-Z optionally followed by digits.';
+$string['inputvalidatorerr'] = 'The {$a->opt} option must name a Maxima function, made of letters a-zA-Z, digits and underscores, optionally followed by further arguments in brackets, e.g. validate_vars([x1,x2,x3]).';
 $string['inputvalidatorerrcouldnot'] = 'The optional validator threw internal Maxima errors.';
 $string['inputvalidatorerrors'] = 'The optional validator returned errors {$a->err}.';
+$string['inputvalidatornamesinput'] = 'The {$a->opt} option may not name an input: {$a->inputs}. The student\'s answer is passed to the function as its first argument, and no other input has a value when it runs.';
 $string['inputopterr'] = 'The value of the option <code>{$a->opt}</code> cannot be given as <code>{$a->val}</code>.';
 $string['inputwillberemoved'] = 'This input is no longer referred to in the question text. If you save the question now, the data about this input will be lost. Please confirm that you want to do this. Alternatively edit the question text to put back the \'[[input:{$a}]]\' and \'[[validation:{$a}]]\' placeholders.';
+$string['inputmustbesetup'] = 'The input \'{$a}\' must be set up before the question can be saved.';
 $string['insertstars'] = 'Insert stars';
 $string['insertstars_help'] = 'This option provides a number of different options for inserting stars where multiplication is implied.  Please read the more detailed documentation.';
 $string['insertstars_link'] = '%%WWWROOT%%/question/type/stack/doc/doc.php/Authoring/Inputs.md#Insert_Stars';
@@ -253,6 +258,7 @@ $string['insertstarsspacessinglechar'] = 'Insert stars assuming single-character
 $string['insertspacesfunctions'] = 'Insert stars for implied multiplication, spaces, and no user-functions';
 $string['insertspacesfunctionssingle'] = 'Insert stars for implied multiplication, spaces, no user-functions and assuming single-character var';
 $string['decimals'] = 'Decimal separator';
+$string['duplicatetestcase'] = 'Multiple question tests have the number {$a}. Moodle renumbers later duplicates during import; the API test route requires unique test numbers.';
 $string['decimals_help'] = 'Choose the symbol, and options, for the decimal separator.';
 $string['decimals_link'] = '%%WWWROOT%%/question/type/stack/doc/doc.php/Authoring/Question_options.md#decimals';
 $string['scientificnotation'] = 'Scientific notation';
@@ -311,6 +317,7 @@ $string['prtcorrectfeedback'] = 'Standard feedback for correct';
 $string['prtheading'] = 'Potential response tree: {$a}';
 $string['prtmustbesetup'] = 'This PRT must be set up before the question can be saved.';
 $string['prtnamelength'] = 'PRT names cannot be longer than 18 characters. \'{$a}\' is too long.';
+$string['missingprtname'] = 'Missing PRT name in the XML.';
 $string['prtnodesheading'] = 'Potential response tree nodes ({$a})';
 $string['prtincorrectfeedback'] = 'Standard feedback for incorrect';
 $string['prtpartiallycorrectfeedback'] = 'Standard feedback for partially correct';
@@ -476,6 +483,7 @@ $string['pleaseananswerallparts'] = 'Please answer all parts of the question.';
 $string['pleasecheckyourinputs'] = 'Please verify that what you entered was interpreted as expected.';
 $string['singlechargotmorethanone'] = 'You can only enter a single character here.';
 $string['parsons_got_unrecognised_value'] = 'Invalid state for Parson\'s input.';
+$string['parsonsinputnoblock'] = 'The question text has no <code>[[parsons input="{$a}"]]</code> block for the Parsons input <code>{$a}</code>, so students have nothing to drag.';
 $string['invalid_json'] = 'Invalid JSON passed';
 
 $string['true'] = 'True';
@@ -776,10 +784,14 @@ $string['importwillfail'] = 'This question cannot be saved or imported in its cu
 $string['noroots'] = 'The graph of this PRT has no roots. Does it have nodes?';
 $string['structuralproblem'] = 'The PRT structure is malformed.';
 $string['missingnextnode'] = 'The PRT structure is malformed. {$a->type} next node for PRT {$a->prt} node {$a->node} is invalid. It has been set to stop.';
+$string['api_prt_root_order'] = 'PRT {$a->prt} root node {$a->root} is not the first node ({$a->first}) in the XML. Moodle and the API test route use the root; other API routes use the first XML node, so their behaviour may differ.';
+$string['missingprtnodename'] = 'Missing PRT node name in the XML.';
+$string['prtnodenameinteger'] = 'The PRT node name \'{$a}\' must be an integer.';
 $string['multipleinputs'] = 'Multiple inputs have the same name: {$a}.';
 $string['multipleprts'] = 'Multiple prts have the same name: {$a}.';
 $string['multiplenodes'] = 'Multiple nodes have the name: {$a->node} in PRT: {$a->prt}.';
 $string['multipletestcases'] = 'Multiple question tests have the number {$a->number}. The later one has been renumbered {$a->newnumber}.';
+$string['missingtestcasenumber'] = 'Missing testcase number in the XML.';
 
 // Equiv input specific string.
 $string['equivnocomments'] = 'You are not permitted to use comments in this input type.  Please just work line by line.';
@@ -1139,6 +1151,7 @@ $string['stackBlock_elif_out_of_an_if']      = '"elif" cannot exist outside an i
 $string['stackBlock_multiple_else']          = 'Multiple else branches in an if block.';
 $string['stackBlock_elif_after_else']        = '"elif" after an "else" in an if block.';
 $string['unrecognisedfactstags']             = 'The following facts tag(s) are not recognized: {$a->tags}.';
+$string['unknownxmltextformat'] = 'Unknown XML text format \'{$a}\'.';
 $string['unknown_block']                     = 'Unknown block of type {$a->type} requested!';
 
 $string['Maxima_DivisionZero']  = 'Division by zero.';
@@ -2148,6 +2161,7 @@ $string['api_submit'] = 'Submit Answers';
 $string['api_too_many_nodes'] = 'The provided XML or YAML exceeds the maximum allowed node count';
 $string['api_valid_all_parts'] = 'Please enter valid answers for all parts of the question.';
 $string['api_which_typed'] = 'which can be typed as follows';
+$string['api_xml_text_field_not_string'] = 'An XML text field contains XML elements. Escape HTML or wrap it in CDATA for import to Moodle.';
 
 $string['parsertester'] = 'Parser-tester';
 $string['parsertester_settings'] = 'Parser settings';

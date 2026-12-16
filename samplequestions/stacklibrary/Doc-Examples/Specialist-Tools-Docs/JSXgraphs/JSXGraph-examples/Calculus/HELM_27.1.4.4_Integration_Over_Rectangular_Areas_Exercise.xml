@@ -15,7 +15,7 @@
     <generalfeedback format="html">
       <text><![CDATA[<p> The integration takes place over the rectangle shown below. </p>
 [[jsxgraph]]
-        var board = JXG.JSXGraph.initBoard(divid, {
+        var board = JXG.JSXGraph.initBoard(divid, {title: 'Rectangular region of integration', 
             boundingbox: [{#xmin#}, {#ymax#}, {#xmax#}, {#ymin#}],
             keepaspectratio: true,
             axis: true,

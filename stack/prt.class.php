@@ -220,9 +220,9 @@ class stack_potentialresponse_tree_lite {
             }
             return true;
         };
-        // @codingStandardsIgnoreStart
+        // phpcs:disable
         while ($ast->callbackRecurse($clean) !== true) {}
-        // @codingStandardsIgnoreEnd
+        // phpcs:enable
 
         return $ast->toString(['pretty' => true, 'checkinggroup' => true]);
     }
@@ -620,8 +620,12 @@ class stack_potentialresponse_tree_lite {
                 (stack_ans_test_controller::required_atoptions($node->answertest) === 'optional' &&
                 trim($node->testoptions) !== '')
         ) {
+            $testoptions = $node->testoptions;
+            if ($node->answertest === 'Validator') {
+                $testoptions = stack_ans_test_controller::validator_option(trim($testoptions));
+            }
             // Simplify these. Mainly the sigfigs as the test has a history of not doing it.
-            $at .= ',ev(' . $node->testoptions . ',simp)';
+            $at .= ',ev(' . $testoptions . ',simp)';
         }
 
         if (stack_ans_test_controller::required_raw($node->answertest)) {
@@ -856,7 +860,8 @@ class stack_potentialresponse_tree_lite {
                     null && property_exists($this->question, 'id') ? $this->question->id : null,
                 ]
             );
-            if (substr($body, -1) !== '(') { // Depends on whether the score math was done.
+            if (substr($body, -1) !== '(') {
+                // Depends on whether the score math was done.
                 $body .= ',';
             }
             // The feedback will be rendered using the simplify setting of the PRT.

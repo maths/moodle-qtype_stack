@@ -26,7 +26,7 @@ require_once('../config.php');
 require_once(__DIR__ . '../../emulation/MoodleEmulation.php');
 // Required to pass Moodle code check. Uses emulation stub.
 require_login();
-// @codingStandardsIgnoreStart
+// phpcs:disable
 ?>
 <html>
   <head>
@@ -75,6 +75,9 @@ require_login();
       var noDeployedSeedsArray = [];
       var failedTestsArray = [];
       var generalErrorArray = [];
+      // Keep this fixed for a bulk run, even if the checkbox is changed while
+      // requests are still in progress.
+      var strictMoodleCompatibility = false;
 
       /**
       * Send a question to the server for testing. Filepath required
@@ -221,7 +224,11 @@ require_login();
             }
           }
         };
-        http.send(JSON.stringify({'questionDefinition': questionxml, 'lang': requestLanguage}));
+        http.send(JSON.stringify({
+          'questionDefinition': questionxml,
+          'lang': requestLanguage,
+          'strictMoodleCompatibility': strictMoodleCompatibility
+        }));
       }
 
       /**
@@ -288,6 +295,7 @@ require_login();
         if (!files.length) {
           return;
         }
+        strictMoodleCompatibility = document.getElementById('strict-moodle-compatibility').checked;
         document.getElementById('bulktest-button').setAttribute('disabled', true);
         document.getElementById('bulktest-spinner').removeAttribute('hidden');
         document.getElementById('overall-results').setAttribute('hidden', true);
@@ -380,6 +388,12 @@ require_login();
         </div>
           <?php echo stack_string('api_choose_folder')?>:
         <input type="file" id="local-folder" accept=".xml" name="local-folder" webkitdirectory directory multiple/>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="strict-moodle-compatibility">
+          <label class="form-check-label" for="strict-moodle-compatibility">
+            Strict Moodle compatibility
+          </label>
+        </div>
         <div>
           <button id="bulktest-button" onclick="testFolder()"  class="btn btn-primary" type="button">
             <span id="bulktest-spinner" class="spinner-border spinner-border-sm" role="status" aria-hidden="true" hidden></span>

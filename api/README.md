@@ -55,7 +55,7 @@ The STACK service implemented in this repository provides a stateless REST-API w
 - POST /validate: Validate a user's input
 - POST /download: Serves a file for questions that have download links
 - POST /test: Run a questions tests against all deployed variants
-- POST /diff: Return a YAML dump with the difference between the submitted question and API defaults
+- POST /diff: Return the difference between the submitted question and API defaults, together with the defaults used
 
 ### Render route
 
@@ -170,6 +170,7 @@ The `POST /test` route is used to run a question's test cases.
 
 - `questionDefinition`: The Moodle-XML-Export of a single STACK question.
 - `lang`: Optional language code used for STACK `[[lang]]` blocks and translated strings. If omitted, the `Accept-Language` HTTP header is used.
+- `strictMoodleCompatibility`: Optional boolean, default `false`. Set this to `true` to validate definitions against Moodle XML-import behaviour and apply Moodle's import normalisations where they affect testing (for example, legacy one-third penalty rounding and question-name cleaning). Without it, `/test` uses API defaults for omitted fields and reports only problems that prevent the API question from being tested reliably. Moodle also defaults many omitted fields; strict mode concerns omissions where Moodle requires a value or would use a materially different result.
 
 The test route returns the following fields:
 
@@ -235,11 +236,11 @@ Example result object:
 }
   ```
 
-If a question has no tests, a default test will be run to check if the model answers return a score of 1.
+If a question has no tests but has inputs, a default test will be run to check the model answers. Where the question has PRTs, the test expects every PRT to return a score of 1.
 
 #### Interpreting `/test` results in automated question authoring
 
-An HTTP success or positive `passes` count does **not** establish that author-supplied question tests ran. The `istests` field indicates whether explicit test cases were loaded. If no test cases are supplied and the question has PRTs, the API runs a fallback check: it enters the teacher's answers and expects full marks from every PRT. This does not check how other answers are graded. With no test cases and no PRTs, nothing runs, and `passes` and `fails` are both 0.
+An HTTP success or positive `passes` count does **not** establish that author-supplied question tests ran. The `istests` field indicates whether explicit test cases were loaded. If no test cases are supplied and the question has inputs, the API runs an unsaved fallback check using the teacher's answers. Where the question has PRTs, it expects full marks from every PRT. This does not check how other answers are graded. With neither test cases nor inputs, nothing runs, and `passes` and `fails` are both 0.
 
 The following **suggested client-side reporting labels are not fields returned by the API**. The first four examples correspond to cases in the existing [API controller tests](../tests/api_controller_test.php); they are not results of a new API run. The fifth is the early return in `api/controller/TestController.php` for a random question without deployed seeds.
 
@@ -264,6 +265,11 @@ The `POST /diff` route is used to compare a question with defaults.
 The return object:
 
 - `diff`: A YAML representation of the differences between the sent question and the API defaults.
+- `useddefaults`: A JSON object containing the default fields used by the API. Non-empty
+  `question`, `input`, `prt`, and `qtest` objects are returned. `input` and `prt` are keyed by
+  name, PRT `node` objects are keyed by name, and `qtest` objects are keyed by testcase;
+  their `testinput` and `expected` objects are keyed by name. If an identifier itself was
+  defaulted, that default is included in the corresponding object.
 
 As the API fills in defaults, the diff output is all that is needed to re-send the question to the API via any route. There is a minimum definition returned by the diff route even if fields match the default. The example below is for a default question with a single input, PRT and node but fields will be shown for every input, prt and node in a more complex question.
 
@@ -458,7 +464,7 @@ To allow the stack-moodle-plugin to work standalone, some classes and functions 
 
 A basic frontend is provided at `http://localhost:3080/stack.php`. This should allow you to load the STACK sample questions and try them out. This requires API specific versions of `cors.php` and `stackjsvle.js` (to access files and create iframes) which are in the public folder.
 
-`http://localhost:3080/bulktest.php` provides a front end for selecting a folder of STACK question files and running their included tests, similar to the STACK bulk test functionality in Moodle.
+`http://localhost:3080/bulktest.php` provides a front end for selecting a folder of STACK question files and running their included tests, similar to the STACK bulk test functionality in Moodle. Select **Strict Moodle compatibility** to send `strictMoodleCompatibility: true` with every test request in that run.
 
 ### Private API demo
 

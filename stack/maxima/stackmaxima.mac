@@ -186,6 +186,8 @@ if is(MAXIMA_VERSION_NUM<44.0) then load("stack44.mac");
 load("trigrat.lisp");
 /* A copy of Maxima's ntrig package, extended to %pi/8 and %pi/12: exact trig values. */
 load("ntrigloc.mac");
+/* Its rules stop Maxima treating sin, cos, ... as operators, e.g. constantp(cos(2)) is false: restore that. */
+load("ntrigloc.lisp");
 load("trigtools");
 load("diag");
 load("eigen");

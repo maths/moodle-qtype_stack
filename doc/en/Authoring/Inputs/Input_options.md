@@ -33,7 +33,7 @@ min/max sf/dp     |  .  |  Y  |  Y    |   .    |   .    |   .   |   .   |   .  |
 `nounits`      |  Y  |  Y  |  Y    |   Y    |   Y    |   Y   |   Y   |   Y  |  .  |    .     |   Y   |   .    |   .   |   .
 `checkvars`    |  Y  |  .  |  .    |   Y    |   Y    |   .   |   .   |   .  |  .  |    .     |   Y   |   .    |   .   |   .
 `validator`    |  Y  |  Y  |  Y    |   Y    |   Y    |   .   |   .   |   .  |  .  |    .     |   .   |   Y    |   .   |   Y
-`feedback`     |  Y  |  .  |  Y    |   Y    |   Y    |   .   |   .   |   .  |  .  |    .     |   .   |   .    |   .   |   .
+`feedback`     |  Y  |  Y  |  Y    |   Y    |   Y    |   .   |   .   |   .  |  .  |    .     |   .   |   Y    |   .   |   Y
 `monospace`    |  Y  |  Y  |  Y    |   .    |   Y    |   .   |   .   |   .  |  .  |    Y     |   Y   |   .    |   .   |   Y
 `manualgraded` |  Y  |  Y  |  Y    |   Y    |   Y    |   .   |   .   |   .  |  .  |    Y     |   Y   |   Y    |   Y   |   Y
 
@@ -62,7 +62,8 @@ Normally a _blank_, i.e. empty, answer has a special status and is not considere
 * Matrix inputs will return the correct size matrix filled with `null` atoms, e.g. `matrix([null,null],[null,null])`.
 * Checkbox inputs will return `[]` to make sure the answer is always a list (to avoid a type-mismatch).
 
-We strongly recommend (with many years of experience) that teachers do not use this option without very careful thought!
+!!! warning "Use `allowempty` only with very careful thought"
+    We strongly recommend (with many years of experience) that teachers do not use this option without very careful thought!
 
 For example, if you don't want to give away how many answers you expect, then ask the student to provide a _set_ of answers.  Another option is to use the "TextArea" input type.  Each line of the TextArea is validated separately, and the resulting mathematical expression is a list.  The student is therefore free to choose how many expressions to type in, as the circumstances require, without a pre-defined number of input boxes.  By design, it is better to use these methods than trying to combine separate inputs, some of which are empty, in the PRT later.
 
@@ -146,7 +147,7 @@ Writing bespoke validators is an advanced feature, but offers two significant be
 1. Students are less likely to be penalised on a technicality, especially in high-stakes situations;
 2. Potential response tree authoring becomes much easier and more reliable because the validation acts as a "guard clause" only allowing correctly structured information through to the PRT.  This means type-checking need not be done in the PRT before assessment.
 
-The extra option `validator` is designed to allow you to choose extra expressions to be invalid.  The extra option `feedback` will simply print an additional message to students in the validation feedback.
+The extra option `validator` is designed to allow you to choose extra expressions to be invalid.  The extra option `feedback` will simply print an additional message to students in the validation feedback.  The two options take the same values, and are available on the same inputs: the name of a function, e.g. `validator:validate_nummat`, optionally followed by further arguments in brackets, e.g. `validator:validate_vars([x1,x2,x3])`.  The student's answer is passed as the function's first argument.
 
 ### Extra option: monospace ###
 

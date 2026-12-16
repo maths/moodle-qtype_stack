@@ -687,6 +687,26 @@ class stack_answertest_test_data {
         ['AlgEquiv', '', 'sqrt((38-sqrt(1440))/2)', '(2*sqrt(5)-3*sqrt(2))/sqrt(2)', 1, '', ''],
         ['AlgEquiv', '', 'sqrt((24-sqrt(512))/2)', '-((2^(3/2)-4)/sqrt(2))', 1, '', ''],
         ['AlgEquiv', '', 'sqrt((28-sqrt(208))/2)', 'sqrt(13)-1', 1, '', ''],
+        [
+            'AlgEquiv', '', 'sqrt(-(2*sqrt(10)*sqrt(6*sqrt(10)+19))+6*sqrt(10)+29)', '3', 1, '',
+            'Radicals nested three deep (issue 1966)',
+        ],
+        ['AlgEquiv', '', 'sqrt(11+6*sqrt(2+sqrt(19+6*sqrt(10))-sqrt(10)-3))', '3+sqrt(2)', 1, '', ''],
+        ['AlgEquiv', '', 'sqrt(2+4*sqrt(19+6*sqrt(10)))', '2+sqrt(10)', -3, '', ''],
+        ['AlgEquiv', '', 'sqrt(2+4*sqrt(19+6*sqrt(10)))-sqrt(10)', '2', -3, '', ''],
+        [
+            'AlgEquiv', '',
+            'sqrt(-(2*sqrt(10)*sqrt(6*sqrt(10)+19))+2^(3/2)*sqrt(6*sqrt(10)+19)-2^(3/2)*sqrt(10)+6*sqrt(10)+31)-sqrt(2)',
+            '3', -3, '', 'sqrtdenest(expand(radcan(sqrtdenest(a)))) gives 3.',
+        ],
+        [
+            'AlgEquiv', '',
+            'sqrtdenest(expand(radcan(sqrtdenest(' .
+                'sqrt(-(2*sqrt(10)*sqrt(6*sqrt(10)+19))+2^(3/2)*sqrt(6*sqrt(10)+19)-2^(3/2)*sqrt(10)+6*sqrt(10)+31)-sqrt(2)' .
+                '))))',
+            '3', 1, '', '',
+        ],
+        ['AlgEquiv', '', 'sqrt(2+4*sqrt(19+6*sqrt(10)))', '3+sqrt(10)', 0, '', ''],
         ['AlgEquiv', '', '(sqrt(5)+1)/4', 'cos(%pi/5)', 1, '', 'Exact values of trig functions (issue 1966, ntrig)'],
         ['AlgEquiv', '', '(sqrt(5)-1)/4', 'sin(%pi/10)', 1, '', ''],
         ['AlgEquiv', '', '(sqrt(5)-1)/4', 'cos(2*%pi/5)', 1, '', ''],
@@ -718,6 +738,10 @@ class stack_answertest_test_data {
             'AlgEquiv', '', 'radcan(trigrat({x = -1/2 + sqrt(1/4 + 4/3), x = (-1/2 - sqrt(1/4 + 4/3))}))',
             'radcan(trigrat({x = (-3 + sqrt(9 + 48))/6, x = (-3 - sqrt(9 + 48))/6}))', 1, '', '',
         ],
+        ['AlgEquiv', '', '(1+sqrt(2))^2', '2*sqrt(2)+3', 1, '', ''],
+        ['AlgEquiv', '', 'sin((1+sqrt(2))^2)', 'sin(2*sqrt(2)+3)', 1, '', ''],
+        ['AlgEquiv', '', 'log((1+sqrt(2))^2)', 'log(2*sqrt(2)+3)', -3, '', ''],
+        ['AlgEquiv', '', 'ratsimp(logcontract(ln((1+sqrt(2))^2)-ln(2*sqrt(2)+3)))', '0', 1, '', ''],
 
         ['AlgEquiv', '', '(n+1)*n!', '(n+1)!', 1, '', 'Factorials and binomials'],
         ['AlgEquiv', '', 'n/n!', '1/(n-1)!', 1, '', ''],
@@ -3361,6 +3385,11 @@ class stack_answertest_test_data {
         ['Validator', 'first', '[1,2,3]', 'null', 0, 'ATValidator_res_not_string.', ''],
         ['Validator', 'validate_nofunctions', 'x^2+sin(1)', 'null', 1, '', ''],
         ['Validator', 'validate_nofunctions', 'f(x)', 'null', 0, '', ''],
+        // Further arguments: f(a) means f applied to the student's answer, then a (issue #2013).
+        ['Validator', 'stack_multi_validator([validate_nofunctions])', 'x^2+sin(1)', 'null', 1, '', ''],
+        ['Validator', 'stack_multi_validator([validate_nofunctions])', 'f(x)', 'null', 0, '', ''],
+        ['Validator', 'stack_seq_validator([validate_nofunctions])', 'f(x)', 'null', 0, '', ''],
+        ['Validator', 'validate_nofunctions()', 'x^2+sin(1)', 'null', 1, '', ''],
 
         ];
 

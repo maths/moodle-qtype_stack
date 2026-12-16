@@ -11,7 +11,7 @@
 
 <p>\(r = \dfrac{1}{1-\cos\theta}\)</p>
 [[jsxgraph input-ref-ans1='ans1Ref']]
-var board = JXG.JSXGraph.initBoard(divid, {
+var board = JXG.JSXGraph.initBoard(divid, {title: 'Conic in polar form with its directrix', 
             boundingbox: [-8, 8, 8, -8],
             keepaspectratio: true,
             showCopyright: false,
@@ -172,7 +172,7 @@ ta3:[ee3, dd3*ee3];</text>
         <falsefeedback format="html">
           <text><![CDATA[<p>Incorrect graph, below is the correct graph with \(de = 1\) and \(e=1\):</p>
 [[jsxgraph]]
-var board = JXG.JSXGraph.initBoard(divid, {
+var board = JXG.JSXGraph.initBoard(divid, {title: 'The correct polar curve', 
             boundingbox: [-8, 8, 8, -8],
             keepaspectratio: true,
             showCopyright: false,

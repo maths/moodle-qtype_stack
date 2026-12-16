@@ -149,7 +149,7 @@ Example metadata:
 
 Every STACK question carries a universal id in `prescribedmetadata`. The id stays with the question when it is exported, shared and imported on another site, so that question databases such as ATLAS (atlas.nrw) can recognise a question they already hold and can tell that one question is a later version of another.
 
-A new id is created each time a question is saved in the STACK question editing form or in the XML editor. This includes the first save of a new question. The previous id, if there was one, is appended to `atlasIdHistory`.
+A new id is created when a question is first saved, and whenever a later save changes its content. Saving an unchanged question retains its id. When a new id is created, the previous id, if there was one, is appended to `atlasIdHistory`.
 
 ```
 {
@@ -183,7 +183,7 @@ The hash is taken over the Moodle XML export of the single question, without cat
 * the `<prescribedmetadata>` element, and
 * the comment `<!-- question: 1234 -->` that Moodle writes before each question.
 
-The `<metadata>` element is part of the hashed text. Because of the time and the random part, saving the same question twice gives two different ids; the hash part only records which content the id was created for.
+The `<metadata>` element is part of the hashed text. STACK compares the hash part with the current id, so an unchanged question keeps its id. When the content changes, the time and random parts ensure that the new id is distinct; the hash part records which content the id was created for.
 
 ### In Moodle XML
 
@@ -194,4 +194,3 @@ Both metadata fields are exported and imported normally as part of Moodle XML, a
 ```
 
 If you edit question XML outside Moodle (for example with Gitsync or a text editor), leave `<prescribedmetadata>` as it is. No new id is created for such an edit. A database that receives the file sees a known id with changed content and treats the question as a new version of that id.
-

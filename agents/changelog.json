@@ -392,6 +392,14 @@
             "workaround": "Check that the question text has a `[[parsons]]` block whose `input` names each Parsons input.",
             "issue": 2015,
             "version": "dev"
+        },
+        {
+            "id": "editor-keyboard-exit",
+            "type": "fix",
+            "description": "Keyboard users can leave the code editors on the editing form (question variables, feedback variables) and the XML editing page, where Tab indents. Press Esc then Tab (or Shift+Tab) to move to the next (or previous) field, or Ctrl+M to switch Tab between indenting and moving focus. A hint shows while the editor has focus, the editor is named by its label for screen readers, and clicking the label focuses the editor. On the question dashboard, Enter and Space on the button that inverts the variant selection now invert it rather than sorting the table, and each test in the test summary links to its result.",
+            "workaround": "",
+            "issue": 2019,
+            "version": "dev"
         }
     ]
 }

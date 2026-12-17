@@ -1068,9 +1068,9 @@ function xmldb_qtype_stack_upgrade($oldversion) {
         // Stack savepoint reached.
         upgrade_plugin_savepoint(true, 2026080700, 'qtype', 'stack');
     }
-    if ($oldversion < 2026110400) {
+    if ($oldversion < 2026111900) {
         // The external library capability is now available in course contexts.
-        upgrade_plugin_savepoint(true, 2026110400, 'qtype', 'stack');
+        upgrade_plugin_savepoint(true, 2026111900, 'qtype', 'stack');
     }
 
     // Add new upgrade blocks just above here.

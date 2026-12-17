@@ -140,13 +140,12 @@ final class import_policy_test extends \qtype_stack_testcase {
     }
 
     /**
-     * GitSync must retain the imported version in its manifest, while the
-     * locally-added Atlas metadata becomes a subsequent version.
+     * GitSync adds a subsequent version only when local Atlas metadata is missing.
      *
      * @dataProvider gitsync_import_cases
      * @param string $metadata Metadata supplied by the import.
      */
-    public function test_gitsync_import_adds_atlas_metadata_as_a_new_version(string $metadata): void {
+    public function test_gitsync_import_adds_missing_atlas_metadata_as_a_new_version(string $metadata): void {
         global $DB, $PAGE;
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
@@ -187,6 +186,17 @@ final class import_policy_test extends \qtype_stack_testcase {
             ['questionbankentryid' => $questionbankentryid],
             'version'
         );
+        $importedmetadata = json_decode($metadata);
+        if (!empty($importedmetadata->atlasId)) {
+            $this->assertCount(1, $questionversions);
+            $this->assertEquals(1, reset($questionversions)->version);
+            $this->assertSame(
+                $metadata,
+                $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $importedid])
+            );
+            return;
+        }
+
         $this->assertCount(2, $questionversions);
         $importedversion = reset($questionversions);
         $atlasversion = end($questionversions);
@@ -203,11 +213,7 @@ final class import_policy_test extends \qtype_stack_testcase {
         ));
         $this->assertMatchesRegularExpression('/^ATLAS-/', $atlasmetadata->atlasId);
         $this->assertSame('NRW', $atlasmetadata->source);
-        $importedmetadata = json_decode($metadata);
-        $this->assertSame(
-            empty($importedmetadata->atlasId) ? [] : [$importedmetadata->atlasId],
-            $atlasmetadata->atlasIdHistory
-        );
+        $this->assertSame([], $atlasmetadata->atlasIdHistory);
     }
 
     public function test_xml_editor_keeps_atlas_id_for_unmodified_question(): void {
@@ -282,7 +288,8 @@ final class import_policy_test extends \qtype_stack_testcase {
     }
 
     /**
-     * GitSync imports with and without an Atlas ID both create a metadata version.
+     * A GitSync import with an Atlas ID retains its single imported version;
+     * otherwise it creates a metadata version.
      *
      * @return array
      */

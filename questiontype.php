@@ -577,9 +577,9 @@ class qtype_stack extends question_type {
             ['question-type-stack', 'question-type-stack-questionxmledit']
         );
         if (!self::$savingquestionasnewversion) {
-            if ($this->is_gitsync_import()) {
+            if ($this->is_gitsync_import() && !$hasatlasid) {
                 // Preserve GitSync's imported version so that its manifest continues
-                // to refer to it. A follow-up version holds local Atlas metadata.
+                // to refer to it. A follow-up version holds the missing local Atlas metadata.
                 $this->save_question_as_new_version($fromform->id);
             } else if ($iseditorsave || (!empty($fromform->import_process) && !$hasatlasid)) {
                 // Editor saves update the ID only when the question content changes.

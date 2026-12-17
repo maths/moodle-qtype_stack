@@ -58,19 +58,16 @@ require_login();
 $numforprogressbar = 10;
 
 /**
- * Run tests on a given seed and stop deployment if a test fails.
- * Stop deployment if we have a question runtime error.
+ * Run tests on a given seed and report whether they passed.
  * @param mixed $question
  * @param mixed $seed
  * @param mixed $context
- * @param mixed $nexturl
- * @param mixed $numberdeployed Number of variants deployed so far/
- * @return void
+ * @return bool whether all tests passed.
  */
-function testseed($question, $seed, $context, $nexturl, $numberdeployed) {
+function testseed($question, $seed, $context) {
     $deployhalt = optional_param('deployhalt', null, PARAM_TEXT);
     if (!isset($deployhalt)) {
-        return;
+        return true;
     }
     $testscases = question_bank::get_qtype('stack')->load_question_tests($question->id);
     // Exectue the tests.
@@ -78,19 +75,34 @@ function testseed($question, $seed, $context, $nexturl, $numberdeployed) {
     foreach ($testscases as $key => $testcase) {
         $testresults[$key] = $testcase->test_question($question->id, $seed, $context);
         if (!$testresults[$key]->passed()) {
-            $nexturl->param('seed', $seed);
-            $nexturl->param('deployfeedback', stack_string('deploymanysuccess', ['no' => $numberdeployed]));
-            $nexturl->param('deployfeedbackerr', stack_string('stackInstall_testsuite_fail'));
-            redirect($nexturl);
+            return false;
         }
     }
+    return true;
+}
+
+/**
+ * Redirect after a deployment test failure.
+ *
+ * @param moodle_url $nexturl
+ * @param int $seed the seed whose tests failed.
+ * @param int $numberdeployed number of variants deployed before the failure.
+ * @return void
+ */
+function deploy_test_failure(moodle_url $nexturl, $seed, $numberdeployed) {
+    $nexturl->param('seed', $seed);
+    $nexturl->param('deployfeedback', stack_string('deploymanysuccess', ['no' => $numberdeployed]));
+    $nexturl->param('deployfeedbackerr', stack_string('stackInstall_testsuite_fail'));
+    redirect($nexturl);
 }
 
 // Process deploy if applicable.
 $deploy = optional_param('deploy', null, PARAM_INT);
 $deploybtn = optional_param('deploysinglebtn', null, PARAM_TEXT);
 if (!is_null($deploy) && $deploybtn) {
-    testseed($question, $deploy, $context, $nexturl, 0);
+    if (!testseed($question, $deploy, $context)) {
+        deploy_test_failure($nexturl, $deploy, 0);
+    }
     $question->deploy_variant($deploy);
     $nexturl->param('seed', $deploy);
     redirect($nexturl);
@@ -222,7 +234,18 @@ if (
     }
 
     foreach ($newseeds as $seed) {
-        testseed($question, $seed, $context, $nexturl, $numberdeployed);
+        if (!testseed($question, $seed, $context)) {
+            if ($deleteexisting && $listbtn) {
+                // Retain only the requested seeds before the failing seed.
+                $deployedseeds = array_slice($targetseeds, 0, array_search($seed, $targetseeds));
+            } else {
+                $deployedseeds = array_merge($existingseeds, array_slice($newseeds, 0, $numberdeployed));
+            }
+            if ($deployedseeds !== $existingseeds) {
+                question_bank::get_qtype('stack')->set_deployed_variants($questionid, $deployedseeds);
+            }
+            deploy_test_failure($nexturl, $seed, $numberdeployed);
+        }
         $numberdeployed++;
         if ($newcount >= $numforprogressbar && isset($deployhalt)) {
             $a['done'] += 1;
@@ -319,7 +342,15 @@ if (!is_null($deploy) && $manybtn) {
             // Exectue the tests.
             $testresults = [];
             $allpassed = true;
-            testseed($question, $seed, $context, $nexturl, $numberdeployed);
+            if (!testseed($question, $seed, $context)) {
+                if ($newseeds) {
+                    question_bank::get_qtype('stack')->set_deployed_variants(
+                        $questionid,
+                        array_merge($existingseeds, $newseeds)
+                    );
+                }
+                deploy_test_failure($nexturl, $seed, $numberdeployed);
+            }
 
             $newseeds[] = $seed;
             $numberdeployed++;

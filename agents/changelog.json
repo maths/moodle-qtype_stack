@@ -354,6 +354,14 @@
             "version": "dev"
         },
         {
+            "id": "atlas-question-id",
+            "type": "feature",
+            "description": "STACK gives each question an ATLAS id in its prescribed metadata when it is saved or edited as XML. The id is preserved when supplied by an imported question, and earlier ids are retained in `atlasIdHistory`, allowing ATLAS to recognise a question and its lineage across exports and sites.",
+            "workaround": "",
+            "issue": null,
+            "version": "dev"
+        },
+        {
             "id": "validator-arguments",
             "type": "feature",
             "description": "The `validator` and `feedback` extra options of an input may give further arguments in brackets after the function's name, e.g. `validator:validate_vars([x1,x2,x3])`, which calls `validate_vars` with the student's answer as its first argument, then `[x1,x2,x3]`. The arguments are evaluated with the question variables, and must not name an input: a question whose option names one is not saved. Commas inside the brackets do not separate extra options. The `feedback` option is now available on every input which has `validator`: numerical, varmatrix, string, freetext and json inputs too.",

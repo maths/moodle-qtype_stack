@@ -527,6 +527,41 @@ final class input_equiv_test extends qtype_stack_testcase {
         $this->assertEquals('missing_stars', $state->note);
     }
 
+    public function test_validation_display_firstline_cas_failure(): void {
+        // Issue #2018: when the CAS call fails as a whole, no statement in the session has a value.
+        // In STACK 4.15.0 the chained equation x = -5 = 2 parsed as x = -(5 = 2), reached Maxima, and
+        // Maxima could not parse it. The firstline check then threw an exception and the response was lost.
+        // Here the statements are never sent to the CAS, which leaves them in the same state.
+        $options = new stack_options();
+        $ta = '[x^2-5*x+6 = 0,(x-3)*(x-2) = 0,x = 3 nounor x = 2]';
+        $el = stack_input_factory::make('equiv', 'sans1', $ta, $options);
+        $el->set_parameter('options', 'firstline');
+        $contents = ['x^2-5*x+6 = 0', 'x = 3'];
+
+        $rc = new \ReflectionClass($el);
+        $rc->getProperty('rawcontents')->setValue($el, $contents);
+        [$valid, $errors, $notes, $answer, $caslines, $inertdisplayform, $ilines] =
+            $rc->getMethod('validate_contents')->invoke($el, $contents, new stack_cas_security(), $options);
+        $this->assertTrue($valid);
+        $additionalvars = $rc->getMethod('additional_session_variables')->invoke($el, $caslines, $ta);
+        $this->assertFalse($additionalvars['equivfirstline']->is_correctly_evaluated());
+
+        [$valid, $errors, $display, $notes] = $rc->getMethod('validation_display')->invoke(
+            $el,
+            $answer,
+            null,
+            $caslines,
+            $additionalvars,
+            $valid,
+            $errors,
+            null,
+            $inertdisplayform,
+            $ilines,
+            $notes
+        );
+        $this->assertFalse($valid);
+    }
+
     public function test_validate_student_response_with_firstline_false(): void {
 
         $options = new stack_options();

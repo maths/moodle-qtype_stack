@@ -458,6 +458,149 @@ Second line</text></questiontext>
         $this->assertEquals('1', $node->nodename);
     }
 
+    public function test_tidy_question_circular_renames_preserve_references(): void {
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $generator->create_question('stack', 'test3', ['category' => $category->id]);
+        $questionid = $this->qtype->save_question_as_new_version(
+            $question->id,
+            function(stdClass $questiondata): void {
+                $questiondata->options->specificfeedback = '[[feedback:odd]] / [[feedback:even]]';
+
+                $node = $questiondata->prts['odd']->nodes['0'];
+                $node->sans = 'ans1';
+                $node->tans = 'ans2';
+                $node->testoptions = 'ans1';
+                $node->truefeedback = 'ans1';
+                $node->falsefeedback = 'ans2';
+
+                $nodes = $questiondata->prts['oddeven']->nodes;
+                $nodes['0']->trueanswernote = 'oddeven-1-T';
+                $nodes['0']->falseanswernote = 'oddeven-1-F';
+                $nodes['1']->trueanswernote = 'oddeven-2-T';
+                $nodes['1']->falseanswernote = 'oddeven-2-F';
+            }
+        );
+
+        $testcase = new stack_question_test('', ['ans1' => 'x^3', 'ans2' => 'x^4']);
+        $testcase->add_expected_result('odd', new stack_potentialresponse_tree_state(
+            1,
+            true,
+            1,
+            0,
+            '',
+            ['odd-1-T']
+        ));
+        $testcase->add_expected_result('oddeven', new stack_potentialresponse_tree_state(
+            1,
+            true,
+            1,
+            0,
+            '',
+            ['oddeven-1-T']
+        ));
+        $this->qtype->save_question_test($questionid, $testcase);
+
+        $initialquestiondata = question_bank::load_question_data($questionid);
+        $this->assertSame('x^3', $initialquestiondata->inputs['ans1']->tans);
+        $this->assertSame('x^4', $initialquestiondata->inputs['ans2']->tans);
+        $this->assertMatchesRegularExpression(
+            '~f_1\\(x\\)=\\$ \\[\\[input:ans1\\]\\]\\.\\s*\\[\\[validation:ans1\\]\\].*?\\[\\[feedback:odd\\]\\]~s',
+            $initialquestiondata->questiontext
+        );
+        $this->assertMatchesRegularExpression(
+            '~f_2\\(x\\)=\\$ \\[\\[input:ans2\\]\\]\\.\\s*\\[\\[validation:ans2\\]\\].*?\\[\\[feedback:even\\]\\]~s',
+            $initialquestiondata->questiontext
+        );
+        $this->assertSame('[[feedback:odd]] / [[feedback:even]]', $initialquestiondata->options->specificfeedback);
+        $this->assertStringContainsString(
+            'sa:subst(x=-x,ans1)+ans1',
+            $initialquestiondata->prts['odd']->feedbackvariables
+        );
+        $this->assertStringContainsString(
+            'sa:subst(x=-x,ans2)-ans2',
+            $initialquestiondata->prts['even']->feedbackvariables
+        );
+        $initialnode = $initialquestiondata->prts['odd']->nodes['0'];
+        $this->assertSame('ans1', $initialnode->sans);
+        $this->assertSame('ans2', $initialnode->tans);
+        $this->assertSame('ans1', $initialnode->testoptions);
+        $this->assertSame('ans1', $initialnode->truefeedback);
+        $this->assertSame('ans2', $initialnode->falsefeedback);
+
+        $initialoddeven = $initialquestiondata->prts['oddeven'];
+        $this->assertSame('0', (string) $initialoddeven->firstnodename);
+        $this->assertSame('=', $initialoddeven->nodes['0']->falsescoremode);
+        $this->assertSame('+', $initialoddeven->nodes['1']->falsescoremode);
+        $this->assertSame('1', (string) $initialoddeven->nodes['0']->truenextnode);
+        $this->assertSame('1', (string) $initialoddeven->nodes['0']->falsenextnode);
+        $this->assertSame('oddeven-1-T', $initialoddeven->nodes['0']->trueanswernote);
+        $this->assertSame('oddeven-1-F', $initialoddeven->nodes['0']->falseanswernote);
+        $this->assertSame('oddeven-2-T', $initialoddeven->nodes['1']->trueanswernote);
+        $this->assertSame('oddeven-2-F', $initialoddeven->nodes['1']->falseanswernote);
+
+        $initialtestcases = $this->qtype->load_question_tests($questionid);
+        $this->assertSame(['ans1' => 'x^3', 'ans2' => 'x^4'], $initialtestcases[1]->inputs);
+        $this->assertArrayHasKey('odd', $initialtestcases[1]->expectedresults);
+        $this->assertSame(['odd-1-T'], $initialtestcases[1]->expectedresults['odd']->answernotes);
+        $this->assertArrayHasKey('oddeven', $initialtestcases[1]->expectedresults);
+        $this->assertSame(['oddeven-1-T'], $initialtestcases[1]->expectedresults['oddeven']->answernotes);
+
+        $updatedquestionid = $this->qtype->tidy_question_as_new_version(
+            $questionid,
+            ['ans1' => 'ans2', 'ans2' => 'ans1'],
+            ['oddeven' => ['0' => '1', '1' => '0']],
+            ['odd' => 'even', 'even' => 'odd']
+        );
+
+        $updatedquestiondata = question_bank::load_question_data($updatedquestionid);
+        $this->assertSame('x^4', $updatedquestiondata->inputs['ans1']->tans);
+        $this->assertSame('x^3', $updatedquestiondata->inputs['ans2']->tans);
+        $this->assertMatchesRegularExpression(
+            '~f_1\\(x\\)=\\$ \\[\\[input:ans2\\]\\]\\.\\s*\\[\\[validation:ans2\\]\\].*?\\[\\[feedback:even\\]\\]~s',
+            $updatedquestiondata->questiontext
+        );
+        $this->assertMatchesRegularExpression(
+            '~f_2\\(x\\)=\\$ \\[\\[input:ans1\\]\\]\\.\\s*\\[\\[validation:ans1\\]\\].*?\\[\\[feedback:odd\\]\\]~s',
+            $updatedquestiondata->questiontext
+        );
+        $this->assertSame('[[feedback:even]] / [[feedback:odd]]', $updatedquestiondata->options->specificfeedback);
+
+        $this->assertStringContainsString(
+            'sa:subst(x=-x,ans1)-ans1',
+            $updatedquestiondata->prts['odd']->feedbackvariables
+        );
+        $this->assertStringContainsString(
+            'sa:subst(x=-x,ans2)+ans2',
+            $updatedquestiondata->prts['even']->feedbackvariables
+        );
+        $updatednode = $updatedquestiondata->prts['even']->nodes['0'];
+        $this->assertSame('ans2', $updatednode->sans);
+        $this->assertSame('ans1', $updatednode->tans);
+        $this->assertSame('ans2', $updatednode->testoptions);
+        $this->assertSame('ans2', $updatednode->truefeedback);
+        $this->assertSame('ans1', $updatednode->falsefeedback);
+
+        $oddeven = $updatedquestiondata->prts['oddeven'];
+        $this->assertSame('1', (string) $oddeven->firstnodename);
+        $this->assertSame('+', $oddeven->nodes['0']->falsescoremode);
+        $this->assertSame('=', $oddeven->nodes['1']->falsescoremode);
+        $this->assertSame('0', (string) $oddeven->nodes['1']->truenextnode);
+        $this->assertSame('0', (string) $oddeven->nodes['1']->falsenextnode);
+        $this->assertSame('oddeven-1-T', $oddeven->nodes['0']->trueanswernote);
+        $this->assertSame('oddeven-1-F', $oddeven->nodes['0']->falseanswernote);
+        $this->assertSame('oddeven-2-T', $oddeven->nodes['1']->trueanswernote);
+        $this->assertSame('oddeven-2-F', $oddeven->nodes['1']->falseanswernote);
+
+        $testcases = $this->qtype->load_question_tests($updatedquestionid);
+        $this->assertSame(['ans1' => 'x^4', 'ans2' => 'x^3'], $testcases[1]->inputs);
+        $this->assertArrayHasKey('even', $testcases[1]->expectedresults);
+        $this->assertSame(['even-1-T'], $testcases[1]->expectedresults['even']->answernotes);
+        $this->assertArrayHasKey('oddeven', $testcases[1]->expectedresults);
+        $this->assertSame(['oddeven-2-T'], $testcases[1]->expectedresults['oddeven']->answernotes);
+    }
+
     public function test_get_possible_responses_test0(): void {
 
         $qdata = test_question_maker::get_question_data('stack', 'test0');

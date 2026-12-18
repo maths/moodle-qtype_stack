@@ -836,6 +836,18 @@ final class ast_container_test extends qtype_stack_testcase {
         $this->assertEquals('chained_inequalities', $at1->get_answernote());
     }
 
+    public function test_chained_inequalities_unary_minus(): void {
+        // Issue #2018: STACK 4.15.0 parsed x = -5 = 2 as x = -(5 = 2), so the chain was not found.
+        // The expression then reached Maxima, which could not parse it, and the whole CAS call failed.
+        foreach (['x = -5 = 2', 'x = -5 = -2', 'x = -5 < 2'] as $s) {
+            foreach (['Root', 'Equivline'] as $grammar) {
+                $at1 = stack_ast_container::make_from_student_source($s, '', new stack_cas_security(), [], [], $grammar);
+                $this->assertFalse($at1->get_valid(), $s . ' ' . $grammar);
+                $this->assertEquals('chained_inequalities', $at1->get_answernote(), $s . ' ' . $grammar);
+            }
+        }
+    }
+
     public function test_chained_inequalities_t(): void {
 
         $s = 'f(x) := if x < 0 then (if x < 1 then 1 else 2) else 3';

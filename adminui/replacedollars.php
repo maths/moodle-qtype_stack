@@ -131,7 +131,7 @@ foreach ($categories as $key => $category) {
         if ($questiondefinitionchanges && $confirm) {
             $qtype->save_question_as_new_version(
                 $questionid,
-                function(stdClass $questiondata) use ($questionfields, $qtypestackfields, $prtnodefields): void {
+                function (stdClass $questiondata) use ($questionfields, $qtypestackfields, $prtnodefields): void {
                     $fixer = new qtype_stack_dollar_fixer(false, false);
                     foreach ($questionfields as $field) {
                         $fixer->fix_question_field($questiondata, $field);

@@ -33,9 +33,10 @@ require_once($CFG->dirroot . '/question/type/stack/stack/questionxmlcompare.clas
 
 /**
  * Unit tests for the question XML comparison class.
+ *
+ * @group qtype_stack
+ * @covers \qtype_stack
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\stack_question_xml_compare::class)]
-#[\PHPUnit\Framework\Attributes\Group('qtype_stack')]
 final class questionxmlcompare_test extends \advanced_testcase {
     public function test_get_compare_version_defaults_to_previous_version(): void {
         $versions = [3 => 103, 2 => 102, 1 => 101];

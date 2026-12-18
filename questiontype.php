@@ -672,8 +672,10 @@ class qtype_stack extends question_type {
         $xmlbytes = $format->exportprocess(false);
         $atlasid = self::make_question_atlas_id($xmlbytes);
         $metadata = json_decode($questiondata->options->prescribedmetadata) ?: new StdClass();
-        if (!empty($metadata->atlasId) &&
-                (explode('-', $metadata->atlasId)[2] ?? null) === (explode('-', $atlasid)[2] ?? null)) {
+        if (
+            !empty($metadata->atlasId) &&
+            (explode('-', $metadata->atlasId)[2] ?? null) === (explode('-', $atlasid)[2] ?? null)
+        ) {
             return;
         }
 
@@ -1219,7 +1221,7 @@ class qtype_stack extends question_type {
     ): int {
         return $this->save_question_as_new_version(
             $questionid,
-            function(stdClass $questiondata) use ($qtest, $testcase): void {
+            function (stdClass $questiondata) use ($qtest, $testcase): void {
                 $testcases = $this->load_question_tests($questiondata->id);
                 if (!$testcase || !array_key_exists($testcase, $testcases)) {
                     $testcase = 1;
@@ -1246,7 +1248,7 @@ class qtype_stack extends question_type {
     public function delete_question_test_as_new_version(int $questionid, int $testcase): int {
         return $this->save_question_as_new_version(
             $questionid,
-            function(stdClass $questiondata) use ($testcase): void {
+            function (stdClass $questiondata) use ($testcase): void {
                 $testcases = $this->load_question_tests($questiondata->id);
                 unset($testcases[$testcase]);
                 $questiondata->testcases = $testcases;
@@ -1269,7 +1271,7 @@ class qtype_stack extends question_type {
     ): int {
         return $this->save_question_as_new_version(
             $questionid,
-            function(stdClass $questiondata) use ($generalfeedback, $questionvariables): void {
+            function (stdClass $questiondata) use ($generalfeedback, $questionvariables): void {
                 $questiondata->generalfeedback = $generalfeedback;
                 $questiondata->options->questionvariables = $questionvariables;
             }
@@ -1286,7 +1288,7 @@ class qtype_stack extends question_type {
     public function set_deployed_variants(int $questionid, array $deployedseeds): int {
         return $this->save_question_as_new_version(
             $questionid,
-            function(stdClass $questiondata) use ($deployedseeds): void {
+            function (stdClass $questiondata) use ($deployedseeds): void {
                 $questiondata->deployedseeds = array_values($deployedseeds);
             }
         );
@@ -1301,7 +1303,7 @@ class qtype_stack extends question_type {
     public function deploy_variant(int $questionid, int $seed): int {
         return $this->save_question_as_new_version(
             $questionid,
-            function(stdClass $questiondata) use ($seed): void {
+            function (stdClass $questiondata) use ($seed): void {
                 $questiondata->deployedseeds[] = $seed;
             }
         );
@@ -1316,10 +1318,10 @@ class qtype_stack extends question_type {
     public function undeploy_variant(int $questionid, int $seed): int {
         return $this->save_question_as_new_version(
             $questionid,
-            function(stdClass $questiondata) use ($seed): void {
+            function (stdClass $questiondata) use ($seed): void {
                 $questiondata->deployedseeds = array_values(array_filter(
                     $questiondata->deployedseeds,
-                    function($deployedseed) use ($seed): bool {
+                    function ($deployedseed) use ($seed): bool {
                         return $deployedseed != $seed;
                     }
                 ));
@@ -1395,9 +1397,9 @@ class qtype_stack extends question_type {
 
         return $this->save_question_as_new_version(
             $questionid,
-            function(stdClass $questiondata) use ($inputrenames, $noderenames, $prtrenames): void {
+            function (stdClass $questiondata) use ($inputrenames, $noderenames, $prtrenames): void {
                 $safeinputrenames = stack_utils::decompose_rename_operation($inputrenames);
-                $replaceinputnames = static function(string $text) use ($safeinputrenames): string {
+                $replaceinputnames = static function (string $text) use ($safeinputrenames): string {
                     foreach ($safeinputrenames as $from => $to) {
                         $text = preg_replace(
                             '~\b' . preg_quote($from, '~') . '\b~',

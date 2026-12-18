@@ -465,7 +465,7 @@ Second line</text></questiontext>
         $question = $generator->create_question('stack', 'test3', ['category' => $category->id]);
         $questionid = $this->qtype->save_question_as_new_version(
             $question->id,
-            function(stdClass $questiondata): void {
+            function (stdClass $questiondata): void {
                 $questiondata->options->specificfeedback = '[[feedback:odd]] / [[feedback:even]]';
 
                 $node = $questiondata->prts['odd']->nodes['0'];

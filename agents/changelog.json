@@ -396,7 +396,7 @@
         {
             "id": "save-all-updates-as-a-new-version",
             "type": "feature",
-            "description": "Whenever we update a part of the question we now create a new version and update the ATLAS ID.",
+            "description": "Whenever we update a part of the question we now create a new version and update the ATLAS ID. Imports without an ATLAS ID have one created. GitSync imports without an ATLAS ID have one created in a second save which increases the Moodle question version above that in the GitSync manifest (for GitSync 2026121700 and higher).",
             "workaround": "",
             "issue": 1981,
             "version": "dev"

@@ -464,6 +464,7 @@ final class question_test extends qtype_stack_testcase {
     }
 
     /**
+     * Check vector operator
      * @dataProvider vector_alias_upgrade_cases
      * @param string $code question variables, after the library is included.
      * @param bool $flagged whether the upgrade check should flag the question variables.
@@ -494,8 +495,10 @@ final class question_test extends qtype_stack_testcase {
 
         // Calling stack_linear_algebra_declare directly has the same effect as including a library.
         $q->questionvariables = 'stack_linear_algebra_declare(true);' . "\n" . 'ok(v):=is(safe_op(v) = "c");';
-        $this->assertStringContainsString('test for the vector operator c or r, in the Question variables.',
-            $q->validate_against_stackversion(context_system::instance()));
+        $this->assertStringContainsString(
+            'test for the vector operator c or r, in the Question variables.',
+            $q->validate_against_stackversion(context_system::instance())
+        );
     }
 
     public function test_question_vector_alias_upgrade_prt(): void {
@@ -507,14 +510,18 @@ final class question_test extends qtype_stack_testcase {
         $nodes[0]->sans = 'safe_op(ans1)';
         $nodes[0]->tans = 'c';
         $q->prts['firsttree']->set_nodes($nodes);
-        $this->assertStringContainsString('test for the vector operator c or r, in the TAns (firsttree-1).',
-            $q->validate_against_stackversion(context_system::instance()));
+        $this->assertStringContainsString(
+            'test for the vector operator c or r, in the TAns (firsttree-1).',
+            $q->validate_against_stackversion(context_system::instance())
+        );
 
         // The same node, with the answer string "c", is flagged by the field check.
         $nodes[0]->tans = '"c"';
         $q->prts['firsttree']->set_nodes($nodes);
-        $this->assertStringContainsString('test for the vector operator c or r, in the TAns (firsttree-1).',
-            $q->validate_against_stackversion(context_system::instance()));
+        $this->assertStringContainsString(
+            'test for the vector operator c or r, in the TAns (firsttree-1).',
+            $q->validate_against_stackversion(context_system::instance())
+        );
     }
 
     public function test_question_bad_stamp(): void {

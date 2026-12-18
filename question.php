@@ -1982,10 +1982,14 @@ class qtype_stack_question extends question_graded_automatically_with_countback
         // A PRT node which compares an operator with the answer c or r.
         foreach ($this->prts as $name => $prt) {
             foreach ($prt->get_nodes() as $key => $node) {
-                if (preg_match('/' . $nw . '(safe_)?op\s*\(/', $node->sans ?? '') &&
-                        preg_match('/^\s*[cr]\s*$/', $node->tans ?? '')) {
-                    $errors[] = stack_string('stackversionvectoralias',
-                        stack_string('tans') . ' (' . $name . '-' . ($key + 1) . ')');
+                if (
+                    preg_match('/' . $nw . '(safe_)?op\s*\(/', $node->sans ?? '') &&
+                    preg_match('/^\s*[cr]\s*$/', $node->tans ?? '')
+                ) {
+                    $errors[] = stack_string(
+                        'stackversionvectoralias',
+                        stack_string('tans') . ' (' . $name . '-' . ($key + 1) . ')'
+                    );
                 }
             }
         }

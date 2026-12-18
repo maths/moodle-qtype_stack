@@ -390,6 +390,7 @@ final class import_policy_test extends \qtype_stack_testcase {
     }
 
     /**
+     * Data provider for import as version tests
      * @return array
      */
     public static function import_as_version_cases(): array {

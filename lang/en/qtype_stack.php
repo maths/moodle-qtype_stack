@@ -114,6 +114,9 @@ $string['defaultmarkzeroifnoprts'] = 'The default mark must be 0 if this questio
 $string['defaultprtcorrectfeedback'] = 'Correct answer, well done.';
 $string['defaultprtincorrectfeedback'] = 'Incorrect answer.';
 $string['defaultprtpartiallycorrectfeedback'] = 'Your answer is partially correct.';
+$string['editorkeyboardhelp'] = 'Tab indents. To leave the editor, press Esc then Tab, or Esc then Shift+Tab. Ctrl+M switches Tab between indenting and moving to the next field.';
+$string['editortabmovesfocus'] = 'Tab now moves to the next field. Press Ctrl+M to make Tab indent again.';
+$string['editortabindents'] = 'Tab now indents.';
 $string['symbolicprtcorrectfeedback'] = '<span style="font-size: 1.5em; color:green;"><i class="fa fa-check"></i></span>';
 $string['symbolicprtincorrectfeedback'] = '<span style="font-size: 1.5em; color:red;"><i class="fa fa-times"></i></span>';
 $string['symbolicprtpartiallycorrectfeedback'] = '<span style="font-size: 1.5em; color:orange;"><i class="fa fa-adjust"></i></span>';

@@ -1536,9 +1536,11 @@ abstract class stack_input {
             }
         }
 
+        // The checks below need values from the CAS. If the CAS failed to return any data, the
+        // answer has already been made invalid with the CAS error (#2018).
         if (array_key_exists('floatnum', $additionalvars)) {
             $fn = $additionalvars['floatnum'];
-            if ($this->extraoptions['floatnum'] && $fn->get_value() == 'false') {
+            if ($this->extraoptions['floatnum'] && $fn->is_correctly_evaluated() && $fn->get_value() == 'false') {
                 $valid = false;
                 $errors[] = stack_string('numericalinputmustfloat');
             }
@@ -1603,7 +1605,7 @@ abstract class stack_input {
 
         if (array_key_exists('rationalnum', $additionalvars)) {
             $rn = $additionalvars['rationalnum'];
-            if ($this->extraoptions['rationalnum'] && $rn->get_value() == 'false') {
+            if ($this->extraoptions['rationalnum'] && $rn->is_correctly_evaluated() && $rn->get_value() == 'false') {
                 $valid = false;
                 $errors[] = stack_string('numericalinputmustrational');
             }
@@ -1612,7 +1614,7 @@ abstract class stack_input {
         if (array_key_exists('realnum', $additionalvars)) {
             $rn = $additionalvars['realnum'];
             // Only when valid so far: a variable has already been reported by "novars".
-            if ($valid && $this->extraoptions['realnum'] && $rn->get_value() !== 'true') {
+            if ($valid && $this->extraoptions['realnum'] && $rn->is_correctly_evaluated() && $rn->get_value() !== 'true') {
                 $valid = false;
                 $errors[] = stack_string('numericalinputmustreal');
             }
@@ -1620,7 +1622,7 @@ abstract class stack_input {
 
         if (array_key_exists('rationalized', $additionalvars)) {
             $rn = $additionalvars['rationalized'];
-            if ($this->extraoptions['rationalized'] && $rn->get_value() !== 'true') {
+            if ($this->extraoptions['rationalized'] && $rn->is_correctly_evaluated() && $rn->get_value() !== 'true') {
                 $valid = false;
                 $errors[] = stack_string('ATLowestTerms_not_rat', ['m0' => '\[ ' . $rn->get_display() . ' \]']);
             }

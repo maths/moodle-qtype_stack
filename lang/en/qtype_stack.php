@@ -436,7 +436,7 @@ This is a tag which is key for reporting purposes.  It is designed to record the
 $string['variantsselectionseed'] = 'Random group';
 $string['variantsselectionseed_help'] = 'Normally you can leave this box blank. If, however, you want two different questions in a quiz to use the same random seed, then type the same string in this box for the two questions (and deploy the same set of random seeds, if you are using deployed variants) and the random seeds for the two questions will be synchronised.';
 $string['verifyquestionandupdate'] = 'Verify the question text and update the form';
-$string['versionwarning'] = 'This will update the latest version of the question. If you wish your changes to be made in a new version of the question, please save the question in <a href="{$a->url}">the question edit form</a> before submitting this page.';
+$string['versionwarning'] = 'Submitting this form saves the changes as a new version of the question.';
 $string['youmustconfirm'] = 'You must confirm here.';
 $string['notsaved'] = '** QUESTION WAS NOT SAVED **';
 $string['mustconfirm'] = 'You have changes to confirm.';
@@ -589,7 +589,7 @@ $string['settingatlasupload_desc'] = 'Allows questions to be uploaded to the ATL
 $string['replacedollarscount'] = 'This category contains {$a} STACK questions.';
 $string['replacedollarsin'] = 'Fixed maths delimiters in field {$a}';
 $string['replacedollarsindex'] = 'Contexts with STACK questions';
-$string['replacedollarsindexintro'] = 'Clicking on any of the links will take you to a page where you can review the questions for old-style maths delimiters, and automatically fix them. If you have too many questions (thousands) in one context, the amount of output will probably overwhelm your web browser, in which case add a preview=0 parameter to the URL and try again.';
+$string['replacedollarsindexintro'] = 'Clicking any link opens a page where you can review questions for old-style maths delimiters and automatically fix them. Changes to a question definition are saved as a new version of that question. If you have too many questions (thousands) in one context, the amount of output may overwhelm your web browser; add a preview=0 parameter to the URL and try again.';
 $string['replacedollarsindextitle'] = 'Replace $s in question texts';
 $string['replacedollarsnoproblems'] = 'No problem delimiters found.';
 $string['replacedollarstitle'] = 'Replace $s in question texts in {$a}';
@@ -804,15 +804,15 @@ $string['equivmixedreasoning']  = 'When reasoning by equivalence either (i) rewr
 // Support scripts: CAS chat, healthcheck, etc.
 $string['all'] = 'All';
 $string['chat'] = 'Send to the CAS';
-$string['savechat'] = 'Save back to question';
+$string['savechat'] = 'Save as new question version';
 $string['savechatnew'] = 'Send to edit form';
 $string['savechatexp'] = 'This will take you to the question edit form. From there, you can save your changes as a new version of the question.';
-$string['savechatmsg'] = 'Question variables and general feedback saved back to the question.';
+$string['savechatmsg'] = 'Question variables and general feedback saved as a new version of the question.';
 $string['pslash'] = 'Protect slashes within Maxima string variables: ';
 $string['castext'] = 'CAS text';
 $string['chat_desc'] = 'The <a href="{$a->link}">CAS chat script</a> lets you test the connection to the CAS, and try out Maxima syntax.';
 $string['chatintro'] = 'This page enables CAS text to be evaluated directly. It is a simple script which is a useful minimal example, and a handy way to check if the CAS is working, and to test various inputs.  The first text box enables variables to be defined, the second is for the CAS text itself.';
-$string['chatintro2'] = ' \'Save back to question\' overwrites the question variables and general feedback of the latest version on the question. Clicking \'Send to question edit form\' does not save your changes directly. It will take you to the question edit form for the version of the question given at the top of this page. From there, you can save your changes as a new version of the question. Use \'Send to CAS\' immediately before \'Send to edit form\' to refresh which version you are dealing with.';
+$string['chatintro2'] = ' \'Save as new question version\' saves the question variables and general feedback as a new version of the question. Clicking \'Send to edit form\' does not save your changes directly. It takes you to the question edit form for the version shown at the top of this page; from there, you can save the changes as a new version. Use \'Send to the CAS\' immediately before \'Send to edit form\' to refresh the question version being edited.';
 $string['chattitle'] = 'Test the connection to the CAS';
 $string['clearedthecache'] = 'CAS cached has been cleared.';
 $string['clearingcachefiles'] = 'Clearing cached STACK plot files {$a->done}/{$a->total}';

@@ -65,6 +65,9 @@ class qtype_stack extends question_type {
      */
     protected $prtgraph = [];
 
+    /** @var bool Whether this request is importing a version created by save_question_as_new_version(). */
+    protected static bool $savingquestionasnewversion = false;
+
     // phpcs:ignore moodle.Commenting.MissingDocblock.Function
     public function save_question($question, $fromform) {
         global $DB;
@@ -133,7 +136,7 @@ class qtype_stack extends question_type {
         $throwexceptions = true;
         switch ($PAGE->pagetype) {
             case 'webservice-rest-server':
-                if (!$_REQUEST['wsfunction'] === 'qbank_gitsync_import_question') {
+                if (!$this->is_gitsync_import()) {
                     $result = null;
                     break;
                 }
@@ -567,42 +570,133 @@ class qtype_stack extends question_type {
             $params
         );
 
-        $prescribedmetadata = json_decode($initialprescribedmetadata);
-        $hasatlasid = is_object($prescribedmetadata) && !empty($prescribedmetadata->atlasId);
-        if (
-            in_array($PAGE->pagetype, ['question-type-stack', 'question-type-stack-questionxmledit']) &&
-            (empty($fromform->import_process) || !$hasatlasid)
-        ) {
-            // Preserve an Atlas ID supplied by an XML source such as ATLAS. If
-            // there is no Atlas ID, generate one as for an ordinary save.
-            $questiondata = question_bank::load_question_data($fromform->id);
-            $format = new qformat_xml();
-            $format->setQuestions([$questiondata]);
-            $coursecontext = $context->get_course_context(false);
-            $format->setCourse($coursecontext ? get_course($coursecontext->instanceid) : get_site());
-            $format->setCattofile(false);
-            $format->setContexttofile(false);
-            $atlasid = self::make_question_atlas_id($format->exportprocess(false));
+        $metadata = json_decode($initialprescribedmetadata);
+        $hasatlasid = is_object($metadata) && !empty($metadata->atlasId);
+        $iseditorsave = in_array(
+            $PAGE->pagetype,
+            ['question-type-stack', 'question-type-stack-questionxmledit']
+        );
+        if (!self::$savingquestionasnewversion) {
+            if ($this->is_gitsync_import() && !$hasatlasid) {
+                // Preserve GitSync's imported version so that its manifest continues
+                // to refer to it. A follow-up version holds the missing local Atlas metadata.
+                $this->save_question_as_new_version($fromform->id);
+            } else if ($iseditorsave || (!empty($fromform->import_process) && !$hasatlasid)) {
+                // Editor saves update the ID only when the question content changes.
+                // Moodle's ordinary import and import-as-version retain a supplied
+                // ID, generating one only when the imported question has none.
+                $questiondata = question_bank::load_question_data($fromform->id);
+                $this->update_question_atlas_id($questiondata);
+                $options->prescribedmetadata = $questiondata->options->prescribedmetadata;
 
-            $prescribedmetadata = $prescribedmetadata ?: new StdClass();
-            $prescribedmetadata->atlasIdHistory = !empty($prescribedmetadata->atlasIdHistory) ?
-                $prescribedmetadata->atlasIdHistory : [];
-            if (!empty($prescribedmetadata->atlasId)) {
-                $prescribedmetadata->atlasIdHistory[] = $prescribedmetadata->atlasId;
+                $DB->set_field(
+                    'qtype_stack_options',
+                    'prescribedmetadata',
+                    $options->prescribedmetadata,
+                    ['questionid' => $fromform->id]
+                );
+                $this->notify_question_edited($fromform->id);
             }
-            $prescribedmetadata->atlasId = $atlasid;
-
-            $options->prescribedmetadata = json_encode($prescribedmetadata, JSON_UNESCAPED_SLASHES);
-
-            $DB->set_field(
-                'qtype_stack_options',
-                'prescribedmetadata',
-                $options->prescribedmetadata,
-                ['questionid' => $fromform->id]
-            );
         }
 
         return $result;
+    }
+
+    /**
+     * Create a Moodle question version from changed question data.
+     *
+     * This is the supported path for changing a question outside Moodle's normal
+     * edit form. The callback receives the question data to modify. A new Atlas
+     * ID is generated and the previous one is retained in its history when the
+     * question content changes.
+     *
+     * @param int $questionid a question version id.
+     * @param callable|null $changequestiondata optional callback which receives the question data.
+     * @return int the id of the newly created question version.
+     */
+    public function save_question_as_new_version(int $questionid, ?callable $changequestiondata = null): int {
+        // Callers may hold an older version id. Always derive from the current
+        // version so that independent changes are not lost.
+        [, $questionid] = get_latest_question_version($questionid);
+        $questiondata = question_bank::load_question_data($questionid);
+        if ($changequestiondata) {
+            $changequestiondata($questiondata);
+        }
+        $this->update_question_atlas_id($questiondata);
+        $format = $this->get_question_version_xml_format($questiondata);
+        $format->setQuestions([$questiondata]);
+        $importfile = make_request_directory() . '/stack-question-version.xml';
+        file_put_contents($importfile, $format->exportprocess(false));
+
+        self::$savingquestionasnewversion = true;
+        try {
+            $question = question_bank::load_question($questionid);
+            $result = \qbank_importasversion\importer::import_file($format, $question, $importfile);
+            $error = is_object($result) ? ($result->error ?? '') : '';
+            if ($result === false || $error !== '') {
+                throw new stack_exception($error ?: 'Unable to create a new question version.');
+            }
+        } finally {
+            self::$savingquestionasnewversion = false;
+        }
+        return end($format->questionids);
+    }
+
+    /**
+     * Set up a Moodle XML formatter for one question version.
+     * @param stdClass $questiondata question data from question_bank::load_question_data.
+     * @return qformat_xml
+     */
+    protected function get_question_version_xml_format(stdClass $questiondata): qformat_xml {
+        $format = new qformat_xml();
+        $context = context::instance_by_id($questiondata->contextid);
+        $coursecontext = $context->get_course_context(false);
+        $format->setCourse($coursecontext ? get_course($coursecontext->instanceid) : get_site());
+        $format->setCattofile(false);
+        $format->setContexttofile(false);
+        $format->setContextfromfile(false);
+        // Version saves are internal imports, not interactive uploads. Do not emit import progress.
+        $format->displayprogress = false;
+        return $format;
+    }
+
+    /**
+     * Generate a new Atlas ID and retain the previous one in the history when
+     * the question content differs from that represented by its current ID.
+     * @param stdClass $questiondata question data to update.
+     * @return void
+     */
+    protected function update_question_atlas_id(stdClass $questiondata): void {
+        $format = $this->get_question_version_xml_format($questiondata);
+        $format->setQuestions([$questiondata]);
+        $xmlbytes = $format->exportprocess(false);
+        $atlasid = self::make_question_atlas_id($xmlbytes);
+        $metadata = json_decode($questiondata->options->prescribedmetadata) ?: new StdClass();
+        if (
+            !empty($metadata->atlasId) &&
+            (explode('-', $metadata->atlasId)[2] ?? null) === (explode('-', $atlasid)[2] ?? null)
+        ) {
+            return;
+        }
+
+        if (!isset($metadata->atlasIdHistory) || !is_array($metadata->atlasIdHistory)) {
+            $metadata->atlasIdHistory = [];
+        }
+        if (!empty($metadata->atlasId)) {
+            $metadata->atlasIdHistory[] = $metadata->atlasId;
+        }
+        $metadata->atlasId = $atlasid;
+        $questiondata->options->prescribedmetadata = json_encode($metadata, JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * Whether the current request is a GitSync question import.
+     * @return bool
+     */
+    protected function is_gitsync_import(): bool {
+        global $PAGE;
+        return $PAGE->pagetype === 'webservice-rest-server' &&
+            ($_REQUEST['wsfunction'] ?? '') === 'qbank_gitsync_import_question';
     }
 
     /**
@@ -612,7 +706,7 @@ class qtype_stack extends question_type {
      */
     public static function make_question_atlas_id(string $xmlbytes): string {
         $xmlbytes = preg_replace(
-            '~^[ \t]*<prescribedmetadata\b[^>]*>.*?</prescribedmetadata>[ \t]*\n?~ms',
+            '~^[ \t]*<prescribedmetadata\b[^>]*?(?:/>|>.*?</prescribedmetadata>)[ \t]*\n?~ms',
             '',
             $xmlbytes
         );
@@ -621,7 +715,7 @@ class qtype_stack extends question_type {
             '',
             $xmlbytes
         );
-
+        $xmlbytes = str_replace(["\r\n", "\r"], "\n", $xmlbytes);
         $timehex = str_pad(dechex((int) floor(microtime(true) * 1000)), 12, '0', STR_PAD_LEFT);
         $hashhex = bin2hex(substr(hash('sha1', $xmlbytes, true), 0, 6));
         $randhex = bin2hex(random_bytes(4));
@@ -1113,35 +1207,126 @@ class qtype_stack extends question_type {
     }
 
     /**
+     * Save one question test as a new question version.
+     *
+     * @param int $questionid a question version id.
+     * @param stack_question_test $qtest the test to save.
+     * @param int|null $testcase the test number to replace, or null to add a new test.
+     * @return int the id of the newly created question version.
+     */
+    public function save_question_test_as_new_version(
+        int $questionid,
+        stack_question_test $qtest,
+        ?int $testcase = null
+    ): int {
+        return $this->save_question_as_new_version(
+            $questionid,
+            function (stdClass $questiondata) use ($qtest, $testcase): void {
+                $testcases = $this->load_question_tests($questiondata->id);
+                if (!$testcase || !array_key_exists($testcase, $testcases)) {
+                    $testcase = 1;
+                    while (array_key_exists($testcase, $testcases)) {
+                        $testcase++;
+                    }
+                }
+                $qtest->testcase = $testcase;
+                $testcases[$testcase] = $qtest;
+                // The version import persists this through save_question_tests(),
+                // retaining save_question_test()'s data normalisation.
+                $questiondata->testcases = $testcases;
+            }
+        );
+    }
+
+    /**
+     * Delete one question test as a new question version.
+     *
+     * @param int $questionid a question version id.
+     * @param int $testcase the test number to delete.
+     * @return int the id of the newly created question version.
+     */
+    public function delete_question_test_as_new_version(int $questionid, int $testcase): int {
+        return $this->save_question_as_new_version(
+            $questionid,
+            function (stdClass $questiondata) use ($testcase): void {
+                $testcases = $this->load_question_tests($questiondata->id);
+                unset($testcases[$testcase]);
+                $questiondata->testcases = $testcases;
+            }
+        );
+    }
+
+    /**
+     * Save CAS chat changes as a new question version.
+     *
+     * @param int $questionid a question version id.
+     * @param string $generalfeedback the updated general feedback.
+     * @param string $questionvariables the updated question variables.
+     * @return int the id of the newly created question version.
+     */
+    public function save_cas_chat_as_new_version(
+        int $questionid,
+        string $generalfeedback,
+        string $questionvariables
+    ): int {
+        return $this->save_question_as_new_version(
+            $questionid,
+            function (stdClass $questiondata) use ($generalfeedback, $questionvariables): void {
+                $questiondata->generalfeedback = $generalfeedback;
+                $questiondata->options->questionvariables = $questionvariables;
+            }
+        );
+    }
+
+    /**
+     * Save a set of deployed variants as one new question version.
+     *
+     * @param int $questionid a question version id.
+     * @param array $deployedseeds the seeds to deploy.
+     * @return int the id of the newly created question version.
+     */
+    public function set_deployed_variants(int $questionid, array $deployedseeds): int {
+        return $this->save_question_as_new_version(
+            $questionid,
+            function (stdClass $questiondata) use ($deployedseeds): void {
+                $questiondata->deployedseeds = array_values($deployedseeds);
+            }
+        );
+    }
+
+    /**
      * Deploy a variant of a question.
      * @param int $questionid the question id.
      * @param int $seed the seed to deploy.
+     * @return int the id of the newly created question version.
      */
-    public function deploy_variant($questionid, $seed) {
-        global $DB;
-
-        $record = new stdClass();
-        $record->questionid = $questionid;
-        $record->seed = $seed;
-        $DB->insert_record('qtype_stack_deployed_seeds', $record);
-
-        $this->notify_question_edited($questionid);
+    public function deploy_variant(int $questionid, int $seed): int {
+        return $this->save_question_as_new_version(
+            $questionid,
+            function (stdClass $questiondata) use ($seed): void {
+                $questiondata->deployedseeds[] = $seed;
+            }
+        );
     }
 
     /**
      * Un-deploy a variant of a question.
      * @param int $questionid the question id.
      * @param int $seed the seed to un-deploy.
+     * @return int the id of the newly created question version.
      */
-    public function undeploy_variant($questionid, $seed) {
-        global $DB;
-
-        $DB->delete_records(
-            'qtype_stack_deployed_seeds',
-            ['questionid' => $questionid, 'seed' => $seed]
+    public function undeploy_variant(int $questionid, int $seed): int {
+        return $this->save_question_as_new_version(
+            $questionid,
+            function (stdClass $questiondata) use ($seed): void {
+                $questiondata->deployedseeds = array_values(array_filter(
+                    $questiondata->deployedseeds,
+                    function ($deployedseed) use ($seed): bool {
+                        return $deployedseed != $seed;
+                    }
+                ));
+            }
         );
-
-        $this->notify_question_edited($questionid);
     }
 
     /**
@@ -1151,80 +1336,8 @@ class qtype_stack extends question_type {
      * @param string $from the input to rename.
      * @param string $to the new name to give it.
      */
-    public function rename_input($questionid, $from, $to) {
-        global $DB;
-        $transaction = $DB->start_delegated_transaction();
-
-        // Place-holders in the question text.
-        $questiontext = $DB->get_field('question', 'questiontext', ['id' => $questionid]);
-        $questiontext = str_replace(
-            ["[[input:{$from}]]", "[[validation:{$from}]]"],
-            ["[[input:{$to}]]", "[[validation:{$to}]]"],
-            $questiontext
-        );
-        $DB->set_field('question', 'questiontext', $questiontext, ['id' => $questionid]);
-
-        // Input names in question test data.
-        $DB->set_field(
-            'qtype_stack_qtest_inputs',
-            'inputname',
-            $to,
-            ['questionid' => $questionid, 'inputname' => $from]
-        );
-
-        // The input itself.
-        $DB->set_field(
-            'qtype_stack_inputs',
-            'name',
-            $to,
-            ['questionid' => $questionid, 'name' => $from]
-        );
-
-        $regex = '~\b' . preg_quote($from, '~') . '\b~';
-        // Where the input name appears in expressions in PRTs.
-        $prts = $DB->get_records(
-            'qtype_stack_prts',
-            ['questionid' => $questionid],
-            'id, feedbackvariables'
-        );
-        foreach ($prts as $prt) {
-            $prt->feedbackvariables = preg_replace($regex, $to, $prt->feedbackvariables, -1, $changes);
-            if ($changes) {
-                $DB->update_record('qtype_stack_prts', $prt);
-            }
-        }
-
-        // Where the input name appears in expressions in PRT node.
-        $nodes = $DB->get_records(
-            'qtype_stack_prt_nodes',
-            ['questionid' => $questionid],
-            'id, sans, tans, testoptions, truefeedback, falsefeedback'
-        );
-        foreach ($nodes as $node) {
-            $changes = false;
-            $node->sans = preg_replace($regex, $to, $node->sans, -1, $count);
-            $changes = $changes || $count;
-            $node->tans = preg_replace($regex, $to, $node->tans, -1, $count);
-            $changes = $changes || $count;
-            $node->testoptions = preg_replace($regex, $to, $node->testoptions, -1, $count);
-            $changes = $changes || $count;
-            $node->truefeedback = preg_replace($regex, $to, $node->truefeedback, -1, $count);
-            $changes = $changes || $count;
-            $node->falsefeedback = preg_replace($regex, $to, $node->falsefeedback, -1, $count);
-            $changes = $changes || $count;
-            if ($changes) {
-                $DB->update_record('qtype_stack_prt_nodes', $node);
-            }
-        }
-
-        // If someone plays with input names we need to clear compiledcache.
-        $sql = 'UPDATE {qtype_stack_options} SET compiledcache = ? WHERE questionid = ?';
-        $params[] = '{}';
-        $params[] = $questionid;
-        $DB->execute($sql, $params);
-
-        $transaction->allow_commit();
-        $this->notify_question_edited($questionid);
+    public function rename_input($questionid, $from, $to): int {
+        return $this->tidy_question_as_new_version($questionid, [$from => $to], [], []);
     }
 
     /**
@@ -1234,119 +1347,8 @@ class qtype_stack extends question_type {
      * @param string $from the PRT to rename.
      * @param string $to the new name to give it.
      */
-    public function rename_prt($questionid, $from, $to) {
-        global $DB;
-        $transaction = $DB->start_delegated_transaction();
-
-        // Place-holders in the question text.
-        $questiontext = $DB->get_field('question', 'questiontext', ['id' => $questionid]);
-        $questiontext = str_replace("[[feedback:{$from}]]", "[[feedback:{$to}]]", $questiontext);
-        $DB->set_field('question', 'questiontext', $questiontext, ['id' => $questionid]);
-
-        // Place-holders in the specific feedback.
-        $specificfeedback = $DB->get_field(
-            'qtype_stack_options',
-            'specificfeedback',
-            ['questionid' => $questionid]
-        );
-        $specificfeedback = str_replace("[[feedback:{$from}]]", "[[feedback:{$to}]]", $specificfeedback);
-        $DB->set_field(
-            'qtype_stack_options',
-            'specificfeedback',
-            $specificfeedback,
-            ['questionid' => $questionid]
-        );
-
-        // The PRT name in node answer notes if defaults are being used.
-        // To do this we need to extract all nodes corresponding to the old PRT name along with their notes.
-        // This must come before the PRT name is updated in test, node and PRT data.
-        $select = 'questionid = ? AND prtname = ?';
-        $selectparams[] = $questionid;
-        $selectparams[] = $from;
-        $currentnodenames = $DB->get_fieldset_select('qtype_stack_prt_nodes', 'nodename', $select, $selectparams);
-        $trueanswernotes = $DB->get_fieldset_select('qtype_stack_prt_nodes', 'trueanswernote', $select, $selectparams);
-        $falseanswernotes = $DB->get_fieldset_select('qtype_stack_prt_nodes', 'falseanswernote', $select, $selectparams);
-        // Then loop through {nodename: trueanswernote} to update true answer notes.
-        foreach (array_combine($currentnodenames, $trueanswernotes) as $nodename => $trueanswernote) {
-            // Rename the note in the node if default used.
-            $DB->set_field(
-                'qtype_stack_prt_nodes',
-                'trueanswernote',
-                $to . '-' . (intval($nodename) + 1) . '-T',
-                [
-                    'questionid' => $questionid,
-                    'prtname' => $from,
-                    'trueanswernote' => $from . '-' . (intval($nodename) + 1) . '-T',
-                ]
-            );
-            // Rename the note in any tests containing the note if default is used.
-            $DB->set_field(
-                'qtype_stack_qtest_expected',
-                'expectedanswernote',
-                $to . '-' . (intval($nodename) + 1) . '-T',
-                [
-                    'questionid' => $questionid,
-                    'prtname' => $from,
-                    'expectedanswernote' => $from . '-' . (intval($nodename) + 1) . '-T',
-                ]
-            );
-        }
-        // Do the same for false answer notes.
-        foreach (array_combine($currentnodenames, $falseanswernotes) as $nodename => $falseanswernote) {
-            $DB->set_field(
-                'qtype_stack_prt_nodes',
-                'falseanswernote',
-                $to . '-' . (intval($nodename) + 1) . '-F',
-                [
-                    'questionid' => $questionid,
-                    'prtname' => $from,
-                    'falseanswernote' => $from . '-' . (intval($nodename) + 1) . '-F',
-                ]
-            );
-            $DB->set_field(
-                'qtype_stack_qtest_expected',
-                'expectedanswernote',
-                $to . '-' . (intval($nodename) + 1) . '-F',
-                [
-                    'questionid' => $questionid,
-                    'prtname' => $from,
-                    'expectedanswernote' => $from . '-' . (intval($nodename) + 1) . '-F',
-                ]
-            );
-        }
-
-        // PRT names in question test data.
-        $DB->set_field(
-            'qtype_stack_qtest_expected',
-            'prtname',
-            $to,
-            ['questionid' => $questionid, 'prtname' => $from]
-        );
-
-        // The PRT name in its nodes.
-        $DB->set_field(
-            'qtype_stack_prt_nodes',
-            'prtname',
-            $to,
-            ['questionid' => $questionid, 'prtname' => $from]
-        );
-
-        // The PRT itself.
-        $DB->set_field(
-            'qtype_stack_prts',
-            'name',
-            $to,
-            ['questionid' => $questionid, 'name' => $from]
-        );
-
-        // If someone plays with PRT names we need to clear compiledcache.
-        $sql = 'UPDATE {qtype_stack_options} SET compiledcache = ? WHERE questionid = ?';
-        $params[] = '{}';
-        $params[] = $questionid;
-        $DB->execute($sql, $params);
-
-        $transaction->allow_commit();
-        $this->notify_question_edited($questionid);
+    public function rename_prt($questionid, $from, $to): int {
+        return $this->tidy_question_as_new_version($questionid, [], [], [$from => $to]);
     }
 
     /**
@@ -1357,76 +1359,125 @@ class qtype_stack extends question_type {
      * @param string $from the input to rename.
      * @param string $to the new name to give it.
      */
-    public function rename_prt_node($questionid, $prtname, $from, $to) {
-        global $DB;
-        $transaction = $DB->start_delegated_transaction();
+    public function rename_prt_node($questionid, $prtname, $from, $to): int {
+        return $this->tidy_question_as_new_version($questionid, [], [$prtname => [$from => $to]], []);
+    }
 
-        // True answer note if default answer note is used.
-        $DB->set_field(
-            'qtype_stack_prt_nodes',
-            'trueanswernote',
-            $prtname . '-' . (intval($to) + 1) . '-T',
-            [
-                    'questionid' => $questionid,
-                    'prtname' => $prtname,
-                    'nodename' => $from,
-                    'trueanswernote' => $prtname . '-' . (intval($from) + 1) . '-T',
-            ]
+    /**
+     * Apply all renames from the tidy-question page as one new question version.
+     *
+     * @param int $questionid a question version id.
+     * @param array $inputrenames input name => new input name.
+     * @param array $noderenames PRT name => (node name => new node name).
+     * @param array $prtrenames PRT name => new PRT name.
+     * @return int the id of the newly created question version.
+     */
+    public function tidy_question_as_new_version(
+        int $questionid,
+        array $inputrenames,
+        array $noderenames,
+        array $prtrenames
+    ): int {
+        $changed = false;
+        foreach ($inputrenames as $from => $to) {
+            $changed = $changed || (string) $from !== (string) $to;
+        }
+        foreach ($noderenames as $renames) {
+            foreach ($renames as $from => $to) {
+                $changed = $changed || (string) $from !== (string) $to;
+            }
+        }
+        foreach ($prtrenames as $from => $to) {
+            $changed = $changed || (string) $from !== (string) $to;
+        }
+        if (!$changed) {
+            [, $latestquestionid] = get_latest_question_version($questionid);
+            return $latestquestionid;
+        }
+
+        return $this->save_question_as_new_version(
+            $questionid,
+            function (stdClass $questiondata) use ($inputrenames, $noderenames, $prtrenames): void {
+                $safeinputrenames = stack_utils::decompose_rename_operation($inputrenames);
+                $replaceinputnames = static function (string $text) use ($safeinputrenames): string {
+                    foreach ($safeinputrenames as $from => $to) {
+                        $text = preg_replace(
+                            '~\b' . preg_quote($from, '~') . '\b~',
+                            $to,
+                            $text
+                        );
+                    }
+                    return $text;
+                };
+
+                $inputplaceholders = [];
+                foreach ($inputrenames as $from => $to) {
+                    $inputplaceholders["[[input:{$from}]]"] = "[[input:{$to}]]";
+                    $inputplaceholders["[[validation:{$from}]]"] = "[[validation:{$to}]]";
+                }
+                $questiondata->questiontext = strtr($questiondata->questiontext, $inputplaceholders);
+
+                foreach ($questiondata->inputs as $input) {
+                    $input->name = $inputrenames[$input->name] ?? $input->name;
+                }
+
+                $allprtrenames = [];
+                foreach ($questiondata->prts as $prt) {
+                    $allprtrenames[$prt->name] = $prtrenames[$prt->name] ?? $prt->name;
+                }
+                $prtplaceholders = [];
+                foreach ($allprtrenames as $from => $to) {
+                    $prtplaceholders["[[feedback:{$from}]]"] = "[[feedback:{$to}]]";
+                }
+                $questiondata->questiontext = strtr($questiondata->questiontext, $prtplaceholders);
+                $questiondata->options->specificfeedback = strtr(
+                    $questiondata->options->specificfeedback,
+                    $prtplaceholders
+                );
+
+                $notesubs = [];
+                foreach ($questiondata->prts as $prt) {
+                    $oldprtname = $prt->name;
+                    $newprtname = $allprtrenames[$oldprtname];
+                    $thisnoderenames = $noderenames[$oldprtname] ?? [];
+                    $notesubs[$oldprtname] = [];
+                    $prt->feedbackvariables = $replaceinputnames($prt->feedbackvariables);
+                    $prt->firstnodename = $thisnoderenames[$prt->firstnodename] ?? $prt->firstnodename;
+                    foreach ($prt->nodes as $node) {
+                        $oldnodename = $node->nodename;
+                        $newnodename = $thisnoderenames[$oldnodename] ?? $oldnodename;
+                        $oldnote = $oldprtname . '-' . (intval($oldnodename) + 1);
+                        $newnote = $newprtname . '-' . (intval($newnodename) + 1);
+                        $notesubs[$oldprtname][$oldnote . '-T'] = $newnote . '-T';
+                        $notesubs[$oldprtname][$oldnote . '-F'] = $newnote . '-F';
+                        if ($node->trueanswernote === $oldnote . '-T') {
+                            $node->trueanswernote = $newnote . '-T';
+                        }
+                        if ($node->falseanswernote === $oldnote . '-F') {
+                            $node->falseanswernote = $newnote . '-F';
+                        }
+                        $node->nodename = $newnodename;
+                        $node->truenextnode = $thisnoderenames[$node->truenextnode] ?? $node->truenextnode;
+                        $node->falsenextnode = $thisnoderenames[$node->falsenextnode] ?? $node->falsenextnode;
+                        foreach (['sans', 'tans', 'testoptions', 'truefeedback', 'falsefeedback'] as $field) {
+                            $node->{$field} = $replaceinputnames($node->{$field});
+                        }
+                    }
+                    $prt->name = $newprtname;
+                }
+
+                $testcases = $this->load_question_tests($questiondata->id);
+                foreach ($testcases as $testcase) {
+                    $renamedinputs = [];
+                    foreach ($testcase->inputs as $inputname => $value) {
+                        $renamedinputs[$inputrenames[$inputname] ?? $inputname] = $value;
+                    }
+                    $testcase->inputs = $renamedinputs;
+                    $testcase->update_expected_testcase($allprtrenames, $notesubs);
+                }
+                $questiondata->testcases = $testcases;
+            }
         );
-
-        // False answer note if default answer note is used.
-        $DB->set_field(
-            'qtype_stack_prt_nodes',
-            'falseanswernote',
-            $prtname . '-' . (intval($to) + 1) . '-F',
-            [
-                    'questionid' => $questionid,
-                    'prtname' => $prtname,
-                    'nodename' => $from,
-                    'falseanswernote' => $prtname . '-' . (intval($from) + 1) . '-F',
-            ]
-        );
-
-        // The PRT node itself.
-        $DB->set_field(
-            'qtype_stack_prt_nodes',
-            'nodename',
-            $to,
-            ['questionid' => $questionid, 'prtname' => $prtname, 'nodename' => $from]
-        );
-
-        // True next node links.
-        $DB->set_field(
-            'qtype_stack_prt_nodes',
-            'truenextnode',
-            $to,
-            ['questionid' => $questionid, 'prtname' => $prtname, 'truenextnode' => $from]
-        );
-
-        // False next node links.
-        $DB->set_field(
-            'qtype_stack_prt_nodes',
-            'falsenextnode',
-            $to,
-            ['questionid' => $questionid, 'prtname' => $prtname, 'falsenextnode' => $from]
-        );
-
-        // PRT first node link.
-        $DB->set_field(
-            'qtype_stack_prts',
-            'firstnodename',
-            $to,
-            ['questionid' => $questionid, 'name' => $prtname, 'firstnodename' => $from]
-        );
-
-        // If someone plays with PRT node names we need to clear compiledcache.
-        $sql = 'UPDATE {qtype_stack_options} SET compiledcache = ? WHERE questionid = ?';
-        $params[] = '{}';
-        $params[] = $questionid;
-        $DB->execute($sql, $params);
-
-        $transaction->allow_commit();
-        $this->notify_question_edited($questionid);
     }
 
     /**

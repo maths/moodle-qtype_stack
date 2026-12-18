@@ -184,7 +184,7 @@ Feature: Test input of correct answers on various inputs.
 
   Scenario: Test checkbox - no body latex
 
-    When I am on the "Checkbox (no body LaTeX)" "core_question > preview" page logged in as teacher
+    When I am on the "Checkbox (no body LaTeX)" "qtype_stack > latest preview" page logged in as teacher
     And I set the following fields to these values:
       | How questions behave | Adaptive          |
     And I press "id_saverestart"
@@ -202,7 +202,7 @@ Feature: Test input of correct answers on various inputs.
 
   Scenario: Test checkbox - plots in options
 
-    When I am on the "Checkbox (plots in options)" "core_question > preview" page logged in as teacher
+    When I am on the "Checkbox (plots in options)" "qtype_stack > latest preview" page logged in as teacher
     And I set the following fields to these values:
       | How questions behave | Adaptive          |
     And I press "id_saverestart"
@@ -233,7 +233,7 @@ Feature: Test input of correct answers on various inputs.
 
   Scenario: Dropdown (shuffle)
 
-    When I am on the "Dropdown (shuffle)" "core_question > preview" page logged in as teacher
+    When I am on the "Dropdown (shuffle)" "qtype_stack > latest preview" page logged in as teacher
     And I set the following fields to these values:
       | How questions behave |  Adaptive |
     And I press "id_saverestart"

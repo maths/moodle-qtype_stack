@@ -92,20 +92,11 @@ if ($form->is_cancelled()) {
 } else if ($data = $form->get_data()) {
     $qtype = question_bank::get_qtype('stack');
 
-    $transaction = $DB->start_delegated_transaction();
-
     // Rename the inputs.
     $inputrenames = [];
     foreach ($question->inputs as $inputname => $notused) {
         $inputrenames[$inputname] = $data->{'inputname_' . $inputname};
     }
-    foreach (stack_utils::decompose_rename_operation($inputrenames) as $from => $to) {
-        $qtype->rename_input($question->id, $from, $to);
-    }
-
-    // Rename inputs before getting the test cases.  These test cases need the _new_ input names.
-    // Get the test cases before renaming the question parts.
-    $testscases = $qtype->load_question_tests($question->id);
 
     // Rename the PRT nodes.
     $noderenames = [];
@@ -114,9 +105,6 @@ if ($form->is_cancelled()) {
         foreach ($prt->get_nodes_summary() as $nodekey => $notused) {
             $noderenames[$oldprtname][$nodekey] = $data->{'nodename_' . $oldprtname . '_' . $nodekey} - 1;
         }
-        foreach (stack_utils::decompose_rename_operation($noderenames[$oldprtname]) as $from => $to) {
-            $qtype->rename_prt_node($question->id, $oldprtname, $from, $to);
-        }
     }
 
     // Rename the PRTs. Much easier to do this after the nodes.
@@ -124,33 +112,13 @@ if ($form->is_cancelled()) {
     foreach ($question->prts as $prtname => $notused) {
         $prtrenames[$prtname] = $data->{'prtname_' . $prtname};
     }
-    foreach (stack_utils::decompose_rename_operation($prtrenames) as $from => $to) {
-        $qtype->rename_prt($question->id, $from, $to);
-    }
-
-    // Create all default answer note expectation _change_ mappings over the whole question.
-    $notesubs = [];
-    foreach ($prtrenames as $oldprtname => $newprtname) {
-        $newnotes = [];
-        foreach ($noderenames[$oldprtname] as $oldnode => $newnode) {
-            if ($oldprtname != $newprtname || $oldnode != $newnode) {
-                $on = $oldprtname . '-' . (intval($oldnode) + 1);
-                $nn = $newprtname . '-' . (intval($newnode) + 1);
-                $newnotes[$on . '-T'] = $nn . '-T';
-                $newnotes[$on . '-F'] = $nn . '-F';
-            }
-        }
-        $notesubs[$oldprtname] = $newnotes;
-    }
-
-    // Update all expected answer notes in the question tests.
-    foreach ($testscases as $number => $testcase) {
-        $testcase->update_expected_testcase($prtrenames, $notesubs);
-        $qtype->save_question_test($question->id, $testcase, $number);
-    }
-
-    // Done.
-    $transaction->allow_commit();
+    $questionid = $qtype->tidy_question_as_new_version(
+        $question->id,
+        $inputrenames,
+        $noderenames,
+        $prtrenames
+    );
+    $returnurl = $qtype->get_question_test_url(question_bank::load_question($questionid));
     redirect($returnurl);
 }
 

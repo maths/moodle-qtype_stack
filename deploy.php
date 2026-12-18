@@ -58,19 +58,16 @@ require_login();
 $numforprogressbar = 10;
 
 /**
- * Run tests on a given seed and stop deployment if a test fails.
- * Stop deployment if we have a question runtime error.
+ * Run tests on a given seed and report whether they passed.
  * @param mixed $question
  * @param mixed $seed
  * @param mixed $context
- * @param mixed $nexturl
- * @param mixed $numberdeployed Number of variants deployed so far/
- * @return void
+ * @return bool whether all tests passed.
  */
-function testseed($question, $seed, $context, $nexturl, $numberdeployed) {
+function testseed($question, $seed, $context) {
     $deployhalt = optional_param('deployhalt', null, PARAM_TEXT);
     if (!isset($deployhalt)) {
-        return;
+        return true;
     }
     $testscases = question_bank::get_qtype('stack')->load_question_tests($question->id);
     // Exectue the tests.
@@ -78,19 +75,34 @@ function testseed($question, $seed, $context, $nexturl, $numberdeployed) {
     foreach ($testscases as $key => $testcase) {
         $testresults[$key] = $testcase->test_question($question->id, $seed, $context);
         if (!$testresults[$key]->passed()) {
-            $nexturl->param('seed', $seed);
-            $nexturl->param('deployfeedback', stack_string('deploymanysuccess', ['no' => $numberdeployed]));
-            $nexturl->param('deployfeedbackerr', stack_string('stackInstall_testsuite_fail'));
-            redirect($nexturl);
+            return false;
         }
     }
+    return true;
+}
+
+/**
+ * Redirect after a deployment test failure.
+ *
+ * @param moodle_url $nexturl
+ * @param int $seed the seed whose tests failed.
+ * @param int $numberdeployed number of variants deployed before the failure.
+ * @return void
+ */
+function deploy_test_failure(moodle_url $nexturl, $seed, $numberdeployed) {
+    $nexturl->param('seed', $seed);
+    $nexturl->param('deployfeedback', stack_string('deploymanysuccess', ['no' => $numberdeployed]));
+    $nexturl->param('deployfeedbackerr', stack_string('stackInstall_testsuite_fail'));
+    redirect($nexturl);
 }
 
 // Process deploy if applicable.
 $deploy = optional_param('deploy', null, PARAM_INT);
 $deploybtn = optional_param('deploysinglebtn', null, PARAM_TEXT);
 if (!is_null($deploy) && $deploybtn) {
-    testseed($question, $deploy, $context, $nexturl, 0);
+    if (!testseed($question, $deploy, $context)) {
+        deploy_test_failure($nexturl, $deploy, 0);
+    }
     $question->deploy_variant($deploy);
     $nexturl->param('seed', $deploy);
     redirect($nexturl);
@@ -108,11 +120,15 @@ if (!is_null($undeploy)) {
 // Process undeploy selected if applicable.
 $undeployselected = optional_param('deleteselectedbtn', null, PARAM_TEXT);
 if (!is_null($undeployselected)) {
+    $remainingseeds = [];
     foreach ($question->deployedseeds as $deployedseed) {
         $selected = optional_param("selectvariant-{$deployedseed}", null, PARAM_TEXT);
-        if (isset($selected)) {
-            $question->undeploy_variant($deployedseed);
+        if (!isset($selected)) {
+            $remainingseeds[] = $deployedseed;
         }
+    }
+    if ($remainingseeds !== $question->deployedseeds) {
+        question_bank::get_qtype('stack')->set_deployed_variants($questionid, $remainingseeds);
     }
     $nexturl->param('seed', $seed);
     redirect($nexturl);
@@ -121,10 +137,9 @@ if (!is_null($undeployselected)) {
 // Process undeployall if applicable.
 $undeploy = optional_param('undeployall', null, PARAM_INT);
 if (!is_null($undeploy) && $question->deployedseeds) {
-    foreach ($question->deployedseeds as $seed) {
-        $question->undeploy_variant($seed);
-    }
-    $nexturl->param('seed', $seed);
+    $lastdeployedseed = end($question->deployedseeds);
+    question_bank::get_qtype('stack')->set_deployed_variants($questionid, []);
+    $nexturl->param('seed', $lastdeployedseed);
     redirect($nexturl);
 }
 $listbtn = optional_param('deployfromlistbtn', null, PARAM_TEXT);
@@ -190,20 +205,21 @@ if (
         redirect($nexturl);
     }
 
+    $existingseeds = $question->deployedseeds;
+
     // If deploying a list and user has selected to delete existing variants,
-    // undeploy all existing variants not on the list.
+    // replace the deployed variants with the list. Otherwise add new entries
+    // to the existing variants.
     $deleteexisting = optional_param('deleteexisting', null, PARAM_TEXT);
     if ($deleteexisting && $listbtn) {
-        foreach ($question->deployedseeds as $seed) {
-            if (!in_array($seed, $newseeds)) {
-                $question->undeploy_variant($seed);
-            }
-        }
+        $targetseeds = $newseeds;
+    } else {
+        $targetseeds = array_merge($existingseeds, array_diff($newseeds, $existingseeds));
     }
 
     // Deploy all new variants.
     $numberdeployed = 0;
-    $newseeds = array_diff($newseeds, $question->deployedseeds);
+    $newseeds = array_values(array_diff($targetseeds, $existingseeds));
     $deployhalt = optional_param('deployhalt', null, PARAM_TEXT);
     $newcount = count($newseeds);
 
@@ -218,8 +234,18 @@ if (
     }
 
     foreach ($newseeds as $seed) {
-        testseed($question, $seed, $context, $nexturl, $numberdeployed);
-        $question->deploy_variant($seed);
+        if (!testseed($question, $seed, $context)) {
+            if ($deleteexisting && $listbtn) {
+                // Retain only the requested seeds before the failing seed.
+                $deployedseeds = array_slice($targetseeds, 0, array_search($seed, $targetseeds));
+            } else {
+                $deployedseeds = array_merge($existingseeds, array_slice($newseeds, 0, $numberdeployed));
+            }
+            if ($deployedseeds !== $existingseeds) {
+                question_bank::get_qtype('stack')->set_deployed_variants($questionid, $deployedseeds);
+            }
+            deploy_test_failure($nexturl, $seed, $numberdeployed);
+        }
         $numberdeployed++;
         if ($newcount >= $numforprogressbar && isset($deployhalt)) {
             $a['done'] += 1;
@@ -228,6 +254,9 @@ if (
                 $pbar->update($a['done'], $a['total'], get_string('deployedprogress', 'qtype_stack', $a));
             }
         }
+    }
+    if ($targetseeds !== $existingseeds) {
+        question_bank::get_qtype('stack')->set_deployed_variants($questionid, $targetseeds);
     }
     $nexturl->param('deployfeedback', stack_string('deploymanysuccess', ['no' => $numberdeployed]));
     redirect($nexturl);
@@ -259,6 +288,8 @@ if (!is_null($deploy) && $manybtn) {
     $numberdeployed = 0;
     $errmessage = [];
     $allok = true;
+    $existingseeds = $question->deployedseeds;
+    $newseeds = [];
 
     // Output something if we need a progress bar.
     if ($deploy >= $numforprogressbar) {
@@ -289,7 +320,7 @@ if (!is_null($deploy) && $manybtn) {
             continue;
         }
 
-        foreach ($question->deployedseeds as $key => $deployedseed) {
+        foreach (array_merge($existingseeds, $newseeds) as $deployedseed) {
             $qn = question_bank::load_question($questionid);
             $qn->seed = (int) $deployedseed;
             $cn = $qn->get_context();
@@ -311,10 +342,17 @@ if (!is_null($deploy) && $manybtn) {
             // Exectue the tests.
             $testresults = [];
             $allpassed = true;
-            testseed($question, $seed, $context, $nexturl, $numberdeployed);
+            if (!testseed($question, $seed, $context)) {
+                if ($newseeds) {
+                    question_bank::get_qtype('stack')->set_deployed_variants(
+                        $questionid,
+                        array_merge($existingseeds, $newseeds)
+                    );
+                }
+                deploy_test_failure($nexturl, $seed, $numberdeployed);
+            }
 
-            // Actually deploy the question.
-            $question->deploy_variant($seed);
+            $newseeds[] = $seed;
             $numberdeployed++;
             flush();
         }
@@ -325,6 +363,13 @@ if (!is_null($deploy) && $manybtn) {
                 $pbar->update($a['done'], $a['total'], get_string('deployedprogress', 'qtype_stack', $a));
             }
         }
+    }
+
+    if ($newseeds) {
+        question_bank::get_qtype('stack')->set_deployed_variants(
+            $questionid,
+            array_merge($existingseeds, $newseeds)
+        );
     }
 
     // If we quit the while loop early we should set progress to 100%.

@@ -73,6 +73,6 @@ class qtype_stack_generator extends component_generator_base {
                 )
             );
         }
-        question_bank::get_qtype('stack')->save_question_test($question->id, $qtest);
+        question_bank::get_qtype('stack')->save_question_test_as_new_version($question->id, $qtest);
     }
 }

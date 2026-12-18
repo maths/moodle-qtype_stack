@@ -98,7 +98,7 @@ Feature: Create, preview, test, tidy and edit STACK questions
     Then I should see "All tests passed!"
 
     # Edit the question, verify the form field contents, then change some.
-    When I am on the "Test STACK question" "core_question > edit" page
+    When I am on the "Test STACK question" "qtype_stack > latest edit" page
     Then the following fields match these values:
       | Question name        | Test STACK question                                                         |
       | Question variables   | p : (x-1)^3;                                                                |
@@ -192,7 +192,7 @@ Feature: Create, preview, test, tidy and edit STACK questions
     Then I should see "All tests passed!"
 
     # Edit the question, verify the form field contents, then change some.
-    When I am on the "Test STACK question" "core_question > edit" page
+    When I am on the "Test STACK question" "qtype_stack > latest edit" page
     Then the following fields match these values:
       | Question name        | Test STACK question                                                         |
       | Question variables   | p : (x-1)^3;                                                                |
@@ -246,7 +246,7 @@ Feature: Create, preview, test, tidy and edit STACK questions
     And the following "qtype_stack > Question tests" exist:
       | question         | ans1 | PotResTree_1 score | PotResTree_1 penalty | PotResTree_1 note |
       | Question to edit | ta+C | 1                  | 0                    | PotResTree_1-1-T  |
-    When I am on the "Question to edit" "core_question > edit" page logged in as "teacher"
+    When I am on the "Question to edit" "qtype_stack > latest edit" page logged in as "teacher"
     And I set the field "Question name" to "Edited question"
     And I press "id_submitbutton"
     And I choose "STACK question dashboard" action for "Edited question" in the question bank

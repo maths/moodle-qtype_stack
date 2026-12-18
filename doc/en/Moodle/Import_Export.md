@@ -62,4 +62,6 @@ You will need to update all your existing questions which include CAS calculatio
 
 Then choose the link "The fix maths delimiters script".
 
+When the script fixes a question definition, it saves the result as a new Moodle question version. Existing attempts continue to use their original version.
+
 To import STACK 2 questions you will need to [install](../Installation/index.md) the `qformat_stack` importer.  When you import choose "STACK2.0 format" rather than Moodle XML.

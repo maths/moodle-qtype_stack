@@ -168,7 +168,7 @@ if ($mform->is_cancelled()) {
             $result->get_answernotes_testcase()
         ));
     }
-    question_bank::get_qtype('stack')->save_question_test($questionid, $qtest, $testcase);
+    question_bank::get_qtype('stack')->save_question_test_as_new_version($questionid, $qtest, $testcase);
     redirect($backurl);
 } else if ($data = $mform->get_data()) {
     // Process form submission.
@@ -194,7 +194,7 @@ if ($mform->is_cancelled()) {
             ['prt' => $prtname, 'len' => strlen($data->{$prtname . 'answernote'})]
         );
     }
-    question_bank::get_qtype('stack')->save_question_test($questionid, $qtest, $testcase);
+    question_bank::get_qtype('stack')->save_question_test_as_new_version($questionid, $qtest, $testcase);
     if (empty($errors)) {
         redirect($backurl);
     }

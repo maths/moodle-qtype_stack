@@ -80,6 +80,43 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $this->assertEquals($this->qtype->name(), 'stack');
     }
 
+    public function test_atlas_id_hash_ignores_self_closing_prescribedmetadata(): void {
+        $emptyxml = '<quiz>
+  <!-- question: 123  -->
+  <question type="stack">
+    <name><text>Test</text></name>
+    <prescribedmetadata/>
+  </question>
+</quiz>';
+        $metadataxml = '<quiz>
+  <!-- question: 456  -->
+  <question type="stack">
+    <name><text>Test</text></name>
+    <prescribedmetadata>{"atlasId":"ATLAS-ORIGINAL"}</prescribedmetadata>
+  </question>
+</quiz>';
+
+        $emptyid = qtype_stack::make_question_atlas_id($emptyxml);
+        $metadataid = qtype_stack::make_question_atlas_id($metadataxml);
+
+        $this->assertSame(explode('-', $emptyid)[2], explode('-', $metadataid)[2]);
+    }
+
+    public function test_atlas_id_hash_ignores_line_endings(): void {
+        $lfxml = '<quiz>
+  <question type="stack">
+    <questiontext format="html"><text>First line
+Second line</text></questiontext>
+  </question>
+</quiz>';
+        $crlfxml = str_replace("\n", "\r\n", $lfxml);
+
+        $lfid = qtype_stack::make_question_atlas_id($lfxml);
+        $crlfid = qtype_stack::make_question_atlas_id($crlfxml);
+
+        $this->assertSame(explode('-', $lfid)[2], explode('-', $crlfid)[2]);
+    }
+
     public function test_prescribedmetadata_is_created_for_new_question(): void {
         global $DB;
 
@@ -118,7 +155,6 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $updatedquestion = $this->save_question_with_prescribedmetadata(
             $category->id,
             '',
-            false,
             question_bank::load_question_data($question->id)
         );
 
@@ -130,49 +166,46 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $this->assertSame(['ATLAS-PREVIOUS', $originalatlasid], $prescribedmetadata->atlasIdHistory);
     }
 
-    public function test_prescribedmetadata_is_preserved_for_import_with_atlas_id(): void {
+    public function test_prescribedmetadata_is_not_updated_for_unchanged_question(): void {
         global $DB;
 
         $this->setAdminUser();
         $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
         $category = $generator->create_question_category();
-        $prescribedmetadata = '{"atlasId":"ATLAS-NRW-123","source":"NRW"}';
-
-        $question = $this->save_question_with_prescribedmetadata($category->id, $prescribedmetadata, true);
-
-        $this->assertSame(
-            $prescribedmetadata,
+        $question = $this->save_question_with_prescribedmetadata($category->id, '');
+        $originalmetadata = json_decode(
             $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $question->id])
         );
-    }
-
-    public function test_prescribedmetadata_is_created_for_import_without_atlas_id(): void {
-        global $DB;
-
-        $this->setAdminUser();
-        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
-        $category = $generator->create_question_category();
-
-        $question = $this->save_question_with_prescribedmetadata($category->id, '', true);
-
-        $prescribedmetadata = json_decode(
-            $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $question->id])
+        $originalmetadata->atlasIdHistory = ['ATLAS-PREVIOUS'];
+        $DB->set_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            json_encode($originalmetadata),
+            ['questionid' => $question->id]
         );
-        $this->assertMatchesRegularExpression('/^ATLAS-/', $prescribedmetadata->atlasId);
-        $this->assertSame([], $prescribedmetadata->atlasIdHistory);
+
+        $updatedquestion = $this->save_question_with_prescribedmetadata(
+            $category->id,
+            '',
+            question_bank::load_question_data($question->id)
+        );
+
+        $updatedmetadata = json_decode(
+            $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $updatedquestion->id])
+        );
+        $this->assertSame($originalmetadata->atlasId, $updatedmetadata->atlasId);
+        $this->assertSame($originalmetadata->atlasIdHistory, $updatedmetadata->atlasIdHistory);
     }
 
     /**
      * Save a complete STACK form fixture through the question type save path.
      *
      * @param int $categoryid Category in which to save the question.
-     * @param string $prescribedmetadata Metadata supplied by the form or import.
-     * @param bool $import Whether to mark the form as an XML import.
+     * @param string $prescribedmetadata Metadata supplied by the form.
      */
     private function save_question_with_prescribedmetadata(
         int $categoryid,
         string $prescribedmetadata,
-        bool $import = false,
         ?object $question = null
     ): object {
         global $PAGE;
@@ -180,9 +213,6 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $form = (new \qtype_stack_test_helper())->get_stack_question_form_data_test1();
         $form->category = (string) $categoryid;
         $form->prescribedmetadata = $prescribedmetadata;
-        if ($import) {
-            $form->import_process = true;
-        }
         if ($question === null) {
             $question = (object) [
                 'qtype' => 'stack',
@@ -192,6 +222,383 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $PAGE->set_context(context_system::instance());
         $PAGE->set_pagetype('question-type-stack');
         return $this->qtype->save_question($question, $form);
+    }
+
+    public function test_deployed_variants_are_saved_as_new_question_versions(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $this->save_question_with_prescribedmetadata($category->id, '');
+        $questionbankentryid = $DB->get_field(
+            'question_versions',
+            'questionbankentryid',
+            ['questionid' => $question->id]
+        );
+        $initialversion = (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $question->id]
+        );
+        $initialversioncount = $DB->count_records(
+            'question_versions',
+            ['questionbankentryid' => $questionbankentryid]
+        );
+        $initialatlasid = json_decode($DB->get_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            ['questionid' => $question->id]
+        ))->atlasId;
+
+        $deployedquestionid = $this->qtype->deploy_variant($question->id, 1234);
+        $this->assertSame($initialversion + 1, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $deployedquestionid]
+        ));
+        $this->assertSame(['1234'], question_bank::load_question($deployedquestionid)->deployedseeds);
+        $deployedmetadata = json_decode($DB->get_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            ['questionid' => $deployedquestionid]
+        ));
+        $this->assertNotSame($initialatlasid, $deployedmetadata->atlasId);
+        $this->assertSame([$initialatlasid], $deployedmetadata->atlasIdHistory);
+
+        $updatedquestionid = $this->qtype->set_deployed_variants(
+            $deployedquestionid,
+            [1234, 5678, 9012]
+        );
+        $this->assertSame($initialversion + 2, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $updatedquestionid]
+        ));
+        $this->assertSame(['1234', '5678', '9012'], question_bank::load_question($updatedquestionid)->deployedseeds);
+        $updatedmetadata = json_decode($DB->get_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            ['questionid' => $updatedquestionid]
+        ));
+        $this->assertNotSame($deployedmetadata->atlasId, $updatedmetadata->atlasId);
+        $this->assertSame(
+            [$initialatlasid, $deployedmetadata->atlasId],
+            $updatedmetadata->atlasIdHistory
+        );
+
+        $remainingquestionid = $this->qtype->set_deployed_variants($updatedquestionid, [1234]);
+        $this->assertSame($initialversion + 3, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $remainingquestionid]
+        ));
+        $this->assertSame(['1234'], question_bank::load_question($remainingquestionid)->deployedseeds);
+        $remainingmetadata = json_decode($DB->get_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            ['questionid' => $remainingquestionid]
+        ));
+        $this->assertNotSame($updatedmetadata->atlasId, $remainingmetadata->atlasId);
+        $this->assertSame(
+            [$initialatlasid, $deployedmetadata->atlasId, $updatedmetadata->atlasId],
+            $remainingmetadata->atlasIdHistory
+        );
+
+        $undeployedquestionid = $this->qtype->undeploy_variant($remainingquestionid, 1234);
+        $this->assertSame($initialversion + 4, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $undeployedquestionid]
+        ));
+        $this->assertSame([], question_bank::load_question($undeployedquestionid)->deployedseeds);
+        $undeployedmetadata = json_decode($DB->get_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            ['questionid' => $undeployedquestionid]
+        ));
+        $this->assertNotSame($remainingmetadata->atlasId, $undeployedmetadata->atlasId);
+        $this->assertSame(
+            [
+                $initialatlasid,
+                $deployedmetadata->atlasId,
+                $updatedmetadata->atlasId,
+                $remainingmetadata->atlasId,
+            ],
+            $undeployedmetadata->atlasIdHistory
+        );
+        $this->assertCount(
+            $initialversioncount + 4,
+            $DB->get_records('question_versions', ['questionbankentryid' => $questionbankentryid])
+        );
+    }
+
+    public function test_question_tests_are_saved_as_new_question_versions(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $this->save_question_with_prescribedmetadata($category->id, '');
+        $questionbankentryid = $DB->get_field(
+            'question_versions',
+            'questionbankentryid',
+            ['questionid' => $question->id]
+        );
+        $initialversion = (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $question->id]
+        );
+
+        $addedquestionid = $this->qtype->save_question_test_as_new_version(
+            $question->id,
+            new stack_question_test('Original test', ['ans1' => 'x'])
+        );
+        $this->assertSame($initialversion + 1, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $addedquestionid]
+        ));
+        $testcases = $this->qtype->load_question_tests($addedquestionid);
+        $this->assertSame('Original test', $testcases[1]->description);
+        $this->assertSame(['ans1' => 'x'], $testcases[1]->inputs);
+
+        $updatedquestionid = $this->qtype->save_question_test_as_new_version(
+            $addedquestionid,
+            new stack_question_test('Updated test', ['ans1' => 'x^2']),
+            1
+        );
+        $this->assertSame($initialversion + 2, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $updatedquestionid]
+        ));
+        $testcases = $this->qtype->load_question_tests($updatedquestionid);
+        $this->assertSame('Updated test', $testcases[1]->description);
+        $this->assertSame(['ans1' => 'x^2'], $testcases[1]->inputs);
+
+        $deletedquestionid = $this->qtype->delete_question_test_as_new_version($updatedquestionid, 1);
+        $this->assertSame($initialversion + 3, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $deletedquestionid]
+        ));
+        $this->assertSame([], $this->qtype->load_question_tests($deletedquestionid));
+        $this->assertCount(
+            4,
+            $DB->get_records('question_versions', ['questionbankentryid' => $questionbankentryid])
+        );
+    }
+
+    public function test_cas_chat_changes_are_saved_as_a_new_question_version(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $this->save_question_with_prescribedmetadata($category->id, '');
+        $initialversion = (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $question->id]
+        );
+
+        $updatedquestionid = $this->qtype->save_cas_chat_as_new_version(
+            $question->id,
+            'Updated general feedback.',
+            'x: 2;'
+        );
+
+        $this->assertSame($initialversion + 1, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $updatedquestionid]
+        ));
+        $updatedquestiondata = question_bank::load_question_data($updatedquestionid);
+        $this->assertSame('Updated general feedback.', $updatedquestiondata->generalfeedback);
+        $this->assertSame('x: 2;', $updatedquestiondata->options->questionvariables);
+    }
+
+    public function test_tidy_question_changes_are_saved_as_a_new_question_version(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $this->save_question_with_prescribedmetadata($category->id, '');
+        $initialversion = (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $question->id]
+        );
+
+        $updatedquestionid = $this->qtype->tidy_question_as_new_version(
+            $question->id,
+            ['ans1' => 'response'],
+            ['PotResTree_1' => ['0' => '1']],
+            ['PotResTree_1' => 'answerprt']
+        );
+
+        $this->assertSame($initialversion + 1, (int) $DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $updatedquestionid]
+        ));
+        $updatedquestiondata = question_bank::load_question_data($updatedquestionid);
+        $this->assertStringContainsString('[[input:response]]', $updatedquestiondata->questiontext);
+        $inputs = $updatedquestiondata->inputs;
+        $prts = $updatedquestiondata->prts;
+        $input = reset($inputs);
+        $prt = reset($prts);
+        $nodes = $prt->nodes;
+        $node = reset($nodes);
+        $this->assertSame('response', $input->name);
+        $this->assertSame('answerprt', $prt->name);
+        $this->assertEquals('1', $node->nodename);
+    }
+
+    public function test_tidy_question_circular_renames_preserve_references(): void {
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $generator->create_question('stack', 'test3', ['category' => $category->id]);
+        $questionid = $this->qtype->save_question_as_new_version(
+            $question->id,
+            function (stdClass $questiondata): void {
+                $questiondata->options->specificfeedback = '[[feedback:odd]] / [[feedback:even]]';
+
+                $node = $questiondata->prts['odd']->nodes['0'];
+                $node->sans = 'ans1';
+                $node->tans = 'ans2';
+                $node->testoptions = 'ans1';
+                $node->truefeedback = 'ans1';
+                $node->falsefeedback = 'ans2';
+
+                $nodes = $questiondata->prts['oddeven']->nodes;
+                $nodes['0']->trueanswernote = 'oddeven-1-T';
+                $nodes['0']->falseanswernote = 'oddeven-1-F';
+                $nodes['1']->trueanswernote = 'oddeven-2-T';
+                $nodes['1']->falseanswernote = 'oddeven-2-F';
+            }
+        );
+
+        $testcase = new stack_question_test('', ['ans1' => 'x^3', 'ans2' => 'x^4']);
+        $testcase->add_expected_result('odd', new stack_potentialresponse_tree_state(
+            1,
+            true,
+            1,
+            0,
+            '',
+            ['odd-1-T']
+        ));
+        $testcase->add_expected_result('oddeven', new stack_potentialresponse_tree_state(
+            1,
+            true,
+            1,
+            0,
+            '',
+            ['oddeven-1-T']
+        ));
+        $this->qtype->save_question_test($questionid, $testcase);
+
+        $initialquestiondata = question_bank::load_question_data($questionid);
+        $this->assertSame('x^3', $initialquestiondata->inputs['ans1']->tans);
+        $this->assertSame('x^4', $initialquestiondata->inputs['ans2']->tans);
+        $this->assertMatchesRegularExpression(
+            '~f_1\\(x\\)=\\$ \\[\\[input:ans1\\]\\]\\.\\s*\\[\\[validation:ans1\\]\\].*?\\[\\[feedback:odd\\]\\]~s',
+            $initialquestiondata->questiontext
+        );
+        $this->assertMatchesRegularExpression(
+            '~f_2\\(x\\)=\\$ \\[\\[input:ans2\\]\\]\\.\\s*\\[\\[validation:ans2\\]\\].*?\\[\\[feedback:even\\]\\]~s',
+            $initialquestiondata->questiontext
+        );
+        $this->assertSame('[[feedback:odd]] / [[feedback:even]]', $initialquestiondata->options->specificfeedback);
+        $this->assertStringContainsString(
+            'sa:subst(x=-x,ans1)+ans1',
+            $initialquestiondata->prts['odd']->feedbackvariables
+        );
+        $this->assertStringContainsString(
+            'sa:subst(x=-x,ans2)-ans2',
+            $initialquestiondata->prts['even']->feedbackvariables
+        );
+        $initialnode = $initialquestiondata->prts['odd']->nodes['0'];
+        $this->assertSame('ans1', $initialnode->sans);
+        $this->assertSame('ans2', $initialnode->tans);
+        $this->assertSame('ans1', $initialnode->testoptions);
+        $this->assertSame('ans1', $initialnode->truefeedback);
+        $this->assertSame('ans2', $initialnode->falsefeedback);
+
+        $initialoddeven = $initialquestiondata->prts['oddeven'];
+        $this->assertSame('0', (string) $initialoddeven->firstnodename);
+        $this->assertSame('=', $initialoddeven->nodes['0']->falsescoremode);
+        $this->assertSame('+', $initialoddeven->nodes['1']->falsescoremode);
+        $this->assertSame('1', (string) $initialoddeven->nodes['0']->truenextnode);
+        $this->assertSame('1', (string) $initialoddeven->nodes['0']->falsenextnode);
+        $this->assertSame('oddeven-1-T', $initialoddeven->nodes['0']->trueanswernote);
+        $this->assertSame('oddeven-1-F', $initialoddeven->nodes['0']->falseanswernote);
+        $this->assertSame('oddeven-2-T', $initialoddeven->nodes['1']->trueanswernote);
+        $this->assertSame('oddeven-2-F', $initialoddeven->nodes['1']->falseanswernote);
+
+        $initialtestcases = $this->qtype->load_question_tests($questionid);
+        $this->assertSame(['ans1' => 'x^3', 'ans2' => 'x^4'], $initialtestcases[1]->inputs);
+        $this->assertArrayHasKey('odd', $initialtestcases[1]->expectedresults);
+        $this->assertSame(['odd-1-T'], $initialtestcases[1]->expectedresults['odd']->answernotes);
+        $this->assertArrayHasKey('oddeven', $initialtestcases[1]->expectedresults);
+        $this->assertSame(['oddeven-1-T'], $initialtestcases[1]->expectedresults['oddeven']->answernotes);
+
+        $updatedquestionid = $this->qtype->tidy_question_as_new_version(
+            $questionid,
+            ['ans1' => 'ans2', 'ans2' => 'ans1'],
+            ['oddeven' => ['0' => '1', '1' => '0']],
+            ['odd' => 'even', 'even' => 'odd']
+        );
+
+        $updatedquestiondata = question_bank::load_question_data($updatedquestionid);
+        $this->assertSame('x^4', $updatedquestiondata->inputs['ans1']->tans);
+        $this->assertSame('x^3', $updatedquestiondata->inputs['ans2']->tans);
+        $this->assertMatchesRegularExpression(
+            '~f_1\\(x\\)=\\$ \\[\\[input:ans2\\]\\]\\.\\s*\\[\\[validation:ans2\\]\\].*?\\[\\[feedback:even\\]\\]~s',
+            $updatedquestiondata->questiontext
+        );
+        $this->assertMatchesRegularExpression(
+            '~f_2\\(x\\)=\\$ \\[\\[input:ans1\\]\\]\\.\\s*\\[\\[validation:ans1\\]\\].*?\\[\\[feedback:odd\\]\\]~s',
+            $updatedquestiondata->questiontext
+        );
+        $this->assertSame('[[feedback:even]] / [[feedback:odd]]', $updatedquestiondata->options->specificfeedback);
+
+        $this->assertStringContainsString(
+            'sa:subst(x=-x,ans1)-ans1',
+            $updatedquestiondata->prts['odd']->feedbackvariables
+        );
+        $this->assertStringContainsString(
+            'sa:subst(x=-x,ans2)+ans2',
+            $updatedquestiondata->prts['even']->feedbackvariables
+        );
+        $updatednode = $updatedquestiondata->prts['even']->nodes['0'];
+        $this->assertSame('ans2', $updatednode->sans);
+        $this->assertSame('ans1', $updatednode->tans);
+        $this->assertSame('ans2', $updatednode->testoptions);
+        $this->assertSame('ans2', $updatednode->truefeedback);
+        $this->assertSame('ans1', $updatednode->falsefeedback);
+
+        $oddeven = $updatedquestiondata->prts['oddeven'];
+        $this->assertSame('1', (string) $oddeven->firstnodename);
+        $this->assertSame('+', $oddeven->nodes['0']->falsescoremode);
+        $this->assertSame('=', $oddeven->nodes['1']->falsescoremode);
+        $this->assertSame('0', (string) $oddeven->nodes['1']->truenextnode);
+        $this->assertSame('0', (string) $oddeven->nodes['1']->falsenextnode);
+        $this->assertSame('oddeven-1-T', $oddeven->nodes['0']->trueanswernote);
+        $this->assertSame('oddeven-1-F', $oddeven->nodes['0']->falseanswernote);
+        $this->assertSame('oddeven-2-T', $oddeven->nodes['1']->trueanswernote);
+        $this->assertSame('oddeven-2-F', $oddeven->nodes['1']->falseanswernote);
+
+        $testcases = $this->qtype->load_question_tests($updatedquestionid);
+        $this->assertSame(['ans1' => 'x^4', 'ans2' => 'x^3'], $testcases[1]->inputs);
+        $this->assertArrayHasKey('even', $testcases[1]->expectedresults);
+        $this->assertSame(['even-1-T'], $testcases[1]->expectedresults['even']->answernotes);
+        $this->assertArrayHasKey('oddeven', $testcases[1]->expectedresults);
+        $this->assertSame(['oddeven-2-T'], $testcases[1]->expectedresults['oddeven']->answernotes);
     }
 
     public function test_get_possible_responses_test0(): void {

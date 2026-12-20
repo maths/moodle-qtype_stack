@@ -155,3 +155,17 @@ validate_la_poly(ex, vars, mode) := block([ret],
 
 validate_poly(ex, vars) := validate_la_poly(ex, vars, "real");
 validate_poly_c(ex, vars) := validate_la_poly(ex, vars, "complex");
+
+/* A linear combination of the symbols vars, which stand for vectors: number coefficients, */
+/* no constant term, and no products, powers or quotients of the symbols.                  */
+validate_la_lincomb(ex, vars, mode) := block([ret, sx],
+  ret: validate_la_vars(ex, vars, mode),
+  if not(is(ret = "")) then return(ret),
+  sx: ev(expand(ex), simp),
+  if not(polynomialp(sx, vars)) or not(is(ev(expand(subst(map(lambda([v], v = 2*v), vars), sx) - 2*sx), simp) = 0)) then
+    return(sconcat("Enter a combination of ", stack_disp_comma_separate(vars), " with numbers as coefficients, and no other terms.")),
+  "");
+
+validate_lincomb(ex, vars) := validate_la_lincomb(ex, vars, "real");
+validate_lincomb_c(ex, vars) := validate_la_lincomb(ex, vars, "complex");
+

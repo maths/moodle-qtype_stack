@@ -391,7 +391,8 @@
             "description": "`lin_indp` and `subspace_equivp` used Maxima's `rank`, which does not recognise equal surds written differently, such as `sqrt(6)` and `sqrt(2)*sqrt(3)`: `lin_indp([[1,sqrt(2)],[sqrt(3),sqrt(6)]])` was true.",
             "workaround": "Use `rank(radcan(M))` on the matrix of columns, or accept only rational entries.",
             "issue": 2024,
-            "version": "dev"},
+            "version": "dev"
+        },
         {
             "id": "parsons-input-without-block",
             "type": "feature",

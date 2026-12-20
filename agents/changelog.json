@@ -386,6 +386,14 @@
             "version": "dev"
         },
         {
+            "id": "linear-combination-validator",
+            "type": "feature",
+            "description": "The contributed validators include `validate_lincomb(ex, vars)` and `validate_lincomb_c(ex, vars)`, which accept only a linear combination of the symbols in `vars` (vectors such as v, w or e1, e2) with number coefficients, and reject a constant term or a product or power of the symbols before marking.",
+            "workaround": "Write the validator in the question variables.",
+            "issue": 2026,
+            "version": "dev"
+        },
+        {
             "id": "rank-unsimplified-surds",
             "type": "fix",
             "description": "`lin_indp` and `subspace_equivp` used Maxima's `rank`, which does not recognise equal surds written differently, such as `sqrt(6)` and `sqrt(2)*sqrt(3)`: `lin_indp([[1,sqrt(2)],[sqrt(3),sqrt(6)]])` was true.",

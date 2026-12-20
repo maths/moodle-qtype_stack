@@ -29,6 +29,24 @@ educational suitability.
 A question without tests is not finished: they are the only evidence that it
 marks as intended, and the only check after each change.
 
+Each response goes through three separate jobs, in order. Keep each in its own
+place (see `doc/en/Authoring/Feedback.md`):
+
+1. **Validation**, by the input: is the entry an answer of the expected kind?
+   An invalid entry is sent back with a message, never reaches a PRT, and costs
+   no penalty. Checks of form typically belong here ("Choose and configure inputs"),
+   unless form is the purpose of the question in which case it belongs in assessment.
+2. **Assessment**, by each PRT's score (and the penalty): how much credit does a
+   valid answer earn?
+3. **Feedback**, by each PRT's text: what does the student need to read to
+   improve?
+
+A PRT also records an **answer note**, the route it took, which the teacher
+uses to report on a whole cohort. STACK's documentation calls the three PRT
+outcomes summative, formative and evaluative. One node sets a score and gives
+feedback, but decide the two separately: a node can give feedback and add
+nothing to the score.
+
 ### Write the question as Moodle XML
 
 STACK questions are imported and exported as Moodle XML. Moodle's importer

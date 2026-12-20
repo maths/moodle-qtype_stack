@@ -400,6 +400,14 @@
             "workaround": "",
             "issue": 2019,
             "version": "dev"
+        },
+        {
+            "id": "exact-sign",
+            "type": "feature",
+            "description": "`exact_sign(ex)` returns the sign (`1`, `0` or `-1`) of a real number built from rational numbers and square roots, including nested ones, using rational arithmetic only. It returns `false` for anything else, such as a variable, a complex number, a cube root or `%pi`. Maxima's `is(x > 0)` and `signum` decide the sign of an irrational number with a bigfloat, and can be wrong when it is zero or very close to zero.",
+            "workaround": "Define the function in the question variables.",
+            "issue": 2027,
+            "version": "dev"
         }
     ]
 }

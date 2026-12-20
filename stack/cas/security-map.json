@@ -2707,6 +2707,9 @@
     "exp": {
         "function": "s"
     },
+    "exact_sign": {
+        "function": "t"
+    },
     "expand": {
         "function": "s"
     },

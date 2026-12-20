@@ -521,7 +521,8 @@ integral or "find \(F\) with \(F(0)=3\)": use `AlgEquiv` there.
   property exactly (substitute the answer back), or accept only rational
   entries so that every comparison is between rationals. Note that
   `is(x > 0)` on an irrational constant is decided numerically too: `sign`
-  falls back to a bigfloat. Keep the numerical tests for questions that ask
+  falls back to a bigfloat. For rational numbers and square roots use STACK's 
+  function `is(exact_sign(x)=1)`. Keep the numerical tests for questions that ask
   for an approximation.
 - `AlgEquiv` treats `98.9` and `989/10` as equal, but more importantly it
   treats `1/3` and `0.333` as different: students often use floats as

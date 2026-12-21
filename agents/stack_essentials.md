@@ -125,6 +125,31 @@ different `<testcase>` number: Moodle's importer stores tests by number
 repeated number the next free one, with a warning; earlier versions silently
 replace the earlier test.
 
+**The question's name.** Keep it plain and meaningful to a human: plain words
+that say what the student does. Where the question belongs to a quiz, start
+the name with its position, so that names sort in the order of the quiz; pad
+numbers with zeros (`P02`, not `P2`), or `P10` sorts before `P2`. Make sure a
+file name can be made from the name: tools that keep questions as files, such
+as the gitsync plugin (`qbank_gitsync`), name each exported file after its
+question.
+- Use ASCII letters, digits, spaces, `-`, `_`, `.`, `(` and `)`. Avoid
+  `/ \ : * ? " ' < > | % $ ! &` and backticks, and never use HTML, LaTeX or
+  other Unicode symbols: write "R3" and "A squared", not "ℝ³" or `\(A^2\)`.
+- Make it unique in its category, and different from every other name by more
+  than punctuation.
+- Keep it under about 100 characters.
+
+Why simple names matter: gitsync (`classes/cli_helper.php`, `BAD_CHARACTERS`)
+replaces each run of `/ \ ? % ' * : | " < > $ ! & .`, backticks, spaces and
+tabs with `-`. It cuts the name at 230 bytes, and adds `_2`, `_3`, … when two
+names give the same file name. So "Drag/drop: proof" and "Drag drop proof" both
+become `Drag-drop-proof`, and which of the two gets `_2` depends on the order
+of export: the file names, and each file's history in git, can change from one
+export to the next. A dot is harmless as long as no two names differ only by
+it ("Section 5.5" becomes `Section-5-5`). A cut at a byte count can also split
+a multi-byte character. Names are how people find a question in the question
+bank too.
+
 **Text fields and plain fields.** These fields wrap their content in `<text>`:
 `name`, `questiontext`, `generalfeedback`, `stackversion`, `questionvariables`,
 `specificfeedback`, `questionnote`, `questiondescription`, `prtcorrect`,

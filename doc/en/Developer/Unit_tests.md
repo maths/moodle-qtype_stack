@@ -33,7 +33,7 @@ Other options for the platform are `linux` and `linux-optimised`.
        the version specified in MAXIMAVERSION.  Some unit tests are version
        dependent.  Do not use default.  */
     define('QTYPE_STACK_TEST_CONFIG_MAXIMAVERSION',   '5.42.0');
-    define('QTYPE_STACK_TEST_CONFIG_MAXIMACOMMAND',   'maxima --use-version=5.42.0');
+    define('QTYPE_STACK_TEST_CONFIG_MAXIMACOMMAND',   'timeout --kill-after=30s 30s maxima --use-version=5.42.0');
     define('QTYPE_STACK_TEST_CONFIG_MAXIMACOMMANDOPT',   '');
     define('QTYPE_STACK_TEST_CONFIG_MAXIMACOMMANDSERVER',   'http://pool.home:8080/MaximaPool/MaximaPool');
     define('QTYPE_STACK_TEST_CONFIG_CASTIMEOUT',      '20');

@@ -242,7 +242,11 @@ evaluated for each variant.
 - **Simplification.** Values are simplified according to `<questionsimplify>`,
   or the PRT's `<autosimplify>` in PRT feedback. To show an expression
   unsimplified in a simplified question, write `{@ev(1+1, simp=false)@}`, which
-  gives `1+1`.
+  gives `1+1`. With simplification off, `{@ev(..., simp)@}` simplifies the
+  whole expression inside the braces, not only the argument of `ev`. To show
+  working, or many expressions unsimplified, end the
+  question variables with `simp:false` ("Showing expressions unsimplified",
+  under "Randomise with STACK's functions").
 - **Surds print as fractional powers.** Under simplification Maxima writes
   `sqrt(8)` and `2*sqrt(2)` as `2^(3/2)`, and the page shows \(2^{3/2}\). The
   option "Surd for square root" (`sqrtdispflag`) rescues only the exponent
@@ -255,7 +259,22 @@ evaluated for each variant.
 - **Order of terms.** Maxima prints a sum in several variables in reverse
   alphabetical order: `-2*x+3*y-3*z` is shown as \(-3z+3y-2x\). Call
   `ordergreat(x, y, z)` once, near the top of the question variables, naming
-  every variable the question displays.
+  every variable the question displays. Only one call counts, and its
+  arguments are literal names, not variables (`doc/en/CAS/Simplification.md`).
+  This also keeps a randomised sum in the order written: after
+  `ordergreat(z3, z4, z5)`, `{@z3+b*z4+c*z5@}` shows \(z_3-z_4+2z_5\) when
+  `b: -1` and `c: 2`, and \(z_3+2z_4\) when `b: 2` and `c: 0`. Do not turn
+  simplification off to keep the order: with `simp:false` the same sum shows
+  \(z_3+1\cdot z_4-1\cdot z_5\) when `b: 1` and `c: -1`, and keeps
+  \(0\cdot z_5\).
+- **Insert a randomised expression whole.** Never write a value straight
+  before a symbol, or straight after a sign, in the text. With `b: -3`,
+  `\(x^2+{@b@}x\)` shows \(x^2+-3x\); with `b: 1` or `b: 0` it shows \(1x\) or
+  \(0x\). Write the whole expression in the CAS instead, `{@x^2+b*x+c@}`, or
+  define it in the question variables: simplification removes zero terms and
+  coefficients of 1, and the display writes \(x^2-3x\). Add its variables to
+  `ordergreat` if their order matters. This applies to the question text,
+  the feedback and the worked solution alike.
 - **Variables.** Every CASText field can use the question variables. PRT node
   feedback can also use the PRT's feedback variables, and so the student's
   answer. The specific feedback, general feedback and question note cannot use
@@ -723,7 +742,9 @@ runs whenever the variant is generated, and can time out.
 
 **Assert what the variant needs.** `s_assert(ex, v)` is a runtime error unless
 `is(ex = v)`. Put it at the end of the question variables to state what every
-variant must satisfy, for example `s_assert(is(b^2 - 4*a*c > 0), true)`. A
+variant must satisfy, for example `s_assert(is(b^2 - 4*a*c > 0), true)`. If
+the question variables end with `simp:false`, wrap an equality test,
+`s_assert(ev(is(a = b), simp), true)` ("Showing expressions unsimplified"). A
 variant that breaks the assertion fails all its tests, and STACK will not
 deploy it.
 
@@ -731,6 +752,44 @@ deploy it.
 variables are not simplified either: `rand(6)+1` stays `1+1` and displays so,
 and `L[rand(3)+1]` is a runtime error because the index is not an integer.
 Use `rand(L)`, or simplify the arithmetic explicitly, `ev(rand(6)+1, simp)`.
+
+**Showing expressions unsimplified.** To show working, or any expression
+exactly as it was built, compute with simplification on and make `simp:false`
+the last line of the question variables, rather than setting
+`<questionsimplify>` to 0 (`doc/en/AbInitio/Authoring_quick_start_8.md`).
+Every CASText field then shows expressions as built, and the display still
+writes a negative value as subtraction: with `b: -5`, `{@3+b@}` shows
+\(3-5\). For example (`doc/en/CAS/Matrix.md`, "Showing working"):
+
+    A: matrix([1,2],[4,5]);
+    B: matrix([1,-1],[1,2]);
+    simp:false;
+    C: zip_with_matrix("+", A, B);  /* shows entries 1+1, 2-1, 4+1, 5+2 */
+    D: ev(C, simp);                 /* shows entries 2, 1, 5, 7 */
+
+After the `simp:false` line:
+
+- Nothing is simplified, so compute the teacher's answers and every value the
+  question grades with before it, or wrap each in `ev(..., simp)`.
+- `=`, `#` and `member` compare the unsimplified forms, not values:
+  `is(1+1=2)`, `is(0*t=0)` and `member(1+1, [2])` are `false`. Inequalities
+  and `equal` evaluate, so `is(b^2-4*a*c>0)` still works. Wrap an equality
+  test, `ev(is(...), simp)`, or make it before the line; this includes
+  `s_assert`. The same holds in validators and test inputs, which always run
+  with `simp:false`.
+- `makelist` fails, with an error such as "the fourth argument minus the third
+  one must evaluate to a number". Write `ev(makelist(k, k, 1, n), simp)`.
+- In the question variables `ev(..., simp)` simplifies only its argument:
+  with `c: 1`, `z3+ev(c*z4, simp)` shows \(z_3+z_4\). Inside `{@...@}` it
+  simplifies the whole expression: `{@ev(1+1, simp)+(2+3)@}` shows \(7\),
+  and `{@z3+ev(3*z4, simp)@}` shows \(3z_4+z_3\). Build a partly simplified
+  expression in the question variables and insert the variable.
+- Coefficients 0 and 1 stay: with `c: 1`, `c*x+0*y` shows \(1x+0y\). Simplify
+  each term first, or insert the whole expression with simplification on
+  ("Order of terms").
+- STACK's inert display functions work here: `disp_parens(a+b)+c` shows
+  \((a+b)+c\), and `disp_select(ex)` highlights `ex`; `remove_disp(ex)`
+  removes both before `ex` is used in a test (`doc/en/CAS/Simplification.md`).
 
 ### Deploy variants of a randomised question
 

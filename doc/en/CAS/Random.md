@@ -129,7 +129,7 @@ It is often necessary to create random objects which satisfy constraints.  For e
 
 It is much better to (i) enumerate specific cases or (ii) reverse engineer the question to avoid conditional statements than randomly generate examples and "hope" one pops up eventually.  The reason is that the pseudo-random number generator will repeat the process from a seed _every time_ the question is generated!  If you put in loops, this could risk delays and time-outs etc.
 
-To check that every variant satisfies a condition, add `s_assert` to the end of the question variables, for example `s_assert(is(b^2-4*a*c>0), true)`.  A variant which fails the assertion has a runtime error: its question tests fail and STACK will not deploy it.  See [testing](../STACK_question_admin/Testing.md).
+To check that every variant satisfies a condition, add `s_assert` to the end of the question variables, for example `s_assert(is(b^2-4*a*c>0), true)`.  A variant which fails the assertion has a runtime error: its question tests fail and STACK will not deploy it.  See [testing](../STACK_question_admin/Testing.md).  If simplification is off when the assertion runs, an equality compares the unsimplified forms, so `is(1+1=2)` is `false`: write `s_assert(ev(is(...),simp), true)`, or put the assertion before `simp:false` (see [simplification](Simplification.md#selective-simplification)).
 
 The following is NOT RECOMMENDED, but enough people have insisted on doing it to document this approach.
 

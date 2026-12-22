@@ -101,7 +101,7 @@ lin_indp(ex):= block(
   if member(safe_op(ex), ["[", "{", "ntuple", "span"]) and emptyp(args(ex)) then return(true),
   ex: cols_to_matrix(ex),
   if ex = matrix([null]) then return(false),
-  return(is(rank(ex) = ev(second(matrix_size(ex)),simp)))
+  return(is(ev(rank(radcan(ex)), simp) = ev(second(matrix_size(ex)),simp)))
 );
 
 /**
@@ -146,16 +146,16 @@ subspace_equivp(ex,ta):=block([M_ex, M_ta, combined, rank_combined, empty_ex, em
   empty_ex: member(safe_op(ex), ["[", "{", "ntuple", "span"]) and emptyp(args(ex)),
   empty_ta: member(safe_op(ta), ["[", "{", "ntuple", "span"]) and emptyp(args(ta)),
   if empty_ex and empty_ta then return(true),
-  if empty_ex then (M_ta: cols_to_matrix(ta), return(is(M_ta # matrix([null]) and rank(M_ta) = 0))),
-  if empty_ta then (M_ex: cols_to_matrix(ex), return(is(M_ex # matrix([null]) and rank(M_ex) = 0))),
+  if empty_ex then (M_ta: cols_to_matrix(ta), return(is(M_ta # matrix([null]) and ev(rank(radcan(M_ta)), simp) = 0))),
+  if empty_ta then (M_ex: cols_to_matrix(ex), return(is(M_ex # matrix([null]) and ev(rank(radcan(M_ex)), simp) = 0))),
   M_ex: cols_to_matrix(ex),
   M_ta: cols_to_matrix(ta),
   if M_ex = matrix([null]) or M_ta = matrix([null]) then return(false),
   if length(M_ex) # length(M_ta) then return(false),
   combined: errcatch(addcol(M_ex,M_ta)),
   if emptyp(combined) then return(false),
-  rank_combined: rank(first(combined)),
-  is(rank(M_ex)=rank_combined and rank(M_ta)=rank_combined)
+  rank_combined: ev(rank(radcan(first(combined))), simp),
+  is(ev(rank(radcan(M_ex)), simp)=rank_combined and ev(rank(radcan(M_ta)), simp)=rank_combined)
 );
 
 /**

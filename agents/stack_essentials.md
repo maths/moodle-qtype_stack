@@ -29,6 +29,24 @@ educational suitability.
 A question without tests is not finished: they are the only evidence that it
 marks as intended, and the only check after each change.
 
+Each response goes through three separate jobs, in order. Keep each in its own
+place (see `doc/en/Authoring/Feedback.md`):
+
+1. **Validation**, by the input: is the entry an answer of the expected kind?
+   An invalid entry is sent back with a message, never reaches a PRT, and costs
+   no penalty. Checks of form typically belong here ("Choose and configure inputs"),
+   unless form is the purpose of the question in which case it belongs in assessment.
+2. **Assessment**, by each PRT's score (and the penalty): how much credit does a
+   valid answer earn?
+3. **Feedback**, by each PRT's text: what does the student need to read to
+   improve?
+
+A PRT also records an **answer note**, the route it took, which the teacher
+uses to report on a whole cohort. STACK's documentation calls the three PRT
+outcomes summative, formative and evaluative. One node sets a score and gives
+feedback, but decide the two separately: a node can give feedback and add
+nothing to the score.
+
 ### Write the question as Moodle XML
 
 STACK questions are imported and exported as Moodle XML. Moodle's importer
@@ -106,6 +124,31 @@ different `<testcase>` number: Moodle's importer stores tests by number
 (`import_from_xml()` in `questiontype.php`). From STACK 4.15.0 it gives a
 repeated number the next free one, with a warning; earlier versions silently
 replace the earlier test.
+
+**The question's name.** Keep it plain and meaningful to a human: plain words
+that say what the student does. Where the question belongs to a quiz, start
+the name with its position, so that names sort in the order of the quiz; pad
+numbers with zeros (`P02`, not `P2`), or `P10` sorts before `P2`. Make sure a
+file name can be made from the name: tools that keep questions as files, such
+as the gitsync plugin (`qbank_gitsync`), name each exported file after its
+question.
+- Use ASCII letters, digits, spaces, `-`, `_`, `.`, `(` and `)`. Avoid
+  `/ \ : * ? " ' < > | % $ ! &` and backticks, and never use HTML, LaTeX or
+  other Unicode symbols: write "R3" and "A squared", not "ℝ³" or `\(A^2\)`.
+- Make it unique in its category, and different from every other name by more
+  than punctuation.
+- Keep it under about 100 characters.
+
+Why simple names matter: gitsync (`classes/cli_helper.php`, `BAD_CHARACTERS`)
+replaces each run of `/ \ ? % ' * : | " < > $ ! & .`, backticks, spaces and
+tabs with `-`. It cuts the name at 230 bytes, and adds `_2`, `_3`, … when two
+names give the same file name. So "Drag/drop: proof" and "Drag drop proof" both
+become `Drag-drop-proof`, and which of the two gets `_2` depends on the order
+of export: the file names, and each file's history in git, can change from one
+export to the next. A dot is harmless as long as no two names differ only by
+it ("Section 5.5" becomes `Section-5-5`). A cut at a byte count can also split
+a multi-byte character. Names are how people find a question in the question
+bank too.
 
 **Text fields and plain fields.** These fields wrap their content in `<text>`:
 `name`, `questiontext`, `generalfeedback`, `stackversion`, `questionvariables`,
@@ -516,7 +559,8 @@ integral or "find \(F\) with \(F(0)=3\)": use `AlgEquiv` there.
   property exactly (substitute the answer back), or accept only rational
   entries so that every comparison is between rationals. Note that
   `is(x > 0)` on an irrational constant is decided numerically too: `sign`
-  falls back to a bigfloat. Keep the numerical tests for questions that ask
+  falls back to a bigfloat. For rational numbers and square roots use STACK's 
+  function `is(exact_sign(x)=1)`. Keep the numerical tests for questions that ask
   for an approximation.
 - `AlgEquiv` treats `98.9` and `989/10` as equal, but more importantly it
   treats `1/3` and `0.333` as different: students often use floats as

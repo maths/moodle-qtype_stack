@@ -2203,6 +2203,14 @@ class qtype_stack_question extends question_graded_automatically_with_countback
                     ['field' => $field, 'problems' => $this->html_tag_problem_summary($problems)]
                 );
             }
+            // 3b. Check for "<" in equations which will be read as an HTML tag.
+            $problems = castext2_parser_utils::html_equation_problems($text);
+            if ($problems !== []) {
+                $warnings[] = stack_string_error(
+                    'htmlequationproblems',
+                    ['field' => $field, 'problems' => $this->html_equation_problem_summary($problems)]
+                );
+            }
         }
 
         if ($this->isbroken) {
@@ -2346,6 +2354,37 @@ class qtype_stack_question extends question_graded_automatically_with_countback
                     $descriptions[] = stack_string('htmltag' . $type, $tag);
             }
         }
+        return $this->html_problem_list($descriptions);
+    }
+
+    /**
+     * Describe the problems castext2_parser_utils::html_equation_problems() found, for a warning.
+     * @param array $problems as returned by castext2_parser_utils::html_equation_problems().
+     * @return string
+     */
+    private function html_equation_problem_summary(array $problems): string {
+        $descriptions = [];
+        foreach ($problems as [$type, $equation, $tag]) {
+            // The equation has no delimiters, so that it is shown as typed.  It must be escaped, or it would be lost too.
+            if (core_text::strlen($equation) > 80) {
+                // Show the part of a long equation around the first problem.
+                $before = preg_split('/<(?!\/?(?:w?br|tex-html)\b)(?=\/?[a-z])/i', $equation, 2)[0];
+                $start = max(0, core_text::strlen($before) - 40);
+                $end = $start + 80 < core_text::strlen($equation) ? '...' : '';
+                $equation = ($start > 0 ? '...' : '') . core_text::substr($equation, $start, 80) . $end;
+            }
+            $a = ['equation' => s($equation), 'tag' => s($tag ?? '')];
+            $descriptions[] = stack_string('htmlequation' . $type, $a);
+        }
+        return $this->html_problem_list($descriptions);
+    }
+
+    /**
+     * Join descriptions of HTML problems.  Repeated problems are given once, and at most five are listed.
+     * @param string[] $descriptions
+     * @return string
+     */
+    private function html_problem_list(array $descriptions): string {
         $descriptions = array_values(array_unique($descriptions));
         $summary = implode('; ', array_slice($descriptions, 0, 5));
         if (count($descriptions) > 5) {

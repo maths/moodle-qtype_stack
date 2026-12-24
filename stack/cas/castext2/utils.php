@@ -157,7 +157,8 @@ class castext2_parser_utils {
      * taken out first, using the castext parser: [[blocks]] are dropped but their contents kept,
      * {@...@}, {#...#}, [[input:...]] and similar are dropped, as are the contents of the blocks in
      * HTML_OPAQUE_BLOCKS, which include [[markdownformat]] and [[moodleformat]].  Then HTML comments, <script>, <style> and <textarea> elements, and
-     * LaTeX in \(...\), \[...\] and $$...$$ are dropped.  Void elements and elements whose end tag
+     * LaTeX in \(...\), \[...\], $$...$$ and \begin{...}...\end{...} are dropped, except for any <tex-html>...</tex-html> in the
+     * LaTeX, which is how MathJax 4 includes HTML in an equation.  Void elements and elements whose end tag
      * is optional (such as <p>, <li> and <td>) are ignored, because leaving out their end tag is
      * valid HTML.  Tags written <x/> (as in SVG and MathML) count as closed.
      *
@@ -180,13 +181,7 @@ class castext2_parser_utils {
             // Castext which does not parse is reported elsewhere.
             return [];
         }
-        $html = self::html_skeleton($ast);
-
-        // Drop what is not markup.  The patterns are deliberately simple.
-        $html = preg_replace('/<!--.*?(-->|$)/s', ' ', $html);
-        $html = preg_replace('/<!\[CDATA\[.*?(\]\]>|$)/s', ' ', $html);
-        $html = preg_replace('/<(script|style|textarea)\b[^>]*>.*?(<\/\1\s*>|$)/is', ' ', $html);
-        $html = preg_replace('/\\\\\(.*?(\\\\\)|$)|\\\\\[.*?(\\\\\]|$)|\$\$.*?(\$\$|$)/s', ' ', $html);
+        $html = self::html_without_equations(self::html_markup_only(self::html_skeleton($ast)));
 
         // Tokens: the [[if]] markers from html_skeleton(), and tags.  In a tag, a quoted attribute
         // value may contain ">".  A tag never spans an [[if]] marker.
@@ -256,6 +251,142 @@ class castext2_parser_utils {
         }
         foreach ($open as $name) {
             $problems[] = ['unclosed', $name, null];
+        }
+        return $problems;
+    }
+
+    /** HTML elements which MathJax accepts in an equation, outside <tex-html>. */
+    const HTML_EQUATION_ELEMENTS = ['br', 'wbr'];
+
+    /**
+     * A <tex-html> element, or one of its tags on its own.  MathJax 4 can include HTML in an equation as
+     * <tex-html>...</tex-html>, when a site has enabled its texhtml extension.
+     */
+    const TEX_HTML_PATTERN = '<tex-html\b[^>]*>.*?<\/tex-html\s*>|<\/?tex-html\b[^>]*>';
+
+    /**
+     * The pattern of an equation: \(...\), \[...\], $$...$$ or an environment, \begin{...}...\end{...}, which MathJax
+     * also displays when it is not inside delimiters.  MathJax does this for an environment of any name.
+     * A <tex-html> element is matched whole, because the HTML in it may contain equations of its own.
+     * An environment inside another of the same name is not matched up: the first \end ends the equation.
+     *
+     * @param string $end what else may end the equation, e.g. '|$' for the end of the text.  This does not apply to an
+     *      environment, because MathJax leaves \begin without a matching \end as text.
+     * @return string the pattern, without delimiters, for use with the modifiers "is".
+     */
+    private static function equation_pattern(string $end = ''): string {
+        $texhtml = '<tex-html\b[^>]*>.*?<\/tex-html\s*>';
+        return '\\\\\((?:[^\\\\<]++|' . $texhtml . '|<|\\\\(?!\)))*+(?:\\\\\)' . $end . ')' .
+            '|\\\\\[(?:[^\\\\<]++|' . $texhtml . '|<|\\\\(?!\]))*+(?:\\\\\]' . $end . ')' .
+            '|\$\$(?:[^$<]++|' . $texhtml . '|<|\$(?!\$))*+(?:\$\$' . $end . ')' .
+            '|\\\\begin\{(?<environment>[^{}<>]+)\}(?:[^\\\\<]++|' . $texhtml . '|<|\\\\(?!end\{\k<environment>\}))*+' .
+            '\\\\end\{\k<environment>\}';
+    }
+
+    /**
+     * Drop HTML comments, and the elements whose contents are not markup.  The patterns are deliberately simple.
+     *
+     * @param string $html
+     * @return string
+     */
+    private static function html_markup_only(string $html): string {
+        $html = preg_replace('/<!--.*?(-->|$)/s', ' ', $html);
+        $html = preg_replace('/<!\[CDATA\[.*?(\]\]>|$)/s', ' ', $html);
+        return preg_replace('/<(script|style|textarea)\b[^>]*>.*?(<\/\1\s*>|$)/is', ' ', $html);
+    }
+
+    /**
+     * Drop equations, but keep any <tex-html> elements in them, because their contents are HTML.
+     *
+     * @param string $html
+     * @return string
+     */
+    private static function html_without_equations(string $html): string {
+        return preg_replace_callback('/' . self::equation_pattern('|$') . '/is', function ($equation) {
+            preg_match_all('/' . self::TEX_HTML_PATTERN . '/is', $equation[0], $elements);
+            $kept = ' ';
+            foreach ($elements[0] as $element) {
+                // The HTML may contain equations of its own.
+                $kept .= self::html_without_equations($element) . ' ';
+            }
+            return $kept;
+        }, $html);
+    }
+
+    /**
+     * Find equations which the browser or MathJax will not display, because of a "<" in them.
+     *
+     * Castext is HTML, so in \(n<m\) the browser reads "<m" as the start of a tag, and the rest of the equation and
+     * the text up to the next ">" are lost.  A "<" followed by a space, a digit, a backslash or a brace is safe.
+     * MathJax ignores an equation which contains a complete HTML tag, such as \(a<b>c\), other than <br> and <wbr>.
+     * MathJax 4 can include HTML in an equation as <tex-html>...</tex-html>, so any HTML is accepted there, and only
+     * the equations inside that HTML are checked.
+     *
+     * Like html_tag_problems() this is a lint of the raw castext, with STACK's own syntax taken out first.
+     *
+     * @param string $castext the raw castext, as the author wrote it.
+     * @return array of problems, each [type, equation, tag], in the order they occur.  type is 'lessthan' for a "<"
+     *      directly before a letter, or 'tag' for a complete HTML tag, which is then given as tag (otherwise null).
+     *      equation is the LaTeX without its delimiters, or without \begin{...} and \end{...}, not escaped for HTML.
+     */
+    public static function html_equation_problems(string $castext): array {
+        if (trim($castext) === '' || strpos($castext, '<') === false) {
+            return [];
+        }
+        try {
+            $ast = self::parse($castext);
+        } catch (Throwable $e) {
+            // Castext which does not parse is reported elsewhere.
+            return [];
+        }
+        return self::equation_problems(self::html_markup_only(self::html_skeleton($ast)));
+    }
+
+    /**
+     * Find the problems for html_equation_problems() in HTML without STACK's own syntax.
+     *
+     * @param string $html
+     * @return array
+     */
+    private static function equation_problems(string $html): array {
+        // Match tags outside equations as well, so that an equation in an attribute, such as alt text, is passed over.
+        $tag = '<\/?[a-z](?:[^>"\']|"[^"]*"|\'[^\']*\')*+>';
+        preg_match_all('/' . $tag . '|(?<equation>' . self::equation_pattern() . ')/is', $html, $matches);
+
+        // A complete tag in an equation.  An attribute must have a value, or be one of the common boolean attributes,
+        // because \(a<b and c>d\) is more likely to be two inequalities.
+        $value = '(?:"[^"]*"|\'[^\']*\'|[^\s"\'=<>`]+)';
+        $boolean = 'autofocus|checked|controls|disabled|hidden|multiple|readonly|required|selected';
+        $attribute = '(?:[a-z_:][a-z0-9_:.-]*\s*=\s*' . $value . '|(?:' . $boolean . ')\b)';
+        $equationtag = '/<\/?([a-z][a-z0-9:-]*)(?:\s+' . $attribute . ')*\s*\/?>/i';
+
+        $problems = [];
+        foreach (array_filter($matches['equation']) as $equation) {
+            // Remove the delimiters, and the markers from html_skeleton().
+            $latex = preg_replace('/^(?:\\\\begin\{[^{}]+\}|..)|(?:\\\\end\{[^{}]+\}|..)$/s', '', $equation);
+            $latex = trim(str_replace(["\x01", "\x02", "\x03"], ' ', $latex));
+
+            // The contents of <tex-html> are HTML, not LaTeX.
+            preg_match_all('/' . self::TEX_HTML_PATTERN . '/is', $latex, $elements);
+            $rest = preg_replace('/' . self::TEX_HTML_PATTERN . '/is', ' ', $latex);
+
+            $found = null;
+            $rest = preg_replace_callback($equationtag, function ($match) use (&$found) {
+                if (!in_array(strtolower($match[1]), self::HTML_EQUATION_ELEMENTS)) {
+                    $found = $found ?? $match[0];
+                }
+                return ' ';
+            }, $rest);
+            if (preg_match('/<[a-z]/i', $rest)) {
+                $problems[] = ['lessthan', $latex, null];
+            } else if ($found !== null) {
+                $problems[] = ['tag', $latex, $found];
+            }
+
+            foreach ($elements[0] as $element) {
+                $inside = preg_replace('/^<tex-html\b[^>]*>|<\/tex-html\s*>$/i', '', $element);
+                $problems = array_merge($problems, self::equation_problems($inside));
+            }
         }
         return $problems;
     }

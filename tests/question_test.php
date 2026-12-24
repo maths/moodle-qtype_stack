@@ -456,6 +456,52 @@ final class question_test extends qtype_stack_testcase {
         }
     }
 
+    public function test_validate_warnings_html_equations(): void {
+
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questiontext = '<p>If \(n<m\) then what is {@a@}?</p> [[input:ans1]] [[validation:ans1]]';
+        $nodes = $q->prts['firsttree']->get_nodes();
+        $node = reset($nodes);
+        $node->truefeedback = '<p>Well done, \(a<b>c\).</p>';
+        $node->truefeedbackformat = FORMAT_HTML;
+        $warnings = $q->validate_warnings();
+
+        // The equation is escaped, or the warning would have the fault it describes.
+        $problem = stack_string('htmlequationlessthan', ['equation' => 'n&lt;m', 'tag' => '']);
+        $this->assertContains(stack_string_error(
+            'htmlequationproblems',
+            ['field' => stack_string('questiontext'), 'problems' => $problem]
+        ), $warnings);
+        $this->assertStringContainsString(
+            stack_string('htmlequationtag', ['equation' => 'a&lt;b&gt;c', 'tag' => '&lt;b&gt;']),
+            implode(' ', $warnings)
+        );
+    }
+
+    public function test_validate_warnings_html_equations_long(): void {
+
+        // The warning shows the part of a long equation which contains the problem.
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questiontext = '<p>\begin{align*}' . str_repeat('x+', 100) . 'n<m' . str_repeat('+y', 100) .
+            '\end{align*} [[input:ans1]] [[validation:ans1]]</p>';
+        $warnings = implode(' ', $q->validate_warnings());
+
+        $this->assertStringContainsString('<code>...', $warnings);
+        $this->assertStringContainsString('x+n&lt;m+y', $warnings);
+        $this->assertStringContainsString('...</code>', $warnings);
+    }
+
+    public function test_validate_warnings_html_equations_none(): void {
+
+        // This includes HTML in an equation, in the style of MathJax 4.
+        $q = test_question_maker::make_question('stack', 'test0');
+        $q->questiontext = '<p>If \(n < m\) then \(x = <tex-html>[[input:ans1]]</tex-html>\).</p> [[validation:ans1]]';
+        $warnings = implode(' ', $q->validate_warnings());
+
+        $this->assertStringNotContainsString('will not be displayed correctly', $warnings);
+        $this->assertStringNotContainsString('may not match', $warnings);
+    }
+
     public function test_validate_warnings_block_local_student_readable_variables(): void {
 
         // A block local, with or without an initial value, is not visible to students.

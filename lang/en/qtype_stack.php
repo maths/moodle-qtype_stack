@@ -512,6 +512,9 @@ $string['htmltagunclosed']   = '&lt;{$a}&gt; is not closed';
 $string['htmltagunopened']   = '&lt;/{$a}&gt; has no matching opening tag';
 $string['htmltagmisnested']  = '&lt;{$a->open}&gt; is still open at &lt;/{$a->close}&gt;';
 $string['htmltagbranches']   = 'the branches of an [[if]] block leave different tags open';
+$string['htmlequationproblems'] = 'Some equations in {$a->field} will not be displayed correctly: {$a->problems}.';
+$string['htmlequationlessthan'] = 'in <code>{$a->equation}</code> the browser will read "&lt;" directly before a letter as the start of an HTML tag, so put a space after "&lt;"';
+$string['htmlequationtag']      = '<code>{$a->equation}</code> contains the HTML tag <code>{$a->tag}</code> (if this is meant to be an inequality put a space after "&lt;", and if it is meant to be HTML put it outside the equation, or inside &lt;tex-html&gt; if your site has enabled this in MathJax 4)';
 $string['studentreadablevariables'] = 'The question variables assign to {$a->names}, which students are permitted to type. A student who types one of these names will see the value you give it. If this was unintended then rename these variables.';
 
 // Admin settings.

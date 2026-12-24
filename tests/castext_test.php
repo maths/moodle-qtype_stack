@@ -650,6 +650,12 @@ final class castext_test extends qtype_stack_testcase {
             '[[if test="a"]]<ol>[[elif test="b"]]<ol class="x">[[else]]<ol>[[/if]]<li>x</ol>',
             // A tag opened before an [[if]] and closed in each branch.
             '<div>[[if test="a"]]x</div>[[else]]y</div>[[/if]]',
+            // HTML in an equation, in the style of MathJax 4, which may contain an equation of its own.
+            '<p>\(x^2 = <tex-html><input type="text" size="5"/></tex-html>\)</p>',
+            '\[x = <tex-html><b>if \(a<b\)</b></tex-html> + 1\] <i>and</i>',
+            // LaTeX environments, with no delimiters.
+            '<p>\begin{align*}a&<b \\\\ c&>d\end{align*}</p>',
+            '\begin{gather}x = <tex-html><b>y</b></tex-html>\end{gather}',
         ];
         foreach ($ok as $castext) {
             $this->assertEquals([], castext2_parser_utils::html_tag_problems($castext), $castext);
@@ -674,10 +680,103 @@ final class castext_test extends qtype_stack_testcase {
             '[[todo]]<em>Fix me[[/todo]]' => [['unclosed', 'em', null]],
             // [[htmlformat]] contents are HTML, and are checked.
             '[[htmlformat]]<em>Fix me[[/htmlformat]]' => [['unclosed', 'em', null]],
+            // HTML in an equation, in the style of MathJax 4, is checked.
+            '\(x = <tex-html><b>y</tex-html>\)' => [['misnested', 'tex-html', 'b']],
+            '\(x = <tex-html>y\)' => [['unclosed', 'tex-html', null]],
+            // An environment which is not closed is not LaTeX.
+            '\begin{align}<b>x \end{align*}' => [['unclosed', 'b', null]],
         ];
         foreach ($cases as $castext => $expected) {
             $this->assertEquals($expected, castext2_parser_utils::html_tag_problems($castext), $castext);
         }
+    }
+
+    /**
+     * Equations which will be displayed, although some contain "<" or HTML.
+     * @covers \castext2_parser_utils::html_equation_problems
+     */
+    public function test_html_equation_problems_none(): void {
+        $ok = [
+            '',
+            '<p>No maths, but <b>HTML</b>.</p>',
+            // A "<" which does not start a tag.
+            '\(n < m\), \(n&lt;m\), \(n \lt m\), \(b^2<4c\), \(\dim V<\dim W\), \({x}<{y}\)',
+            // CAS expressions and other STACK syntax.
+            '\({@n<m@}\) and \(x<{@m@}\) and {#x<y#} and \(x=\)[[input:ans1]]',
+            '[[jsxgraph]]var a = "\\(n<m\\)";[[/jsxgraph]] [[comment]]\(n<m\)[[/comment]]',
+            '[[if test="n<m"]]\(x\)[[/if]]',
+            // MathJax accepts line breaks and comments.
+            '\[<br>y=f(x)<br />z\] \(a<!-- \(n<m\) -->b\) \(a<wbr>b\)',
+            // An equation in an attribute is safe.
+            '<img src="x.png" alt="where \(n<m\)"> <span title=\'\(a<b\)\'>x</span>',
+            // HTML in an equation, in the style of MathJax 4.
+            '\(x^2 + 1 = <tex-html><input type="text" id="answer" size="5" disabled></tex-html>\)',
+            '\(x = <tex-html>[[input:ans1]]</tex-html>\)',
+            "\\[x =\n<TEX-HTML class=\"x\">\n<b>if</b> \\(n < m\\)</TEX-HTML> + 1\\]",
+            '$$x = <tex-html><i>y</i></tex-html>$$',
+            // LaTeX environments, with no delimiters.
+            '\begin{align*}<br>n &< m \\\\ &<4 \end{align*}',
+            '\begin{alignat}{3}x &= <tex-html><b>y</b></tex-html>\end{alignat}',
+            // An environment which is not closed is not LaTeX.
+            '\begin{align}n<m\end{align*}',
+            // Outside equations, and an equation which does not end.
+            'Prices $5<x and \(x',
+        ];
+        foreach ($ok as $castext) {
+            $this->assertEquals([], castext2_parser_utils::html_equation_problems($castext), $castext);
+        }
+    }
+
+    /**
+     * Equations which will not be displayed, because of a "<" or an HTML tag.
+     * @covers \castext2_parser_utils::html_equation_problems
+     */
+    public function test_html_equation_problems_found(): void {
+        $cases = [
+            '<p>If \(n<m\) then stop.</p>' => [['lessthan', 'n<m', null]],
+            '\[\sum_{j<m}a_j\]' => [['lessthan', '\sum_{j<m}a_j', null]],
+            '$$u<v$$' => [['lessthan', 'u<v', null]],
+            '\(0<b \) and \(p<q\)' => [['lessthan', '0<b', null], ['lessthan', 'p<q', null]],
+            // Two inequalities, although "<b and c>" could be a tag with attributes.
+            '\(a<b and c>d\)' => [['lessthan', 'a<b and c>d', null]],
+            '\(a<b, c>d\)' => [['lessthan', 'a<b, c>d', null]],
+            // MathJax does not process an equation containing a tag, whether or not it was meant.
+            '\(a<b>c\)' => [['tag', 'a<b>c', '<b>']],
+            '\(x<span class="a">y</span>\)' => [['tag', 'x<span class="a">y</span>', '<span class="a">']],
+            // LaTeX environments, with no delimiters, one inside another, or inside delimiters.
+            '<p>\begin{align*}n&<m\end{align*}</p>' => [['lessthan', 'n&<m', null]],
+            '\begin{cases}1 & n<m\end{cases} \begin{align}p&<q\end{align}' =>
+                [['lessthan', '1 & n<m', null], ['lessthan', 'p&<q', null]],
+            '\begin{align}\begin{bmatrix}1\end{bmatrix} n<m\end{align}' =>
+                [['lessthan', '\begin{bmatrix}1\end{bmatrix} n<m', null]],
+            '\[\begin{aligned}n&<m\end{aligned}\]' => [['lessthan', '\begin{aligned}n&<m\end{aligned}', null]],
+            '\begin{gather*}a<b>c\end{gather*}' => [['tag', 'a<b>c', '<b>']],
+            // Inside STACK blocks.
+            '[[if test="a"]]\(n<m\)[[else]]\(n < m\)[[/if]]' => [['lessthan', 'n<m', null]],
+            // In MathJax 4 style the HTML is accepted, but not a problem beside it, or in an equation in the HTML.
+            '\(n<m <tex-html><b>x</b></tex-html>\)' => [['lessthan', 'n<m <tex-html><b>x</b></tex-html>', null]],
+            '\(<b>y</b><tex-html><b>x</b></tex-html>\)' => [['tag', '<b>y</b><tex-html><b>x</b></tex-html>', '<b>']],
+            '\(x <tex-html><b>\(n<m\)</b></tex-html>\)' => [['lessthan', 'n<m', null]],
+        ];
+        foreach ($cases as $castext => $expected) {
+            $this->assertEquals($expected, castext2_parser_utils::html_equation_problems($castext), $castext);
+        }
+    }
+
+    /**
+     * Long castext must not exhaust the limits of the regular expressions.
+     * @covers \castext2_parser_utils::html_equation_problems
+     */
+    public function test_html_equation_problems_long(): void {
+        $long = str_repeat('x + \alpha < 1 + ', 10000);
+        $this->assertEquals([], castext2_parser_utils::html_equation_problems('\(' . $long . '\)'));
+        $this->assertEquals([], castext2_parser_utils::html_tag_problems('<b>\(' . $long . '\)</b>'));
+        $found = castext2_parser_utils::html_equation_problems('\(' . $long . 'n<m\)');
+        $this->assertEquals('lessthan', $found[0][0]);
+        $found = castext2_parser_utils::html_equation_problems('\begin{align}' . $long . 'n<m\end{align}');
+        $this->assertEquals('lessthan', $found[0][0]);
+        // Many environments which are not closed.
+        $this->assertEquals([], castext2_parser_utils::html_equation_problems(str_repeat('\begin{align} < 1 ', 1000)));
     }
 
     /**

@@ -80,3 +80,9 @@ If you really want to use dollars, MathJax can display them with the code
     inlineMath:  [['$',  '$' ], ['\\(', '\\)']],
 
 Before deciding to support the use of dollars for mathematics on your site, please see the notes on the use of dollars for [currency](../Authoring/CASText.md#currency).
+
+### HTML in equations ###  {#html_in_equations}
+
+MathJax does not display an equation which contains HTML tags, except for `<br>`, `<wbr>` and HTML comments.  MathJax version 4 can include HTML in an equation inside a `<tex-html>` element, e.g. `\(x^2 = <tex-html><b>four</b></tex-html>\)`.  This does not work unless the site has enabled it: load MathJax's [`texhtml` extension](https://docs.mathjax.org/en/latest/input/tex/extensions/texhtml.html) and set the option `allowTexHTML`.  Read MathJax's security warning first, because the HTML is not filtered.
+
+STACK warns question authors about HTML tags in equations, and about a `<` directly before a letter, which the browser reads as an HTML tag.  HTML inside `<tex-html>` is accepted.  STACK does not check whether your site has enabled it.

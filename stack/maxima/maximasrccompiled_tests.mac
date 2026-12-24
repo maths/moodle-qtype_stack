@@ -376,113 +376,139 @@ s_exec_test("linearalgebra/predicates/algebraic_predicates.mac:137",35)$
 s_test_case(simp):=is(diagonalizablep(matrix([1,1,0],[0,1,0],[0,0,2])) = false)$
 s_exec_test("linearalgebra/predicates/algebraic_predicates.mac:138",36)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1,1],[1,-1],[1,0])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:61",1)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:83",1)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1/sqrt(3),1/sqrt(2)],[1/sqrt(3),-1/sqrt(2)],[1/sqrt(3),0])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:62",2)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:84",2)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1,1],[1,2],[1,0])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:63",3)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:85",3)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1,1],[1,-1])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:64",4)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:86",4)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1,1],[1,-1])/sqrt(2)) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:65",5)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:87",5)$
 s_test_case(simp):=is(orthogonal_columnsp(1) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:66",6)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:88",6)$
 s_test_case(simp):=is(orthogonal_columnsp([column_vector(1,0),column_vector(0,1)]) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:67",7)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:89",7)$
 s_test_case(simp):=is(orthogonal_columnsp([column_vector(1,0),column_vector(0,1,0)]) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:68",8)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:90",8)$
 s_test_case(simp):=is(orthogonal_columnsp(ident(2)) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:69",9)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:91",9)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([2,1],[2,-1])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:70",10)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:92",10)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([2,1],[2,-1]),ident(2)) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:71",11)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:93",11)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1,1/2],[0,1])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:72",12)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:94",12)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1,1/2],[0,1]),matrix([2,-1],[-1,2])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:73",13)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:95",13)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1/sqrt(2),1/(sqrt(2)*sqrt(3))],[0,sqrt(2)/sqrt(3)]),matrix([2,-1],[-1,2])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:74",14)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:96",14)$
 s_test_case(simp):=is(orthogonal_columnsp(ident(2),matrix([2,-1],[-1,2])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:75",15)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:97",15)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([1,1],[1,-1],[1,0])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:97",16)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:118",16)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([1/sqrt(3),1/sqrt(2)],[1/sqrt(3),-1/sqrt(2)],[1/sqrt(3),0])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:98",17)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:119",17)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([1,1],[1,-1])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:99",18)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:120",18)$
 s_test_case(simp):=is(orthonormal_columnsp(ev(matrix([1,1],[1,-1])/sqrt(2),simp)) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:100",19)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:121",19)$
 s_test_case(simp):=is(orthonormal_columnsp(1) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:101",20)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:122",20)$
 s_test_case(simp):=is(orthonormal_columnsp([column_vector(1,0),column_vector(0,1)]) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:102",21)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:123",21)$
 s_test_case(simp):=is(orthonormal_columnsp([column_vector(1,0),column_vector(0,1,0)]) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:103",22)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:124",22)$
 s_test_case(simp):=is(orthonormal_columnsp(ident(2)) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:104",23)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:125",23)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([2,1],[2,-1])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:105",24)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:126",24)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([1,1/2],[0,1]),matrix([2,-1],[-1,2])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:106",25)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:127",25)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([1/sqrt(2),1/(sqrt(2)*sqrt(3))],[0,sqrt(2)/sqrt(3)]),matrix([2,-1],[-1,2])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:107",26)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:128",26)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([1/sqrt(2),1/(sqrt(2)*sqrt(3))],[0,sqrt(2)/sqrt(3)]),lambda([w,v],transpose(w) . matrix([2,-1],[-1,2]) . v)) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:108",27)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:129",27)$
 s_test_case(simp):=is(orth_matrixp(matrix([1,1],[1,-1],[1,0])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:122",28)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:143",28)$
 s_test_case(simp):=is(orth_matrixp(matrix([1/sqrt(3),1/sqrt(2)],[1/sqrt(3),-1/sqrt(2)],[1/sqrt(3),0])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:123",29)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:144",29)$
 s_test_case(simp):=is(orth_matrixp(matrix([1,1],[1,-1])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:124",30)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:145",30)$
 s_test_case(simp):=is(orth_matrixp(ev(matrix([1,1],[1,-1])/sqrt(2),simp)) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:125",31)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:146",31)$
 s_test_case(simp):=is(orth_matrixp(1) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:126",32)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:147",32)$
 s_test_case(simp):=block([M:"untouched",checkmat:"untouched"],orthogonal_columnsp(ident(2)),is(M = "untouched" and checkmat = "untouched"))$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:129",33)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:150",33)$
 s_test_case(simp):=block([M:"untouched",checkmat:"untouched"],orthonormal_columnsp(ident(2)),is(M = "untouched" and checkmat = "untouched"))$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:131",34)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:152",34)$
 s_test_case(simp):=is(orth_matrixp([column_vector(1,0),column_vector(0,1)]) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:133",35)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:154",35)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1,0],[0,0])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:134",36)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:155",36)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([1,0],[0,0])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:135",37)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:156",37)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1,1],[0,1]),matrix([1,-1],[-1,2])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:136",38)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:157",38)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([1,1],[0,1]),matrix([1,-1],[-1,2])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:137",39)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:158",39)$
 s_test_case(simp):=is(orth_matrixp(matrix([0,-1],[1,0])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:138",40)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:159",40)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([1+%i],[1-%i])/2) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:141",41)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:162",41)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([1/sqrt(2),%i/sqrt(2)],[%i/sqrt(2),1/sqrt(2)])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:142",42)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:163",42)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([sqrt(2)],[%i])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:143",43)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:164",43)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([sqrt(2),%i],[%i,-sqrt(2)])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:144",44)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:165",44)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1,1],[%i,-%i])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:145",45)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:166",45)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1,%i],[%i,1])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:146",46)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:167",46)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1,1],[%i,%i])) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:147",47)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:168",47)$
 s_test_case(simp):=is(orth_matrixp(ev(matrix([1,%i],[%i,1])/sqrt(2),simp)) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:148",48)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:169",48)$
 s_test_case(simp):=is(orth_matrixp(ev(matrix([1,%i],[-%i,1])/sqrt(2),simp)) = false)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:149",49)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:170",49)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([1],[%i])/sqrt(3),matrix([2,0],[0,1])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:150",50)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:171",50)$
 s_test_case(simp):=is(orthonormal_columnsp(matrix([1],[0])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:152",51)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:173",51)$
 s_test_case(simp):=is(orthonormal_columnsp([c(3/5,4/5)]) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:153",52)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:174",52)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([1],[2])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:154",53)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:175",53)$
 s_test_case(simp):=is(orthogonal_columnsp(matrix([a,1],[1,-a])) = true)$
-s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:156",54)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:177",54)$
+s_test_case(simp):=is(orthonormal_columnsp(matrix([sqrt(-%i)],[sqrt(-%i)])/sqrt(2)) = true)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:179",55)$
+s_test_case(simp):=is(orthonormal_columnsp(matrix([sqrt(%i)],[sqrt(%i)])/sqrt(2)) = true)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:180",56)$
+s_test_case(simp):=is(orthonormal_columnsp(matrix([exp(%i)],[exp(%i)])/sqrt(2)) = true)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:181",57)$
+s_test_case(simp):=is(orthonormal_columnsp(matrix([cos(1)+%i*sin(1)],[1])/sqrt(2)) = true)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:182",58)$
+s_test_case(simp):=is(orthonormal_columnsp(matrix([exp(%i/2)*sqrt(-%i)],[%i])/sqrt(2)) = true)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:183",59)$
+s_test_case(simp):=is(orth_matrixp(ev(matrix([exp(%i),sqrt(-%i)],[exp(%i),-sqrt(-%i)])/sqrt(2),simp)) = true)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:184",60)$
+s_test_case(simp):=is(orth_matrixp(ev(matrix([sqrt(%i),%i*sqrt(%i)],[%i*exp(%i),exp(%i)])/sqrt(2),simp)) = true)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:185",61)$
+s_test_case(simp):=is(orthogonal_columnsp(matrix([sqrt(%i),%i*sqrt(%i)],[%i*exp(%i),exp(%i)])) = true)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:186",62)$
+s_test_case(simp):=is(orthonormal_columnsp(matrix([sqrt(%i)],[1])/sqrt(3),matrix([2,0],[0,1])) = true)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:187",63)$
+s_test_case(simp):=is(orthonormal_columnsp(matrix([sqrt(-%i)],[sqrt(-%i)])) = false)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:188",64)$
+s_test_case(simp):=is(orth_matrixp(ev(matrix([1,sqrt(%i)],[1,1])/sqrt(2),simp)) = false)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:189",65)$
+s_test_case(simp):=is(orthonormal_columnsp(matrix([1],[(-1)^(1/4)],[(-1)^(3/4)])) = false)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:191",66)$
+s_test_case(simp):=is(orthogonal_columnsp(matrix([1,1],[(-1)^(1/4),-(-1)^(1/4)])) = true)$
+s_exec_test("linearalgebra/predicates/orthogonal_predicates.mac:192",67)$
 s_test_case(simp):=is(col_vecp(matrix([1],[2])) = true)$
 s_exec_test("linearalgebra/predicates/shape_predicates.mac:37",1)$
 s_test_case(simp):=is(col_vecp(matrix([1,2])) = false)$

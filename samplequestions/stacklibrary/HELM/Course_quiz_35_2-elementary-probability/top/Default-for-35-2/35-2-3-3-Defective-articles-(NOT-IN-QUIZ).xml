@@ -6,7 +6,7 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<h4 class="HELM_exercise"> Exercise </h4>
-<p> A <strong>lot</strong>&nbsp;consists of \({@gd@}\) good articles, \({@mnd@}\) articles with only minor defects and \({@mjd@}\) with major defects. One article is chosen at random from the lot.</p>
+<p> A <strong>lot</strong>&nbsp;consists of \({@gd0@}\) good articles, \({@mnd@}\) articles with only minor defects and \({@mjd@}\) with major defects. One article is chosen at random from the lot.</p>
 <ol class="HELM_parts">
 <li> If \(G\) is the event that the article has no defects, find \(\mathbb{P}(G)\). </li>
 <li> If \(M\) is the event that the article has major defects, find \(\mathbb{P}(M')\). </li>
@@ -21,11 +21,11 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<h4 class="HELM_solution"> Solution </h4>
-<p> The total number of articles is \({@gd@} + {@mnd@} + {@mjd@} = {@enn@}\). </p>
+<p> The total number of articles is \({@gd0@} + {@mnd@} + {@mjd@} = {@enn@}\). </p>
 <ol class="HELM_parts">
-<li> Only the \({@gd@}\) good articles have no defects, therefore \( \mathbb{P}(G) = {@gd@} / {@enn@} = {@ta1@} \). </li>
-<li> The event \(M'\) corresponds to the article having no major defects, this occurs if we pick one of the \( {@gd@} \) good articles or one of the \( {@mnd@} \) articles with only minor defects, therefore \(\mathbb{P}(M') = ({@gd@} + {@mnd@}) / {@enn@} = {@ta2@}\). </li>
-<li> There are \( {@gd@} \) good articles and \( {@mjd@} \) articles with major defects, therefore \( \mathbb{P}(G\cup M) = ({@gd@} + {@mjd@}) / {@enn@} = {@ta3@}\).
+<li> Only the \({@gd0@}\) good articles have no defects, therefore \( \mathbb{P}(G) = {@gd0@} / {@enn@} = {@ta1@} \). </li>
+<li> The event \(M'\) corresponds to the article having no major defects, this occurs if we pick one of the \( {@gd0@} \) good articles or one of the \( {@mnd@} \) articles with only minor defects, therefore \(\mathbb{P}(M') = ({@gd0@} + {@mnd@}) / {@enn@} = {@ta2@}\). </li>
+<li> There are \( {@gd0@} \) good articles and \( {@mjd@} \) articles with major defects, therefore \( \mathbb{P}(G\cup M) = ({@gd0@} + {@mjd@}) / {@enn@} = {@ta3@}\).
 </li></ol>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
@@ -36,19 +36,19 @@
       <text>2021072200</text>
     </stackversion>
     <questionvariables>
-      <text>gd: 20 + rand(10);
+      <text>gd0: 20 + rand(10);
 mnd: 7 + rand(5);
 mjd: 2 + rand(5);
-enn: gd + mnd + mjd;
-ta1: gd / enn;
-ta2: (gd + mnd) / enn;
-ta3: (gd + mjd) / enn;</text>
+enn: gd0 + mnd + mjd;
+ta1: gd0 / enn;
+ta2: (gd0 + mnd) / enn;
+ta3: (gd0 + mjd) / enn;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\[ (gd,min,maj) = ({@gd@},{@mnd@},{@mjd@}) \]
+      <text>\[ (gd,min,maj) = ({@gd0@},{@mnd@},{@mjd@}) \]
 \[ \mathbb{P}\{(G,M',G\cup M)\} = \left({@ta1@},{@ta2@},{@ta3@}\right) \]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">

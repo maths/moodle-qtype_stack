@@ -6,14 +6,14 @@
     </name>
     <questiontext format="moodle_auto_format">
       <text><![CDATA[<p>Find the curl of each of the following two-dimensional vector fields. Give each in general terms
-and also at the point \(({@alpha@}, {@beta@})\).</p>
+and also at the point \(({@alpha0@}, {@beta0@})\).</p>
 <ol class="HELM_parts">
 <li><p>(a) \(F_1 = {@aa@}x\underline{i} + {@bb@}y\underline{j}\)</p>
 <p>In general terms: [[input:ans1]]\(\underline{i} +\)[[input:ans2]]\(\underline{j} +\) [[input:ans3]]\(\underline{k}\) [[validation:ans1]][[validation:ans2]][[validation:ans3]] [[feedback:prt1]]</p>
-<p>At the point \(({@alpha@}, {@beta@})\): [[input:ans4]]\(\underline{i} +\)[[input:ans5]]\(\underline{j} +\) [[input:ans6]]\(\underline{k}\) [[validation:ans4]][[validation:ans5]][[validation:ans6]]</p> [[feedback:prt2]]</li>
+<p>At the point \(({@alpha0@}, {@beta0@})\): [[input:ans4]]\(\underline{i} +\)[[input:ans5]]\(\underline{j} +\) [[input:ans6]]\(\underline{k}\) [[validation:ans4]][[validation:ans5]][[validation:ans6]]</p> [[feedback:prt2]]</li>
 <li><p>(b) \(F_3 = {@x^cc@}{@y^dd@}\underline{i} − {@x^dd@}{@y^cc@}\underline{j}\)</p>
 <p>In general terms: [[input:ans7]]\(\underline{i} +\)[[input:ans8]]\(\underline{j} +\) [[input:ans9]]\(\underline{k}\) [[validation:ans7]][[validation:ans8]][[validation:ans9]] [[feedback:prt3]]</p>
-<p>At the point \(({@alpha@}, {@beta@})\): [[input:ans10]]\(\underline{i} +\)[[input:ans11]]\(\underline{j} +\) [[input:ans12]]\(\underline{k}\) [[validation:ans10]][[validation:ans11]][[validation:ans12]] [[feedback:prt4]]</p></li>
+<p>At the point \(({@alpha0@}, {@beta0@})\): [[input:ans10]]\(\underline{i} +\)[[input:ans11]]\(\underline{j} +\) [[input:ans12]]\(\underline{k}\) [[validation:ans10]][[validation:ans11]][[validation:ans12]] [[feedback:prt4]]</p></li>
 </ol>]]></text>
     </questiontext>
     <generalfeedback format="moodle_auto_format">
@@ -31,7 +31,7 @@ and also at the point \(({@alpha@}, {@beta@})\).</p>
 \end{vmatrix} 
 = \underline{i}\left(\dfrac{\partial}{\partial y}(0) - \dfrac{\partial}{\partial z}(− {@x^dd@}{@y^cc@})\right) - \underline{j}\left(\dfrac{\partial}{\partial x}(0) - \dfrac{\partial}{\partial z} ({@x^cc@}{@y^dd@}) \right) + \underline{k}\left(\dfrac{\partial}{\partial x}(− {@x^dd@}{@y^cc@}) - \dfrac{\partial}{\partial y}({@x^cc@}{@y^dd@})\right) = 0\underline{i} + 0\underline{j} + {@ta3k@}\underline{k}\).
 
-Substituting the values at the point \(({@alpha@}, {@beta@})\), we get \({@ta4k@}\underline{k}\).]]></text>
+Substituting the values at the point \(({@alpha0@}, {@beta0@})\), we get \({@ta4k@}\underline{k}\).]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -45,8 +45,8 @@ Substituting the values at the point \(({@alpha@}, {@beta@})\), we get \({@ta4k@
 bb:rand(3)+1;
 cc:rand(3)+1;
 dd:rand(3)+1;
-alpha:rand(3)+1;
-beta:rand(3)+1;
+alpha0:rand(3)+1;
+beta0:rand(3)+1;
 
 ta1i:0;
 ta1j:0;
@@ -59,13 +59,13 @@ ta3j:0;
 ta3k:-dd*x^(dd-1)*y^cc-dd*x^cc*y^(dd-1);
 ta4i:0;
 ta4j:0;
-ta4k:-dd*alpha^(dd-1)*beta^cc-dd*alpha^cc*beta^(dd-1);</text>
+ta4k:-dd*alpha0^(dd-1)*beta0^cc-dd*alpha0^cc*beta0^(dd-1);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
     </specificfeedback>
     <questionnote format="html">
-      <text>point \(({@alpha@}, {@beta@})\), \(F_1 = {@aa@}x\underline{i} + {@bb@}y\underline{j}\), \(F_3 = x^{@cc@}y^{@dd@}\underline{i} − x^{@dd@}y^{@cc@}\underline{j}\)</text>
+      <text>point \(({@alpha0@}, {@beta0@})\), \(F_1 = {@aa@}x\underline{i} + {@bb@}y\underline{j}\), \(F_3 = x^{@cc@}y^{@dd@}\underline{i} − x^{@dd@}y^{@cc@}\underline{j}\)</text>
     </questionnote>
     <questiondescription format="html">
       <text/>

@@ -5,13 +5,13 @@
       <text>4.3.5 (Find range of exponential)</text>
     </name>
     <questiontext format="moodle_auto_format">
-      <text><![CDATA[<p>Consider the function {@exp@} what is the range of the function? </p>
+      <text><![CDATA[<p>Consider the function {@exp0@} what is the range of the function? </p>
 <ul style="list-style: none;">
 <li>Range: \(\{y: y \)[[input:ans1]] [[validation:ans1]] [[input:ans2]] [[validation:ans2]]\(\}\)</li>
 </ul>]]></text>
     </questiontext>
     <generalfeedback format="moodle_auto_format">
-      <text><![CDATA[<p>For the function {@exp@} note that as \(x \to -\infty\), \({@cc@}\cdot{@aa@}^x \to 0\). Thus the range is \(\{y : y > {@ta2@}\}\).</p>]]></text>
+      <text><![CDATA[<p>For the function {@exp0@} note that as \(x \to -\infty\), \({@cc@}\cdot{@aa@}^x \to 0\). Thus the range is \(\{y : y > {@ta2@}\}\).</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -25,7 +25,7 @@
 bb:1+rand(10);
 cc: 1+rand(5);
 
-exp: cc*aa^x + bb;
+exp0: cc*aa^x + bb;
 
 
 tac1:[[A, true, "A. is greater than"], [B, false, "B. x is less than"], [C, false, "C. is equal to"]];
@@ -37,7 +37,7 @@ ta2: bb;]]></text>
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>{@exp@}</text>
+      <text>{@exp0@}</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

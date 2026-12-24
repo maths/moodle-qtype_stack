@@ -110,8 +110,8 @@ float_aa: float(aa)
 bb: rand(3) + 1;
 xmax: float(aa + 2);
 ymax: bb + 1;
-exp: y*cos(x);
-inn: int(exp, y, 0, bb);
+exp0: y*cos(x);
+inn: int(exp0, y, 0, bb);
 ta1: int(inn, x, 0, aa);</text>
     </questionvariables>
     <specificfeedback format="html">

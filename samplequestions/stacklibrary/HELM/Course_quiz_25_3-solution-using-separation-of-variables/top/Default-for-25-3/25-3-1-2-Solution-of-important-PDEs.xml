@@ -53,8 +53,8 @@ so the required solution is \(y =\dfrac{x^4}{12}+x^2+2x+1\)]]></text>
     <questionvariables>
       <text>aa: rand(5)+2;
 bb: rand(5)+2;
-exp: x^2+2;
-ta1: int(exp,x)+A;
+exp0: x^2+2;
+ta1: int(exp0,x)+A;
 ta2: int(ta1,x)+B;
 ta3: x^4/12+x^2+ aa*x+bb;</text>
     </questionvariables>

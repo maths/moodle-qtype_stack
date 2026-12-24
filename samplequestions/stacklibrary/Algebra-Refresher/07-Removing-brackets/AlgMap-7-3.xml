@@ -22,9 +22,9 @@
     <questionvariables>
       <text>a:rand(10)+1;
 b:rand(10)+1;
-e:rand([-1,1]);
+e0:rand([-1,1]);
 f:rand([-1,1]);
-c:a*e;
+c:a*e0;
 d:b*f;
 ta:expand((x+c)*(x+d));</text>
     </questionvariables>

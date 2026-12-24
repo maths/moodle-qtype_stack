@@ -25,7 +25,7 @@ a:b-rand(b-2)-1;
 d:b;
 c:d+rand(3)+1;
 ta:(a/b)-(c/d);
-lcm:lcm(b,d);
+lcm0:lcm(b,d);
 simp:false;</text>
     </questionvariables>
     <specificfeedback format="html">

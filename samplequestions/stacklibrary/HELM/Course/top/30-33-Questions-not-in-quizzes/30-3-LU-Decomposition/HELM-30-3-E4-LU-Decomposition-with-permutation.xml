@@ -17,7 +17,7 @@ Calculate an \\\(LU\\\) decomposition for this matrix:
 
 Using this decomposition, solve the following system of equations \\\(Mx=r\\\). Note that you have to swap rows in \\\(r\\\) also, if you swap them in \\\(M\\\) before factorisation:
 
-\\\({@M@}\,{@matrix([x1],[x2],[x3])@}={@rhs@}.\\\)
+\\\({@M@}\,{@matrix([x1],[x2],[x3])@}={@rhs00@}.\\\)
 
 First, calculate the intermediate vector \\\(y\\\) with \\\(Ly=r\\\). 
 
@@ -67,8 +67,8 @@ M1:L.U;
 
 x: matrix([rand_with_prohib(-m,m,[0])], [rand_with_prohib(-m,m,[0])], [rand_with_prohib(-m,m,[0])]);
 y: U.x;
-rhs: M.x;
-rhs0:rowswap(rhs,2,3);
+rhs00: M.x;
+rhs0:rowswap(rhs00,2,3);
 
 rhsc: M.x;</text>
     </questionvariables>
@@ -76,7 +76,7 @@ rhsc: M.x;</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>{@M@}, {@L@}, {@U@} {@y@} {@rhs@} {@x@}</text>
+      <text>{@M@}, {@L@}, {@U@} {@y@} {@rhs00@} {@x@}</text>
     </questionnote>
     <questiondescription format="markdown">
       <text/>

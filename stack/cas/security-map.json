@@ -74,17 +74,21 @@
         "constant": "s"
     },
     "%e_to_numlog": {
+        "optionvariable": true,
         "variable": "?"
     },
     "%edispflag": {
+        "optionvariable": true,
         "variable": "?"
     },
     "%emode": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "%enumer": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "%f": {
@@ -100,6 +104,7 @@
         "constant": "s"
     },
     "%iargs": {
+        "optionvariable": true,
         "variable": "?"
     },
     "%if": {
@@ -132,6 +137,7 @@
         "constant": "s"
     },
     "%piargs": {
+        "optionvariable": true,
         "variable": "?"
     },
     "%rnum": {
@@ -425,9 +431,11 @@
         "variable": "f"
     },
     "GGFCFMAX": {
+        "optionvariable": true,
         "variable": "f"
     },
     "GGFINFINITY": {
+        "optionvariable": true,
         "variable": "f"
     },
     "GNUPLOT_CMD": {
@@ -641,6 +649,7 @@
         "function": "s"
     },
     "absboxchar": {
+        "optionvariable": true,
         "variable": "f"
     },
     "absint": {
@@ -755,12 +764,15 @@
     },
     "algebraic": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "algepsilon": {
+        "optionvariable": true,
         "variable": "?"
     },
     "algexact": {
+        "optionvariable": true,
         "variable": "?"
     },
     "algfac": {
@@ -788,6 +800,7 @@
         "constant": "s"
     },
     "all_dotsimp_denoms": {
+        "optionvariable": true,
         "variable": "f"
     },
     "all_ops": {
@@ -801,6 +814,7 @@
         "function": "?"
     },
     "allsym": {
+        "optionvariable": true,
         "variable": "f"
     },
     "alpha": {
@@ -965,12 +979,15 @@
         "globalyforbiddenfunction": true
     },
     "assume_pos": {
+        "optionvariable": true,
         "variable": "?"
     },
     "assume_pos_pred": {
+        "optionvariable": true,
         "variable": "?"
     },
     "assumescalar": {
+        "optionvariable": true,
         "variable": "?"
     },
     "asymbol": {
@@ -1043,6 +1060,7 @@
         "variable": "f"
     },
     "backsubst": {
+        "optionvariable": true,
         "variable": "f"
     },
     "backtrace": {
@@ -1073,6 +1091,7 @@
         "globalyforbiddenfunction": true
     },
     "batch_answers_from_file": {
+        "optionvariable": true,
         "variable": "?"
     },
     "batchload": {
@@ -1095,6 +1114,7 @@
         "function": "?"
     },
     "berlefact": {
+        "optionvariable": true,
         "variable": "f"
     },
     "bern": {
@@ -1131,6 +1151,7 @@
         "function": "s"
     },
     "besselexpand": {
+        "optionvariable": true,
         "variable": "s"
     },
     "beta": {
@@ -1138,9 +1159,11 @@
         "variable": "s"
     },
     "beta_args_sum_to_integer": {
+        "optionvariable": true,
         "variable": "?"
     },
     "beta_expand": {
+        "optionvariable": true,
         "variable": "?"
     },
     "beta_incomplete": {
@@ -1200,9 +1223,11 @@
         "function": "f"
     },
     "bftorat": {
+        "optionvariable": true,
         "variable": "?"
     },
     "bftrunc": {
+        "optionvariable": true,
         "variable": "?"
     },
     "bfzeta": {
@@ -1292,6 +1317,7 @@
     },
     "boxchar": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "boxplot": {
@@ -1305,11 +1331,13 @@
         "function": "?"
     },
     "breakup": {
+        "optionvariable": true,
         "variable": "?"
     },
     "browser": {
-        "variable": "f",
-        "globalyforbiddenvariable": true
+        "globalyforbiddenvariable": true,
+        "optionvariable": true,
+        "variable": "f"
     },
     "bug_report": {
         "function": "f",
@@ -1376,6 +1404,7 @@
     },
     "cauchysum": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "cbffac": {
@@ -1388,6 +1417,7 @@
         "variable": "f"
     },
     "ccurind": {
+        "optionvariable": true,
         "variable": "?"
     },
     "cdf_bernoulli": {
@@ -1502,9 +1532,11 @@
         "function": "s"
     },
     "cflength": {
+        "optionvariable": true,
         "variable": "s"
     },
     "cframe_flag": {
+        "optionvariable": true,
         "variable": "f"
     },
     "cgeodesic": {
@@ -1610,6 +1642,7 @@
         "function": "s"
     },
     "clinelen": {
+        "optionvariable": true,
         "variable": "?"
     },
     "close": {
@@ -1624,6 +1657,7 @@
         "function": "f"
     },
     "cnonmet_flag": {
+        "optionvariable": true,
         "variable": "f"
     },
     "coeff": {
@@ -1774,9 +1808,11 @@
         "function": "?"
     },
     "context": {
+        "optionvariable": true,
         "variable": "f"
     },
     "contexts": {
+        "optionvariable": true,
         "variable": "f"
     },
     "continuous_freq": {
@@ -1856,6 +1892,7 @@
         "trigfun": true
     },
     "cosnpiflag": {
+        "optionvariable": true,
         "variable": "?"
     },
     "cot": {
@@ -1917,6 +1954,7 @@
         "function": "s"
     },
     "ct_coords": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ct_coordsys": {
@@ -1926,18 +1964,23 @@
         "function": "f"
     },
     "ctaypov": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ctaypt": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ctayswitch": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ctayvar": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ctorsion_flag": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ctransform": {
@@ -1947,6 +1990,7 @@
         "function": "s"
     },
     "ctrgsimp": {
+        "optionvariable": true,
         "variable": "f"
     },
     "cube_graph": {
@@ -1960,6 +2004,7 @@
     },
     "current_let_rule_package": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "cv": {
@@ -1988,6 +2033,7 @@
         "function": "?"
     },
     "dblfloat": {
+        "optionvariable": true,
         "variable": "?"
     },
     "dblint": {
@@ -1999,6 +2045,7 @@
     },
     "debugmode": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "decimalplaces": {
@@ -2051,6 +2098,7 @@
         "function": "f"
     },
     "default_let_rule_package": {
+        "optionvariable": true,
         "variable": "f"
     },
     "defcon": {
@@ -2123,6 +2171,7 @@
     "demoivre": {
         "evflag": "?",
         "function": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "denom": {
@@ -2139,6 +2188,7 @@
         "function": "?"
     },
     "derivabbrev": {
+        "optionvariable": true,
         "variable": "?"
     },
     "derivdegree": {
@@ -2148,6 +2198,7 @@
         "function": "?"
     },
     "derivsubst": {
+        "optionvariable": true,
         "variable": "?"
     },
     "describe": {
@@ -2161,6 +2212,7 @@
         "function": "s"
     },
     "detout": {
+        "optionvariable": true,
         "variable": "s"
     },
     "dfloat": {
@@ -2200,6 +2252,7 @@
         "function": "f"
     },
     "diagmetric": {
+        "optionvariable": true,
         "variable": "f"
     },
     "diameter": {
@@ -2214,6 +2267,7 @@
         "function": "s"
     },
     "dim": {
+        "optionvariable": true,
         "variable": "s"
     },
     "dimacs_export": {
@@ -2278,6 +2332,7 @@
         "function": "s"
     },
     "dispflag": {
+        "optionvariable": true,
         "variable": "f"
     },
     "dispform": {
@@ -2291,27 +2346,35 @@
     },
     "display2d": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "display2d_unicode": {
+        "optionvariable": true,
         "variable": "?"
     },
     "display_box_double_lines": {
+        "optionvariable": true,
         "variable": "?"
     },
     "display_determinant_bars": {
+        "optionvariable": true,
         "variable": "?"
     },
     "display_format_internal": {
+        "optionvariable": true,
         "variable": "f"
     },
     "display_matrix_brackets": {
+        "optionvariable": true,
         "variable": "?"
     },
     "display_matrix_padding_horizontal": {
+        "optionvariable": true,
         "variable": "?"
     },
     "display_matrix_padding_vertical": {
+        "optionvariable": true,
         "variable": "?"
     },
     "disprule": {
@@ -2330,6 +2393,7 @@
         "function": "s"
     },
     "distribute_over": {
+        "optionvariable": true,
         "variable": "?"
     },
     "divide": {
@@ -2363,54 +2427,70 @@
         "keyword": "?"
     },
     "doallmxops": {
+        "optionvariable": true,
         "variable": "?"
     },
     "dodecahedron_graph": {
         "function": "?"
     },
     "domain": {
+        "optionvariable": true,
         "variable": "?"
     },
     "domxexpt": {
+        "optionvariable": true,
         "variable": "f"
     },
     "domxmxops": {
+        "optionvariable": true,
         "variable": "f"
     },
     "domxnctimes": {
+        "optionvariable": true,
         "variable": "f"
     },
     "dontfactor": {
+        "optionvariable": true,
         "variable": "?"
     },
     "doscmxops": {
+        "optionvariable": true,
         "variable": "?"
     },
     "doscmxplus": {
+        "optionvariable": true,
         "variable": "?"
     },
     "dot0nscsimp": {
+        "optionvariable": true,
         "variable": "?"
     },
     "dot0simp": {
+        "optionvariable": true,
         "variable": "?"
     },
     "dot1simp": {
+        "optionvariable": true,
         "variable": "?"
     },
     "dotassoc": {
+        "optionvariable": true,
         "variable": "?"
     },
     "dotconstrules": {
+        "optionvariable": true,
         "variable": "?"
     },
     "dotdistrib": {
+        "optionvariable": true,
         "variable": "?"
     },
     "dotexptsimp": {
+        "optionvariable": true,
         "variable": "?"
     },
     "dotident": {
+        "optionvariable": true,
         "variable": "?"
     },
     "dotproduct": {
@@ -2418,6 +2498,7 @@
     },
     "dotscrules": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "dotsimp": {
@@ -2442,6 +2523,7 @@
         "function": "f"
     },
     "draw_graph_program": {
+        "optionvariable": true,
         "variable": "f"
     },
     "draw_renderer": {
@@ -2566,12 +2648,15 @@
         "function": "s"
     },
     "engineering_format_floats": {
+        "optionvariable": true,
         "variable": "?"
     },
     "engineering_format_max": {
+        "optionvariable": true,
         "variable": "?"
     },
     "engineering_format_min": {
+        "optionvariable": true,
         "variable": "?"
     },
     "enhanced3d": {
@@ -2591,6 +2676,7 @@
         "variable": "s"
     },
     "epsilon_lp": {
+        "optionvariable": true,
         "variable": "?"
     },
     "equal": {
@@ -2610,12 +2696,14 @@
         "function": "?"
     },
     "erf_representation": {
+        "optionvariable": true,
         "variable": "?"
     },
     "erfc": {
         "function": "?"
     },
     "erfflag": {
+        "optionvariable": true,
         "variable": "?"
     },
     "erfi": {
@@ -2633,16 +2721,19 @@
     },
     "error_size": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "error_syms": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "errormsg": {
         "function": "f",
         "globalyforbiddenfunction": true,
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "eta": {
@@ -2720,6 +2811,7 @@
         "function": "s"
     },
     "expandwrt_denom": {
+        "optionvariable": true,
         "variable": "s"
     },
     "expandwrt_factored": {
@@ -2753,9 +2845,11 @@
         "function": "?"
     },
     "expintexpand": {
+        "optionvariable": true,
         "variable": "?"
     },
     "expintrep": {
+        "optionvariable": true,
         "variable": "?"
     },
     "explicit": {
@@ -2765,14 +2859,17 @@
         "function": "f"
     },
     "expon": {
+        "optionvariable": true,
         "variable": "f"
     },
     "exponentialize": {
         "evflag": "?",
         "function": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "expop": {
+        "optionvariable": true,
         "variable": "f"
     },
     "express": {
@@ -2782,13 +2879,16 @@
         "function": "f"
     },
     "exptdispflag": {
+        "optionvariable": true,
         "variable": "?"
     },
     "exptisolate": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "exptsubst": {
+        "optionvariable": true,
         "variable": "?"
     },
     "exsec": {
@@ -2813,9 +2913,11 @@
         "function": "f"
     },
     "f90_output_line_length_max": {
+        "optionvariable": true,
         "variable": "?"
     },
     "facexpand": {
+        "optionvariable": true,
         "variable": "?"
     },
     "facsum": {
@@ -2828,6 +2930,7 @@
         "function": "s"
     },
     "factlim": {
+        "optionvariable": true,
         "variable": "s"
     },
     "factor": {
@@ -2835,9 +2938,11 @@
         "function": "s"
     },
     "factor_max_degree": {
+        "optionvariable": true,
         "variable": "?"
     },
     "factor_max_degree_print_warning": {
+        "optionvariable": true,
         "variable": "?"
     },
     "factorfacsum": {
@@ -2845,12 +2950,14 @@
     },
     "factorflag": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "factorial": {
         "function": "s"
     },
     "factorial_expand": {
+        "optionvariable": true,
         "variable": "?"
     },
     "factorout": {
@@ -2861,6 +2968,7 @@
         "built-in": true
     },
     "factors_only": {
+        "optionvariable": true,
         "variable": "?"
     },
     "factorsum": {
@@ -2932,6 +3040,7 @@
     },
     "file_output_append": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "file_search": {
@@ -2941,26 +3050,32 @@
         "variable": "f"
     },
     "file_search_cache": {
+        "optionvariable": true,
         "variable": "?"
     },
     "file_search_demo": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "file_search_lisp": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "file_search_maxima": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "file_search_tests": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "file_search_usage": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "file_type": {
@@ -2969,10 +3084,12 @@
     },
     "file_type_lisp": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "file_type_maxima": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "filename_merge": {
@@ -2995,12 +3112,15 @@
         "function": "s"
     },
     "find_root_abs": {
+        "optionvariable": true,
         "variable": "s"
     },
     "find_root_error": {
+        "optionvariable": true,
         "variable": "s"
     },
     "find_root_rel": {
+        "optionvariable": true,
         "variable": "s"
     },
     "findde": {
@@ -3025,6 +3145,7 @@
         "globalyforbiddenfunction": true
     },
     "flipflag": {
+        "optionvariable": true,
         "variable": "f"
     },
     "float": {
@@ -3034,6 +3155,7 @@
         "variable": "?"
     },
     "float2bf": {
+        "optionvariable": true,
         "variable": "s"
     },
     "float_bits": {
@@ -3100,22 +3222,27 @@
         "function": "?"
     },
     "fortcurrind": {
+        "optionvariable": true,
         "variable": "?"
     },
     "fortindent": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "fortlinelen": {
+        "optionvariable": true,
         "variable": "?"
     },
     "fortran": {
         "function": "f",
         "globalyforbiddenfunction": true,
+        "optionvariable": true,
         "variable": "?"
     },
     "fortspaces": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "fourcos": {
@@ -3154,9 +3281,11 @@
         "globalyforbiddenfunction": true
     },
     "fpprec": {
+        "optionvariable": true,
         "variable": "?"
     },
     "fpprintprec": {
+        "optionvariable": true,
         "variable": "?"
     },
     "frame_bracket": {
@@ -3207,6 +3336,7 @@
         "function": "s"
     },
     "fullratsubstflag": {
+        "optionvariable": true,
         "variable": "?"
     },
     "fullsetify": {
@@ -3257,6 +3387,7 @@
     },
     "gamma_expand": {
         "contextvariable": "true",
+        "optionvariable": true,
         "variable": "t"
     },
     "gamma_greek": {
@@ -3275,6 +3406,7 @@
         "function": "s"
     },
     "gammalim": {
+        "optionvariable": true,
         "variable": "?"
     },
     "garbage_collect": {
@@ -3324,6 +3456,7 @@
     },
     "gendecs": {
         "function": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "generalized_lambert_w": {
@@ -3333,21 +3466,26 @@
         "function": "?"
     },
     "genfloat": {
+        "optionvariable": true,
         "variable": "?"
     },
     "genindex": {
+        "optionvariable": true,
         "variable": "?"
     },
     "genmatrix": {
         "function": "s"
     },
     "genstmtincr": {
+        "optionvariable": true,
         "variable": "?"
     },
     "genstmtno": {
+        "optionvariable": true,
         "variable": "?"
     },
     "gensumnum": {
+        "optionvariable": true,
         "variable": "f"
     },
     "gensym": {
@@ -3370,9 +3508,11 @@
         "function": "?"
     },
     "gentranlang": {
+        "optionvariable": true,
         "variable": "?"
     },
     "gentranopt": {
+        "optionvariable": true,
         "variable": "?"
     },
     "gentranout": {
@@ -3380,6 +3520,7 @@
         "globalyforbiddenfunction": true
     },
     "gentranparser": {
+        "optionvariable": true,
         "variable": "?"
     },
     "gentranpop": {
@@ -3389,6 +3530,7 @@
         "function": "?"
     },
     "gentranseg": {
+        "optionvariable": true,
         "variable": "?"
     },
     "gentranshut": {
@@ -3484,6 +3626,7 @@
         "function": "?"
     },
     "globalsolve": {
+        "optionvariable": true,
         "variable": "f"
     },
     "gnuplot_close": {
@@ -3647,6 +3790,7 @@
         "function": "f",
         "globalyforbiddenfunction": true,
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "grobner_basis": {
@@ -3663,6 +3807,7 @@
     },
     "halfangles": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "hamilton_cycle": {
@@ -3735,6 +3880,7 @@
         "function": "?"
     },
     "histogram_skyline": {
+        "optionvariable": true,
         "variable": "?"
     },
     "hodge": {
@@ -3754,6 +3900,7 @@
         "function": "s"
     },
     "hypergeometric_representation": {
+        "optionvariable": true,
         "variable": "s"
     },
     "hypergeometric_simp": {
@@ -3763,6 +3910,7 @@
         "variable": "s"
     },
     "ibase": {
+        "optionvariable": true,
         "variable": "?"
     },
     "ic1": {
@@ -3793,6 +3941,7 @@
         "function": "?"
     },
     "icounter": {
+        "optionvariable": true,
         "variable": "f"
     },
     "icurvature": {
@@ -3817,12 +3966,14 @@
         "function": "f"
     },
     "idummyx": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ieqn": {
         "function": "f"
     },
     "ieqnprint": {
+        "optionvariable": true,
         "variable": "f"
     },
     "if": {
@@ -3850,6 +4001,7 @@
         "variable": "s"
     },
     "iframe_bracket_form": {
+        "optionvariable": true,
         "variable": "f"
     },
     "iframes": {
@@ -3868,6 +4020,7 @@
         "function": "f"
     },
     "igeowedge_flag": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ikt1": {
@@ -3894,6 +4047,7 @@
     },
     "implicit": {
         "function": "f",
+        "optionvariable": true,
         "variable": "?"
     },
     "implicit_derivative": {
@@ -3915,6 +4069,7 @@
     },
     "inchar": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "increasing": {
@@ -3944,6 +4099,7 @@
     "infeval": {
         "evflag": "f",
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "infinity": {
@@ -3953,6 +4109,7 @@
         "function": "f"
     },
     "inflag": {
+        "optionvariable": true,
         "variable": "?"
     },
     "info_display": {
@@ -4001,6 +4158,7 @@
         "built-in": true
     },
     "intanalysis": {
+        "optionvariable": true,
         "variable": "?"
     },
     "integer": {
@@ -4025,6 +4183,7 @@
         "nounfunction": "nounint"
     },
     "integrate_use_rootsof": {
+        "optionvariable": true,
         "variable": "?"
     },
     "integration_constant": {
@@ -4046,6 +4205,7 @@
         "function": "s"
     },
     "intfaclim": {
+        "optionvariable": true,
         "variable": "?"
     },
     "intopois": {
@@ -4185,6 +4345,7 @@
     },
     "isolate_wrt_times": {
         "evflag": "f",
+        "optionvariable": true,
         "variable": "f"
     },
     "isomorphism": {
@@ -4260,6 +4421,7 @@
         "function": "f"
     },
     "julia_parameter": {
+        "optionvariable": true,
         "variable": "?"
     },
     "julia_set": {
@@ -4283,6 +4445,7 @@
     },
     "keepfloat": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "key": {
@@ -4493,6 +4656,7 @@
     },
     "leftjust": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "legend": {
@@ -4515,10 +4679,12 @@
         "function": "t"
     },
     "let_rule_packages": {
+        "optionvariable": true,
         "variable": "t"
     },
     "letrat": {
         "evflag": "t",
+        "optionvariable": true,
         "variable": "t"
     },
     "letrules": {
@@ -4550,6 +4716,7 @@
         "function": "f"
     },
     "lhospitallim": {
+        "optionvariable": true,
         "variable": "?"
     },
     "lhs": {
@@ -4570,6 +4737,7 @@
         "nounfunction": "nounlimit"
     },
     "limsubst": {
+        "optionvariable": true,
         "variable": "?"
     },
     "linalg_rank": {
@@ -4602,10 +4770,12 @@
     },
     "linechar": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "linel": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "linenum": {
@@ -4619,10 +4789,12 @@
         "function": "s"
     },
     "linsolve_params": {
+        "optionvariable": true,
         "variable": "s"
     },
     "linsolvewarn": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "lisp": {
@@ -4632,6 +4804,7 @@
         "globalyforbiddenvariable": true
     },
     "lispdisp": {
+        "optionvariable": true,
         "variable": "f"
     },
     "list_correlations": {
@@ -4649,15 +4822,18 @@
     },
     "listarith": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "listarray": {
         "function": "f"
     },
     "listconstvars": {
+        "optionvariable": true,
         "variable": "?"
     },
     "listdummyvars": {
+        "optionvariable": true,
         "variable": "?"
     },
     "listify": {
@@ -4686,6 +4862,7 @@
         "function": "s"
     },
     "lmxchar": {
+        "optionvariable": true,
         "variable": "?"
     },
     "ln": {
@@ -4706,6 +4883,7 @@
     },
     "loadprint": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "local": {
@@ -4727,6 +4905,7 @@
     },
     "logabs": {
         "evflag": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "logand": {
@@ -4735,6 +4914,7 @@
     "logarc": {
         "evflag": "s",
         "function": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "logbase": {
@@ -4748,6 +4928,7 @@
         "variable": "f"
     },
     "logconcoeffp": {
+        "optionvariable": true,
         "variable": "?"
     },
     "logcontract": {
@@ -4756,19 +4937,23 @@
     },
     "logexpand": {
         "evflag": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "lognegint": {
         "evflag": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "lognumer": {
+        "optionvariable": true,
         "variable": "s"
     },
     "logor": {
         "function": "f"
     },
     "logsimp": {
+        "optionvariable": true,
         "variable": "s"
     },
     "logx": {
@@ -4796,6 +4981,7 @@
         "function": "f"
     },
     "lrats_max_iter": {
+        "optionvariable": true,
         "variable": "?"
     },
     "lratsubst": {
@@ -4854,6 +5040,7 @@
     },
     "m1pbranch": {
         "evflag": "f",
+        "optionvariable": true,
         "variable": "f"
     },
     "macroexpand": {
@@ -4866,6 +5053,7 @@
     },
     "macroexpansion": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "macros": {
@@ -4941,6 +5129,7 @@
     },
     "manual_demo": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "map": {
@@ -4952,6 +5141,7 @@
         "function": "s"
     },
     "maperror": {
+        "optionvariable": true,
         "variable": "f"
     },
     "maplist": {
@@ -4960,6 +5150,7 @@
         "mapfunction": true
     },
     "mapprint": {
+        "optionvariable": true,
         "variable": "?"
     },
     "margin": {
@@ -5007,12 +5198,15 @@
         "function": "s"
     },
     "matrix_element_add": {
+        "optionvariable": true,
         "variable": "s"
     },
     "matrix_element_mult": {
+        "optionvariable": true,
         "variable": "s"
     },
     "matrix_element_transpose": {
+        "optionvariable": true,
         "variable": "s"
     },
     "matrix_size": {
@@ -5053,12 +5247,15 @@
         "function": "?"
     },
     "maxapplydepth": {
+        "optionvariable": true,
         "variable": "f"
     },
     "maxapplyheight": {
+        "optionvariable": true,
         "variable": "f"
     },
     "maxexpprintlen": {
+        "optionvariable": true,
         "variable": "?"
     },
     "maxima_tempdir": {
@@ -5073,24 +5270,31 @@
         "function": "?"
     },
     "maxnegex": {
+        "optionvariable": true,
         "variable": "f"
     },
     "maxposex": {
+        "optionvariable": true,
         "variable": "f"
     },
     "maxpsifracdenom": {
+        "optionvariable": true,
         "variable": "f"
     },
     "maxpsifracnum": {
+        "optionvariable": true,
         "variable": "f"
     },
     "maxpsinegint": {
+        "optionvariable": true,
         "variable": "f"
     },
     "maxpsiposint": {
+        "optionvariable": true,
         "variable": "f"
     },
     "maxtayorder": {
+        "optionvariable": true,
         "variable": "f"
     },
     "maybe": {
@@ -5221,6 +5425,7 @@
         "function": "?"
     },
     "minclinelen": {
+        "optionvariable": true,
         "variable": "?"
     },
     "minf": {
@@ -5230,6 +5435,7 @@
         "function": "s"
     },
     "minfortlinelen": {
+        "optionvariable": true,
         "variable": "?"
     },
     "minimalPoly": {
@@ -5273,12 +5479,15 @@
         "variable": "f"
     },
     "mode_check_errorp": {
+        "optionvariable": true,
         "variable": "f"
     },
     "mode_check_warnp": {
+        "optionvariable": true,
         "variable": "f"
     },
     "mode_checkp": {
+        "optionvariable": true,
         "variable": "f"
     },
     "mode_declare": {
@@ -5294,6 +5503,7 @@
         "variable": "f"
     },
     "modulus": {
+        "optionvariable": true,
         "variable": "?"
     },
     "moebius": {
@@ -5398,9 +5608,11 @@
         "function": "f"
     },
     "negdistrib": {
+        "optionvariable": true,
         "variable": "?"
     },
     "negsumdispflag": {
+        "optionvariable": true,
         "variable": "?"
     },
     "neighbors": {
@@ -5433,12 +5645,15 @@
         "function": "f"
     },
     "newtondebug": {
+        "optionvariable": true,
         "variable": "?"
     },
     "newtonepsilon": {
+        "optionvariable": true,
         "variable": "f"
     },
     "newtonmaxiter": {
+        "optionvariable": true,
         "variable": "f"
     },
     "next": {
@@ -5457,6 +5672,7 @@
         "function": "f"
     },
     "niceindicespref": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ninth": {
@@ -5477,6 +5693,7 @@
     },
     "nolabels": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "nonarray": {
@@ -5489,6 +5706,7 @@
         "constant": "s"
     },
     "nonegative_lp": {
+        "optionvariable": true,
         "variable": "?"
     },
     "noninteger": {
@@ -5498,6 +5716,7 @@
         "function": "f"
     },
     "nonnegative_lp": {
+        "optionvariable": true,
         "variable": "?"
     },
     "nonnegintegerp": {
@@ -5550,6 +5769,7 @@
         "nounfunctionfor": "diff"
     },
     "noundisp": {
+        "optionvariable": true,
         "variable": "f"
     },
     "noundiv": {
@@ -5671,10 +5891,12 @@
         "function": "s"
     },
     "numer": {
+        "optionvariable": true,
         "variable": "s"
     },
     "numer_pbranch": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "numerval": {
@@ -5696,6 +5918,7 @@
         "function": "s"
     },
     "obase": {
+        "optionvariable": true,
         "variable": "?"
     },
     "octets_to_number": {
@@ -5780,18 +6003,22 @@
     },
     "opsubst": {
         "function": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "optimize": {
         "function": "f"
     },
     "optimprefix": {
+        "optionvariable": true,
         "variable": "f"
     },
     "optimvarname": {
+        "optionvariable": true,
         "variable": "?"
     },
     "optionset": {
+        "optionvariable": true,
         "variable": "f"
     },
     "or": {
@@ -5840,6 +6067,7 @@
     },
     "outchar": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "outermap": {
@@ -5851,11 +6079,13 @@
         "function": "f"
     },
     "output_format_for_help": {
-        "variable": "f",
-        "globalyforbiddenvariable": true
+        "globalyforbiddenvariable": true,
+        "optionvariable": true,
+        "variable": "f"
     },
     "packagefile": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "pade": {
@@ -5923,6 +6153,7 @@
         "function": "f"
     },
     "partswitch": {
+        "optionvariable": true,
         "variable": "?"
     },
     "path_digraph": {
@@ -6100,6 +6331,7 @@
         "function": "f"
     },
     "pfeformat": {
+        "optionvariable": true,
         "variable": "?"
     },
     "phi": {
@@ -6210,6 +6442,7 @@
         "function": "s"
     },
     "poislim": {
+        "optionvariable": true,
         "variable": "s"
     },
     "poismap": {
@@ -6260,6 +6493,7 @@
         "function": "?"
     },
     "poly_coefficient_ring": {
+        "optionvariable": true,
         "variable": "?"
     },
     "poly_colon_ideal": {
@@ -6275,6 +6509,7 @@
         "function": "?"
     },
     "poly_elimination_order": {
+        "optionvariable": true,
         "variable": "?"
     },
     "poly_exact_divide": {
@@ -6293,9 +6528,11 @@
         "function": "?"
     },
     "poly_grobner_algorithm": {
+        "optionvariable": true,
         "variable": "?"
     },
     "poly_grobner_debug": {
+        "optionvariable": true,
         "variable": "?"
     },
     "poly_grobner_equal": {
@@ -6329,6 +6566,7 @@
         "function": "?"
     },
     "poly_monomial_order": {
+        "optionvariable": true,
         "variable": "?"
     },
     "poly_multiply": {
@@ -6347,6 +6585,7 @@
         "function": "?"
     },
     "poly_primary_elimination_order": {
+        "optionvariable": true,
         "variable": "?"
     },
     "poly_primitive_part": {
@@ -6362,6 +6601,7 @@
         "function": "?"
     },
     "poly_return_term_list": {
+        "optionvariable": true,
         "variable": "?"
     },
     "poly_s_polynomial": {
@@ -6371,18 +6611,21 @@
         "function": "?"
     },
     "poly_secondary_elimination_order": {
+        "optionvariable": true,
         "variable": "?"
     },
     "poly_subtract": {
         "function": "?"
     },
     "poly_top_reduction_only": {
+        "optionvariable": true,
         "variable": "?"
     },
     "polydecomp": {
         "function": "?"
     },
     "polyfactor": {
+        "optionvariable": true,
         "variable": "?"
     },
     "polygon": {
@@ -6418,6 +6661,7 @@
         "function": "s"
     },
     "powerdisp": {
+        "optionvariable": true,
         "variable": "s"
     },
     "powers": {
@@ -6430,9 +6674,11 @@
         "function": "s"
     },
     "prederror": {
+        "optionvariable": true,
         "variable": "f"
     },
     "prefer_d": {
+        "optionvariable": true,
         "variable": "?"
     },
     "prefix": {
@@ -6449,6 +6695,7 @@
         "function": "s"
     },
     "primep_number_of_tests": {
+        "optionvariable": true,
         "variable": "f"
     },
     "primes": {
@@ -6486,17 +6733,21 @@
         "function": "s"
     },
     "product_use_gamma": {
+        "optionvariable": true,
         "variable": "f"
     },
     "programmode": {
         "evflag": "f",
+        "optionvariable": true,
         "variable": "f"
     },
     "promote_float_to_bigfloat": {
+        "optionvariable": true,
         "variable": "?"
     },
     "prompt": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "properties": {
@@ -6516,6 +6767,7 @@
         "variable": "f"
     },
     "psexpand": {
+        "optionvariable": true,
         "variable": "f"
     },
     "psfile": {
@@ -6740,12 +6992,14 @@
     },
     "radexpand": {
         "evflag": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "radius": {
         "function": "?"
     },
     "radsubstflag": {
+        "optionvariable": true,
         "variable": "s"
     },
     "rand": {
@@ -6949,9 +7203,11 @@
     },
     "ratalgdenom": {
         "evflag": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "ratchristof": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ratcoef": {
@@ -6961,6 +7217,7 @@
         "function": "s"
     },
     "ratdenomdivide": {
+        "optionvariable": true,
         "variable": "s"
     },
     "ratdiff": {
@@ -6970,18 +7227,22 @@
         "function": "s"
     },
     "rateinstein": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ratepsilon": {
+        "optionvariable": true,
         "variable": "s"
     },
     "ratexpand": {
         "evfun": "s",
         "function": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "ratfac": {
         "evflag": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "ratinterpol": {
@@ -6995,10 +7256,12 @@
         "function": "s"
     },
     "ratlinelen": {
+        "optionvariable": true,
         "variable": "?"
     },
     "ratmx": {
         "evflag": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "ratnumer": {
@@ -7024,9 +7287,11 @@
         "function": "?"
     },
     "ratprint": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ratriemann": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ratsimp": {
@@ -7036,6 +7301,7 @@
     },
     "ratsimpexpons": {
         "evflag": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "ratsubst": {
@@ -7046,6 +7312,7 @@
         "variable": "s"
     },
     "ratvarswitch": {
+        "optionvariable": true,
         "variable": "?"
     },
     "ratweight": {
@@ -7055,9 +7322,11 @@
         "variable": "s"
     },
     "ratweyl": {
+        "optionvariable": true,
         "variable": "f"
     },
     "ratwtlvl": {
+        "optionvariable": true,
         "variable": "f"
     },
     "read": {
@@ -7141,6 +7410,7 @@
         "function": "?"
     },
     "realonly": {
+        "optionvariable": true,
         "variable": "s"
     },
     "realpart": {
@@ -7182,6 +7452,7 @@
     },
     "refcheck": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "regex_compile": {
@@ -7337,6 +7608,7 @@
     },
     "resultant": {
         "function": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "return": {
@@ -7397,6 +7669,7 @@
     },
     "rmxchar": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "rncombine": {
@@ -7406,15 +7679,19 @@
         "function": "s"
     },
     "rombergabs": {
+        "optionvariable": true,
         "variable": "s"
     },
     "rombergit": {
+        "optionvariable": true,
         "variable": "s"
     },
     "rombergmin": {
+        "optionvariable": true,
         "variable": "s"
     },
     "rombergtol": {
+        "optionvariable": true,
         "variable": "s"
     },
     "room": {
@@ -7426,6 +7703,7 @@
         "nounfunction": "'root"
     },
     "rootsconmode": {
+        "optionvariable": true,
         "variable": "s"
     },
     "rootscontract": {
@@ -7433,6 +7711,7 @@
         "function": "s"
     },
     "rootsepsilon": {
+        "optionvariable": true,
         "variable": "s"
     },
     "round": {
@@ -7483,9 +7762,11 @@
     },
     "savedef": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "savefactors": {
+        "optionvariable": true,
         "variable": "f"
     },
     "saving": {
@@ -7495,6 +7776,7 @@
         "property": "?"
     },
     "scalarmatrixp": {
+        "optionvariable": true,
         "variable": "s"
     },
     "scalarp": {
@@ -7505,6 +7787,7 @@
         "function": "?"
     },
     "scale_lp": {
+        "optionvariable": true,
         "variable": "?"
     },
     "scaled_bessel_i": {
@@ -7616,10 +7899,12 @@
     },
     "setcheck": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "setcheckbreak": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "setdifference": {
@@ -7669,6 +7954,7 @@
         "function": "?"
     },
     "share_testsuite_files": {
+        "optionvariable": true,
         "variable": "?"
     },
     "shortest_path": {
@@ -7695,6 +7981,7 @@
     },
     "showtime": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "sierpinskiale": {
@@ -7718,6 +8005,7 @@
     },
     "simp": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "simp_inequality": {
@@ -7734,6 +8022,7 @@
         "built-in": true
     },
     "simplify_products": {
+        "optionvariable": true,
         "variable": "f"
     },
     "simplify_sum": {
@@ -7747,10 +8036,12 @@
     },
     "simpproduct": {
         "evflag": "?",
+        "optionvariable": true,
         "variable": "?"
     },
     "simpsum": {
         "evflag": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "simtran": {
@@ -7767,6 +8058,7 @@
         "trigfun": true
     },
     "sinnpiflag": {
+        "optionvariable": true,
         "variable": "s"
     },
     "sinsert": {
@@ -7903,21 +8195,27 @@
         "function": "f"
     },
     "solvedecomposes": {
+        "optionvariable": true,
         "variable": "s"
     },
     "solveexplicit": {
+        "optionvariable": true,
         "variable": "s"
     },
     "solvefactors": {
+        "optionvariable": true,
         "variable": "s"
     },
     "solvenullwarn": {
+        "optionvariable": true,
         "variable": "s"
     },
     "solveradcan": {
+        "optionvariable": true,
         "variable": "s"
     },
     "solvetrigwarn": {
+        "optionvariable": true,
         "variable": "s"
     },
     "some": {
@@ -7934,6 +8232,7 @@
         "variable": "s"
     },
     "sparse": {
+        "optionvariable": true,
         "variable": "s"
     },
     "sparse6_decode": {
@@ -7999,6 +8298,7 @@
         "function": "t"
     },
     "sqrtdispflag": {
+        "optionvariable": true,
         "variable": "?"
     },
     "sremove": {
@@ -8126,6 +8426,7 @@
         "function": "?"
     },
     "stardisp": {
+        "optionvariable": true,
         "variable": "f"
     },
     "starplot": {
@@ -8136,6 +8437,7 @@
         "function": "?"
     },
     "stats_numer": {
+        "optionvariable": true,
         "variable": "?"
     },
     "status": {
@@ -8259,6 +8561,7 @@
         "function": "?"
     },
     "stringdisp": {
+        "optionvariable": true,
         "variable": "f"
     },
     "stringout": {
@@ -8288,6 +8591,7 @@
         "function": "s"
     },
     "sublis_apply_lambda": {
+        "optionvariable": true,
         "variable": "s"
     },
     "sublist": {
@@ -8305,6 +8609,7 @@
         "function": "s"
     },
     "subnumsimp": {
+        "optionvariable": true,
         "variable": "?"
     },
     "subsample": {
@@ -8347,12 +8652,14 @@
     },
     "sumexpand": {
         "evflag": "s",
+        "optionvariable": true,
         "variable": "s"
     },
     "summand_to_rec": {
         "function": "f"
     },
     "sumsplitfact": {
+        "optionvariable": true,
         "variable": "?"
     },
     "supcase": {
@@ -8390,6 +8697,7 @@
         "variable": "f"
     },
     "tablen": {
+        "optionvariable": true,
         "variable": "?"
     },
     "take_channel": {
@@ -8416,18 +8724,22 @@
         "function": "s"
     },
     "taylor_logexpand": {
+        "optionvariable": true,
         "variable": "s"
     },
     "taylor_order_coefficients": {
+        "optionvariable": true,
         "variable": "s"
     },
     "taylor_simplifier": {
         "function": "s"
     },
     "taylor_truncate_polynomials": {
+        "optionvariable": true,
         "variable": "s"
     },
     "taylordepth": {
+        "optionvariable": true,
         "variable": "s"
     },
     "taylorinfo": {
@@ -8461,12 +8773,15 @@
         "function": "?"
     },
     "tempvarname": {
+        "optionvariable": true,
         "variable": "?"
     },
     "tempvarnum": {
+        "optionvariable": true,
         "variable": "?"
     },
     "tempvartype": {
+        "optionvariable": true,
         "variable": "?"
     },
     "tensorkill": {
@@ -8514,6 +8829,7 @@
     },
     "testsuite_files": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "tex": {
@@ -8584,6 +8900,7 @@
     },
     "timer_devalue": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "timer_info": {
@@ -8603,6 +8920,7 @@
         "function": "s"
     },
     "tlimswitch": {
+        "optionvariable": true,
         "variable": "s"
     },
     "to_cl": {
@@ -8653,54 +8971,69 @@
         "variable": "s"
     },
     "tr_array_as_ref": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_bound_function_applyp": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_file_tty_messagesp": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_float_can_branch_complex": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_function_call_default": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_numer": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_optimize_max_loop": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_semicompile": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_state_vars": {
         "variable": "f"
     },
     "tr_warn_bad_function_calls": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_warn_fexpr": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_warn_meval": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_warn_mode": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_warn_undeclared": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_warn_undefined_variable": {
+        "optionvariable": true,
         "variable": "f"
     },
     "tr_warnings_get": {
         "function": "f"
     },
     "tr_windy": {
+        "optionvariable": true,
         "variable": "f"
     },
     "trace": {
@@ -8720,6 +9053,7 @@
     "transcompile": {
         "function": "f",
         "globalyforbiddenfunction": true,
+        "optionvariable": true,
         "variable": "?"
     },
     "transform_sample": {
@@ -8733,6 +9067,7 @@
         "globalyforbiddenfunction": true
     },
     "translate_fast_arrays": {
+        "optionvariable": true,
         "variable": "?"
     },
     "translate_file": {
@@ -8748,6 +9083,7 @@
     },
     "transrun": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "tree_reduce": {
@@ -8773,12 +9109,15 @@
         "variable": "?"
     },
     "trigexpandplus": {
+        "optionvariable": true,
         "variable": "s"
     },
     "trigexpandtimes": {
+        "optionvariable": true,
         "variable": "s"
     },
     "triginverses": {
+        "optionvariable": true,
         "variable": "s"
     },
     "trigrat": {
@@ -8789,6 +9128,7 @@
         "function": "s"
     },
     "trigsign": {
+        "optionvariable": true,
         "variable": "s"
     },
     "trigsimp": {
@@ -8821,6 +9161,7 @@
     },
     "ttyoff": {
         "globalyforbiddenvariable": true,
+        "optionvariable": true,
         "variable": "f"
     },
     "tube": {
@@ -8951,16 +9292,19 @@
         "function": "f"
     },
     "url_base": {
-        "variable": "f",
-        "globalyforbiddenvariable": true
+        "globalyforbiddenvariable": true,
+        "optionvariable": true,
+        "variable": "f"
     },
     "us_ascii_only": {
         "variable": "?"
     },
     "use_fast_arrays": {
+        "optionvariable": true,
         "variable": "?"
     },
     "usefortcomplex": {
+        "optionvariable": true,
         "variable": "?"
     },
     "user_preamble": {
@@ -8968,6 +9312,7 @@
         "variable": "f"
     },
     "usersetunits": {
+        "optionvariable": true,
         "variable": "f"
     },
     "utf8_to_unicode": {
@@ -9069,6 +9414,7 @@
         "built-in": true
     },
     "vect_cross": {
+        "optionvariable": true,
         "variable": "s"
     },
     "vector": {
@@ -9084,6 +9430,7 @@
         "function": "?"
     },
     "verbose": {
+        "optionvariable": true,
         "variable": "f"
     },
     "vers": {
@@ -9345,6 +9692,7 @@
         "constant": "f"
     },
     "zerobern": {
+        "optionvariable": true,
         "variable": "s"
     },
     "zeroequiv": {
@@ -9366,6 +9714,7 @@
         "variable": "s"
     },
     "zeta%pi": {
+        "optionvariable": true,
         "variable": "?"
     },
     "zgeev": {
@@ -9417,15 +9766,18 @@
         "function": "?"
     },
     "zn_primroot_limit": {
+        "optionvariable": true,
         "variable": "?"
     },
     "zn_primroot_p": {
         "function": "?"
     },
     "zn_primroot_pretest": {
+        "optionvariable": true,
         "variable": "?"
     },
     "zn_primroot_verbose": {
+        "optionvariable": true,
         "variable": "?"
     },
     "zrange": {

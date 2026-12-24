@@ -18,10 +18,10 @@ Suppose, for example, \(g(t)\) is an odd function and \(h(t)\) is an even functi
 \text{so } \hspace{0.9cm} F_1(-t) &amp;= g(-t)h(-t) \hspace{1cm}  \text{(replacing } t \text{ with } -t \text{)} \\
 &amp;= (-g(t))h(t) \hspace{1cm} \text{(since } g \text{ is odd and } h \text{ is even)} \\
 &amp;= -g(t)h(t) \\
-&amp;= F_1(t)
+&amp;= -F_1(t)
 \end{align}
 \]
-So \(F_1(t) is odd.
+So \(F_1(t)\) is odd.
 <p></p>
 Now suppose
 \[ 

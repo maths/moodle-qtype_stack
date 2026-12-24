@@ -109,8 +109,8 @@ xmax: aa + 1;
 xmin: bb - 1;
 ymax: cc + 1;
 ymin: dd - 1;
-exp: x^(2)*y + 3*y^(2);
-inn: int(exp, y, dd, cc);
+exp0: x^(2)*y + 3*y^(2);
+inn: int(exp0, y, dd, cc);
 ta: int(inn, x, bb, aa);</text>
     </questionvariables>
     <specificfeedback format="html">

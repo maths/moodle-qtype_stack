@@ -44,24 +44,24 @@ Devising multipart questions which satisfy these two extreme positions would be 
 
 ## Authoring a multipart question
 
-Start a new STACK question, and give the question a name, e.g. "Tangent lines".  This question will have three parts.  Start by copying the question variables and question text as follows.  Notice that we have not included any randomisation, but we have used variable names at the outset to facilitate this at a later stage.
+Start a new STACK question, and give the question a name, e.g. "Tangent lines".  This question will have three parts.  Start by copying the question variables and question text as follows.  Notice that we have not included any randomisation, but we have used variable names at the outset to facilitate this at a later stage.  Avoid names which students may type as part of their answer, such as `exp`, `e`, `sum` or `max`: a student who types one of these would see the value the question variables give it, and STACK warns about this when you save the question.
 
 __Question variables:__
 
 ```
- exp:x^3-2*x^2+x;
+ p:x^3-2*x^2+x;
  pt:2;
- ta1:diff(exp,x);
+ ta1:diff(p,x);
  ta2:subst(x=pt,ta1);
- ta3:remainder(exp,(x-pt)^2);
+ ta3:remainder(p,(x-pt)^2);
 ```
 
 __Question text__
 
 Copy the following text into the editor.
 
-	Find the equation of the line tangent to {@exp@} at the point \(x={@pt@}\).
-	1. Differentiate {@exp@} with respect to \(x\). [[input:ans1]] [[validation:ans1]] [[feedback:prt1]]
+	Find the equation of the line tangent to {@p@} at the point \(x={@pt@}\).
+	1. Differentiate {@p@} with respect to \(x\). [[input:ans1]] [[validation:ans1]] [[feedback:prt1]]
 	2. Evaluate your derivative at \(x={@pt@}\). [[input:ans2]] [[validation:ans2]] [[feedback:prt2]]
 	3. Hence, find the equation of the tangent line. \(y=\)[[input:ans3]] [[validation:ans3]] [[feedback:prt3]]
 

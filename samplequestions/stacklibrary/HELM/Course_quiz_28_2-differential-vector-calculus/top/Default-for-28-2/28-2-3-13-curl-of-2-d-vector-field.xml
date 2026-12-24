@@ -9,7 +9,7 @@
 
 <ol class="HELM_parts">
 <li> In general terms: [[input:ans1]]\(\underline{i} +\)[[input:ans2]] \(\underline{j} +\) [[input:ans3]] \(\underline{k}\) [[validation:ans1]][[validation:ans2]][[validation:ans3]] [[feedback:prt1]]</li>
-<li>at the point \(({@alpha@}, {@beta@})\): [[input:ans4]]\(\underline{i} +\)[[input:ans5]] \(\underline{j} +\) [[input:ans6]] \(\underline{k}\) [[validation:ans4]][[validation:ans5]][[validation:ans6]] [[feedback:prt2]]</li>
+<li>at the point \(({@alpha0@}, {@beta0@})\): [[input:ans4]]\(\underline{i} +\)[[input:ans5]] \(\underline{j} +\) [[input:ans6]] \(\underline{k}\) [[validation:ans4]][[validation:ans5]][[validation:ans6]] [[feedback:prt2]]</li>
 </ol>]]></text>
     </questiontext>
     <generalfeedback format="moodle_auto_format">
@@ -20,7 +20,7 @@
 y^{@aa@} & xy^{@bb@} & 0
 \end{vmatrix} = 0\underline{i} + 0 \underline{j} + (y^{@bb@}-{@aa@}y^{@aa-1@})\underline{k} =({@y^bb-aa*y^(aa-1)@})\underline{k} = {@ta1k@} \underline{k}\) </p></li>
 
-<li>By substitution: \(  \underline{\nabla} \times \underline{F}_2({@alpha@}, {@beta@}) = ({@y^bb-aa*y^(aa-1)@})\underline{k} = ({@(aa*beta^(ev(aa-1,simp)) - beta^bb), simp=false@}) \underline{k}={@ta2k@}\underline{k}\)</li>
+<li>By substitution: \(  \underline{\nabla} \times \underline{F}_2({@alpha0@}, {@beta0@}) = ({@y^bb-aa*y^(aa-1)@})\underline{k} = ({@(aa*beta0^(ev(aa-1,simp)) - beta0^bb), simp=false@}) \underline{k}={@ta2k@}\underline{k}\)</li>
 </ol>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
@@ -36,21 +36,21 @@ bb: rand_with_prohib(1,4,[aa]);
 Fx: y^aa
 Fy: xy^bb
 
-alpha:rand(2)+1;
-beta:rand(2)+1;
+alpha0:rand(2)+1;
+beta0:rand(2)+1;
 
 ta1i:0;
 ta1j:0;
 ta1k: y^bb- aa*y^(aa-1);
 ta2i:0;
 ta2j:0;
-ta2k: beta^bb - aa*beta^(aa-1);</text>
+ta2k: beta0^bb - aa*beta0^(aa-1);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
     </specificfeedback>
     <questionnote format="html">
-      <text>\(\underline{F}_2 = {@Fx@}\underline{i} + {@Fy@}\underline{j} \quad  \underline{\nabla} \times \underline{F}_2 = {@ta1k@} \underline{k} \quad \underline{\nabla} \times \underline{F}_2({@alpha@}, {@beta@}) = {@ta2k@}\underline{k}\)</text>
+      <text>\(\underline{F}_2 = {@Fx@}\underline{i} + {@Fy@}\underline{j} \quad  \underline{\nabla} \times \underline{F}_2 = {@ta1k@} \underline{k} \quad \underline{\nabla} \times \underline{F}_2({@alpha0@}, {@beta0@}) = {@ta2k@}\underline{k}\)</text>
     </questionnote>
     <questiondescription format="html">
       <text/>

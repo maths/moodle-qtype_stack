@@ -6,7 +6,7 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<h3>Maxima and minima</h3><br>
-<p>Consider the curve <br>\[<br>y=f(x)\qquad a\le x\le b<br>\] <br>shown below.<br></p>
+<p>Consider the curve <br>\[y=f(x)\qquad a\le x\le b\] <br>shown below.<br></p>
 <figure class="HELM_figure"><img src="@@PLUGINFILE@@/figure%207%2012.2.svg" alt="Curve from a to b with x0 and x1 minimum and maximum" class="img-responsive atto_image_button_text-bottom" width="291" height="161"></figure>
 <p>By inspection we see that there is no \(y\)-value greater than that at \(x=a\) (i.e. \(f(a)\)) and there is no value smaller than that at \(x=b\) (i.e. \(f(b)\)). However, the points on the curve at \(x_0\) and \(x_1\) merit comment. It is clear that
     in the <strong>near neighbourhood</strong> of \(x_0\) all the \(y\)-values are greater than the \(y\)-value at \(x_0\) and, similarly, in the near neighbourhood of \(x_1\) all the \(y\)-values are less than the \(y\)-value at \(x_1\). <br></p>
@@ -14,7 +14,7 @@
 <p> Our primary purpose in this section is to see how we might locate the position of the local maxima and the local minima for a smooth function \(f(x)\).</p>
 <p> A <strong>stationary point</strong> on a curve is one at which the derivative has a zero value. In the figure below we have sketched a curve with a maximum and a curve with a minimum.</p>
 <figure class="HELM_figure"><img src="@@PLUGINFILE@@/figure%208%2012.2.svg" alt="two parabolas with maximum and minimum values at x0" class="img-responsive atto_image_button_text-bottom" width="455" height="119"></figure>
-<p>By drawing tangent lines to these curves in the near neighbourhood of the local maximum and the local minimum it is obvious that at these points the tangent line is parallel to the \(x\)-axis so that <br>\[<br>\dfrac{\mathrm{d}f}{\mathrm{d}x}\bigg|_{x_0}=0<br>\]</p>
+<p>By drawing tangent lines to these curves in the near neighbourhood of the local maximum and the local minimum it is obvious that at these points the tangent line is parallel to the \(x\)-axis so that <br>\[\dfrac{\mathrm{d}f}{\mathrm{d}x}\bigg|_{x_0}=0\]</p>
 <p>A generalisation of the third law of indices states:</p>
 <div class="HELM_keypoint">
     <h4>Key Point</h4>

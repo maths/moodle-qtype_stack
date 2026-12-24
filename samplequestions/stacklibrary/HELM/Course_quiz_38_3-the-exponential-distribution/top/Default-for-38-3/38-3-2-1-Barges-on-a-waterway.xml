@@ -21,15 +21,15 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>Let \(T\) denote the random variable between two successive barges so that \(T \sim \text{Exp}(\lambda\). The expectation of an exponentially distributed random variable is \(\text{E}(X) = \dfrac{1}{\lambda}\). With the mean interval time being \({@EX@}\)
-    minutes, it follows that the rate parameter is \(\lambda = \dfrac{1}{\text{E}(X)} = \displaystyle {@lambda@}\).</p>
+    minutes, it follows that the rate parameter is \(\lambda = \dfrac{1}{\text{E}(X)} = \displaystyle {@lambda0@}\).</p>
 
 <ol class="HELM_parts">
-    <li><p>The probability for the time between successive barges being less than \({@case@}\) minutes is: \[\begin{align*} \text{P}(T \leq {@case@}) &amp;= F_T({@case@})\\ &amp;= 1 - e^{-{@lambda@} \times {@case@}}\\ &amp; = {@displaydp(ta1,4)@} ~~(\text{to
+    <li><p>The probability for the time between successive barges being less than \({@case@}\) minutes is: \[\begin{align*} \text{P}(T \leq {@case@}) &amp;= F_T({@case@})\\ &amp;= 1 - e^{-{@lambda0@} \times {@case@}}\\ &amp; = {@displaydp(ta1,4)@} ~~(\text{to
     4 d.p.}).\end{align*}\]</p>
   </li>
   
   <li><p>Using the complement rule, the probability that the time interval between successive barges exceeding \(t\) minutes is \(\text{P}(T&gt;t) = 1 - \text{P}(T \leq t) = e^{-\lambda t}\). The value for \(t\) where this probability is \({@percent@}\)% can be determined by:</p>
-    <p>\[\begin{align*}e^{-{@lambda@}t} &amp;= \dfrac{{@percent@}}{100}\\ -{@lambda@}t &amp;= \ln\left( \dfrac{{@percent@}}{100} \right)\\ t &amp; = {@-1/lambda@} \ln\left( \dfrac{{@percent@}}{100} \right) \end{align*}\]</p>
+    <p>\[\begin{align*}e^{-{@lambda0@}t} &amp;= \dfrac{{@percent@}}{100}\\ -{@lambda0@}t &amp;= \ln\left( \dfrac{{@percent@}}{100} \right)\\ t &amp; = {@-1/lambda0@} \ln\left( \dfrac{{@percent@}}{100} \right) \end{align*}\]</p>
     <p>Hence, the required time interval is \(t = {@ta2@}\) minutes to 2 decimal places.</p>
   </li>
 </ol>]]></text>
@@ -43,17 +43,17 @@
     </stackversion>
     <questionvariables>
       <text>EX: rand(10) + 4;
-lambda: 1/EX;
+lambda0: 1/EX;
 case: EX - rand(3);
 percent: 86 + rand(10);
-ta1: decimalplaces(float(cdf_exp(case, lambda)), 4);
-ta2: decimalplaces(float(quantile_exp(1 - percent/100, lambda)), 2);</text>
+ta1: decimalplaces(float(cdf_exp(case, lambda0)), 4);
+ta2: decimalplaces(float(quantile_exp(1 - percent/100, lambda0)), 2);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>mean: \({@EX@}\), rate: \({@lambda@}\), case: \({@case@}\), prob: \({@displaydp(ta1,4)@}\), time: \({@displaydp(ta2,2)@}\)</text>
+      <text>mean: \({@EX@}\), rate: \({@lambda0@}\), case: \({@case@}\), prob: \({@displaydp(ta1,4)@}\), time: \({@displaydp(ta2,2)@}\)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

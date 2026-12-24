@@ -9,7 +9,7 @@
 
 Consider the system
 
-\\\({@A@}\,{@sol@}={@rhs@}\\\) 
+\\\({@A@}\,{@sol@}={@rhs0@}\\\) 
 
 Using the starting guess
 
@@ -68,12 +68,12 @@ U: copymatrix(A); U[1,1]: 0; U[2,2]: 0; U[2,1]: 0;
 
 sol: matrix([rand_with_prohib(-5,5,[0])], [rand_with_prohib(-5,5,[0,1,-1])]);
 
-rhs: A.sol;
+rhs0: A.sol;
 
 X0: matrix([rand([-1,0,1])], [rand([-1,0,1])]);
-X1: invert(D+L).(rhs-U.X0);
-X2: invert(D+L).(rhs-U.X1);
-X3: invert(D+L).(rhs-U.X2);
+X1: invert(D+L).(rhs0-U.X0);
+X2: invert(D+L).(rhs0-U.X1);
+X3: invert(D+L).(rhs0-U.X2);
 
 X:(D+L)^{-1}*(B-U*X)
 
@@ -85,7 +85,7 @@ toList(m):= args(transpose(m))[1];</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>{@A@}, {@rhs@}, {@X0@} {@float(X1)@} {@float(X2)@} {@float(X3)@} {@sol@}</text>
+      <text>{@A@}, {@rhs0@}, {@X0@} {@float(X1)@} {@float(X2)@} {@float(X3)@} {@sol@}</text>
     </questionnote>
     <questiondescription format="markdown">
       <text/>

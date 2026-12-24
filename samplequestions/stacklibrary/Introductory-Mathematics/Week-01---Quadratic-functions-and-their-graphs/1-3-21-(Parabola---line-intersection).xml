@@ -31,7 +31,7 @@ y_a: y(a)     /*find the y value for x=a */
 y_b: y(b)     /*find the y value for x=b */
 ta1: {[a,y_a], [b,y_b]}
 
-Delta: (a+b)^2-4*1*a*b</text>
+Delta0: (a+b)^2-4*1*a*b</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>

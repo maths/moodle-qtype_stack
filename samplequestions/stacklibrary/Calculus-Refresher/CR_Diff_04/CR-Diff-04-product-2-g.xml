@@ -11,7 +11,7 @@
 [[input:ans1]] [[validation:ans1]]</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[In order to solve this problem we will have to use the product rule <hint>calc_product_rule</hint> as follows:
+      <text><![CDATA[In order to solve this problem we will have to use the product rule [[facts:calc_product_rule]] as follows:
 
 \[\begin{array}{rcl}\displaystyle 
   \frac{d}{d{@v@}}[{@p@}] &\displaystyle =&\displaystyle  \left[\frac{d}{d{@v@}}[{@pp1@}]\right]\cdot {@pp2@} + {@pp1@}\cdot \left[\frac{d}{d{@v@}}[{@pp2@}]\right] \\

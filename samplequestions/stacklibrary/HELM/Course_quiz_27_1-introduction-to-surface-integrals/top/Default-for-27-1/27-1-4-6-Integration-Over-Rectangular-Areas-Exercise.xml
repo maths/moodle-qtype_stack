@@ -110,8 +110,8 @@ tmin: aa - 1;
 smax: dd + 1;
 smin: cc - 1;
 ee: dd^2/2 - cc^2/2
-exp: s*t^3;
-inn: int(exp, s, cc, dd);
+exp0: s*t^3;
+inn: int(exp0, s, cc, dd);
 ta1: int(inn, t, aa, bb);</text>
     </questionvariables>
     <specificfeedback format="html">

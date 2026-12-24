@@ -5,10 +5,10 @@
       <text>AlgMap-1.7</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>\({@e@}^0\)= [[input:ans]] [[validation:ans]]</p>]]></text>
+      <text><![CDATA[<p>\({@e0@}^0\)= [[input:ans]] [[validation:ans]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>Remember that \(x^0=1\) for all \(x \neq 0\). Therefore \({@e@}^0=1\).</p>]]></text>
+      <text><![CDATA[<p>Remember that \(x^0=1\) for all \(x \neq 0\). Therefore \({@e0@}^0=1\).</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -18,13 +18,13 @@
       <text>2026101500</text>
     </stackversion>
     <questionvariables>
-      <text>e:rand(1000)+1;</text>
+      <text>e0:rand(1000)+1;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text><![CDATA[<p>[[feedback:prt1]]</p>]]></text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\({@e@}^0 = 1\).</text>
+      <text>\({@e0@}^0 = 1\).</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

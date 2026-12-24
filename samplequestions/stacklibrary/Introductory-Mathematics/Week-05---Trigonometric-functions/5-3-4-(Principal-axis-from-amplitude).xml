@@ -5,12 +5,12 @@
       <text>5.3.4 (Principal axis from amplitude)</text>
     </name>
     <questiontext format="moodle_auto_format">
-      <text><![CDATA[<p>What is the equation of the principal axis of the wave with amplitude {@amp@} and maximum value of {@max@}?</p>
+      <text><![CDATA[<p>What is the equation of the principal axis of the wave with amplitude {@amp@} and maximum value of {@max0@}?</p>
 
 <p>[[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="moodle_auto_format">
-      <text><![CDATA[<p>Recall that amplitude = \(\frac{max-min}{2}\) therefore minimum = \(max - 2\times amplitude\). Hence the minimum is {@min@}. Finally, recall that the equation of the principal axis is given by \( y = \frac{max+min}{2}\), hence we have \(y = {@ta1@}.\)</p>]]></text>
+      <text><![CDATA[<p>Recall that amplitude = \(\frac{max-min}{2}\) therefore minimum = \(max - 2\times amplitude\). Hence the minimum is {@min0@}. Finally, recall that the equation of the principal axis is given by \( y = \frac{max+min}{2}\), hence we have \(y = {@ta1@}.\)</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -20,18 +20,18 @@
       <text>2020081700</text>
     </stackversion>
     <questionvariables>
-      <text>max: 5+rand(25);
+      <text>max0: 5+rand(25);
 amp: 1+rand(9);
 
-min: max-2*amp;
+min0: max0-2*amp;
 
-ta1: (max+min)/2</text>
+ta1: (max0+min0)/2</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>Amp= {@amp@}, min={@min@}, max = {@max@} and y={@ta1@}</text>
+      <text>Amp= {@amp@}, min={@min0@}, max = {@max0@} and y={@ta1@}</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

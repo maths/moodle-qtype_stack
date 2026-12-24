@@ -2366,10 +2366,10 @@ final class walkthrough_adaptive_test extends qtype_stack_walkthrough_test_base 
         $question = $this->quba->get_question($this->slot);
         $expected = [
             '<i class="icon fa fa-exclamation-circle text-danger fa-fw " ' .
-            'title="Some answer tests rely on the raw input from a student, and so the "SAns" ' .
+            'title="Some answer tests rely on the raw input from a student, and so the &quot;SAns&quot; ' .
             'field of the node should be the name of a question input.  Please check the following ' .
             '(prt.node) which looks like a calculated value instead: prt1-1" ' .
-            'aria-label="Some answer tests rely on the raw input from a student, and so the "SAns" ' .
+            'aria-label="Some answer tests rely on the raw input from a student, and so the &quot;SAns&quot; ' .
             'field of the node should be the name of a question input.  Please check the following (prt.node) ' .
             'which looks like a calculated value instead: prt1-1"></i>Some answer tests rely on the raw input from ' .
             'a student, and so the "SAns" field of the node should be the name of a question input.  ' .

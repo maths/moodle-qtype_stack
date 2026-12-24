@@ -36,7 +36,7 @@
  \[\underline{\hat{n}} = \displaystyle{@unit_n@}.\]
 <p>If we were to find the equation of the plane now, using the vector \(\underline{\hat{n}}\) instead of \({@stackvector(n)@}\), its vector equation would be</p>
 <p>\[{@stackvector(r)@} \cdot \underline{\hat{n}} ={@stackvector(a)@} \cdot \underline{\hat{n}}\]</p>
-<p>using the same idea as before. The quantity \(|\,{@stackvector(a)@} \cdot \underline{\hat{n}}\,| = d\) is understood to be the perpendicular distance from the origin to the plane. In this question, the plane is a perpendicular distance \(d = \displaystyle{{@d@}}\) units from the origin.</p>]]></text>
+<p>using the same idea as before. The quantity \(|\,{@stackvector(a)@} \cdot \underline{\hat{n}}\,| = d\) is understood to be the perpendicular distance from the origin to the plane. In this question, the plane is a perpendicular distance \(d = \displaystyle{{@d@}}\) units from the origin.</p></li></ol>]]></text>
     </generalfeedback>
     <defaultgrade>2</defaultgrade>
     <penalty>0.1</penalty>

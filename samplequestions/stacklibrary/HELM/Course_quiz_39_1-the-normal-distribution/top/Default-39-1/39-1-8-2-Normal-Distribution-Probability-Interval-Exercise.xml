@@ -7,7 +7,7 @@
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
 
-<p>What is the centred \({@displaydp(numa,2)@}\%\) probability interval for the lifetime of a bulb, \(T\), when the lifetimes of such bulbs are normally distributed with a mean of \({@mu@}\) hours and standard deviation of \({@sigma@}\) hours?</p><p>(You <b>must</b> keep <b>full</b>&nbsp;accuracy throughout the question).</p>
+<p>What is the centred \({@displaydp(numa,2)@}\%\) probability interval for the lifetime of a bulb, \(T\), when the lifetimes of such bulbs are normally distributed with a mean of \({@mu0@}\) hours and standard deviation of \({@sigma0@}\) hours?</p><p>(You <b>must</b> keep <b>full</b>&nbsp;accuracy throughout the question).</p>
 
 <p><br></p>
 
@@ -19,7 +19,7 @@
     <generalfeedback format="html">
       <text><![CDATA[<h4 class="HELM_solution">Solution</h4>
 
-<p>For the interval \((z_1, z_2)\) to be centred, we have that \(z_1 = -z_2\). This means that \(\text{P}(z_1 &lt; Z &lt; z_2) = 2 \times \text{P}(0 &lt; Z &lt; z_2)\)<span style="font-size: 0.9375rem;">. For this probability to be equal to&nbsp;\({@displaydp(numa,2)@}\%\) then we need to find the value of \(z_2\) such that \(\text{P}(0 &lt; Z &lt; z_2) = {@displaydp(prob,4)@}\). Reading from the table, we see that \(z_2 = {@displaydp(ta2,2)@}\) to 2 decimal places. Therefore:</span></p><p><span style="font-size: 0.9375rem;">\[\text{P}( {@displaydp(ta1,2)@} &lt; Z &lt; {@displaydp(ta2,2)@}) = {@displaydp(numa,2)@}\%\]</span></p><p>The distribution for the bulb life time is \(T \sim N({@mu@}, {@sigma@}^2)\). The transformation from the standard normal to this distribution is \(T = {@mu@} + {@sigma@}Z\). This means that the corresponding lower and upper bounds of the centred interval, rounded to the nearest whole hour, are:</p><p>\[\begin{align*} t_1 &amp; = {@mu@} + {@sigma@} z_1 = {@displaydp(ta3,0)@},\\ t_2 &amp; = {@mu@} + {@sigma@} z_2 = {@displaydp(ta4,0)@}. \end{align*}\]</p><p>Hence, the \({@numa@}\%\) centred probability interval for the lifetimes is \(({@displaydp(ta3,0)@},{@displaydp(ta4,0)@})\) hours.</p>]]></text>
+<p>For the interval \((z_1, z_2)\) to be centred, we have that \(z_1 = -z_2\). This means that \(\text{P}(z_1 &lt; Z &lt; z_2) = 2 \times \text{P}(0 &lt; Z &lt; z_2)\)<span style="font-size: 0.9375rem;">. For this probability to be equal to&nbsp;\({@displaydp(numa,2)@}\%\) then we need to find the value of \(z_2\) such that \(\text{P}(0 &lt; Z &lt; z_2) = {@displaydp(prob,4)@}\). Reading from the table, we see that \(z_2 = {@displaydp(ta2,2)@}\) to 2 decimal places. Therefore:</span></p><p><span style="font-size: 0.9375rem;">\[\text{P}( {@displaydp(ta1,2)@} &lt; Z &lt; {@displaydp(ta2,2)@}) = {@displaydp(numa,2)@}\%\]</span></p><p>The distribution for the bulb life time is \(T \sim N({@mu0@}, {@sigma0@}^2)\). The transformation from the standard normal to this distribution is \(T = {@mu0@} + {@sigma0@}Z\). This means that the corresponding lower and upper bounds of the centred interval, rounded to the nearest whole hour, are:</p><p>\[\begin{align*} t_1 &amp; = {@mu0@} + {@sigma0@} z_1 = {@displaydp(ta3,0)@},\\ t_2 &amp; = {@mu0@} + {@sigma0@} z_2 = {@displaydp(ta4,0)@}. \end{align*}\]</p><p>Hence, the \({@numa@}\%\) centred probability interval for the lifetimes is \(({@displaydp(ta3,0)@},{@displaydp(ta4,0)@})\) hours.</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0</penalty>
@@ -29,21 +29,21 @@
       <text>2024072400</text>
     </stackversion>
     <questionvariables>
-      <text>mu:2000
-sigma:40
+      <text>mu0:2000
+sigma0:40
 z: decimalplaces(float(rand_with_step(2.47,2.67,0.01)),2);
 prob: decimalplaces(float(cdf_normal(z,0,1)-0.5),4);
 numa: decimalplaces(100*2*prob,2);
 
 ta1: -z;
 ta2: z;
-ta3: decimalplaces(float(mu-sigma*z),0);
-ta4: decimalplaces(float(mu+sigma*z),0);
+ta3: decimalplaces(float(mu0-sigma0*z),0);
+ta4: decimalplaces(float(mu0+sigma0*z),0);
 
 checkz1: decimalplaces(float(quantile_normal(0.5 - numa/200,0,1)),2);
 checkz2: decimalplaces(float(quantile_normal(0.5 + numa/200,0,1)),2);
-checkt1: decimalplaces(float(quantile_normal(0.5 - numa/200,mu,sigma)),0);
-checkt2: decimalplaces(float(quantile_normal(0.5 + numa/200,mu,sigma)),0);</text>
+checkt1: decimalplaces(float(quantile_normal(0.5 - numa/200,mu0,sigma0)),0);
+checkt2: decimalplaces(float(quantile_normal(0.5 + numa/200,mu0,sigma0)),0);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>

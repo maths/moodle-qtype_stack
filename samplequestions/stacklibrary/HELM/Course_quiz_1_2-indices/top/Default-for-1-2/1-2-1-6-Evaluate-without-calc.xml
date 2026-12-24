@@ -39,7 +39,7 @@
     </li>
 
     <li>
-        <p>\(\displaystyle {@ee@} = {@e@} \times{@e@} \times{@e@} = {@ta5@}.\)</p>
+        <p>\(\displaystyle {@ee@} = {@e0@} \times{@e0@} \times{@e0@} = {@ta5@}.\)</p>
     </li>
 </ol>]]></text>
     </generalfeedback>
@@ -67,8 +67,8 @@ d: 1/2;
 dd: d^3;
 ta4: ev(dd, simp:true);
 
-e: 0.1;
-ee: e^3
+e0: 0.1;
+ee: e0^3
 ta5: ev(ee, simp:true);</text>
     </questionvariables>
     <specificfeedback format="html">

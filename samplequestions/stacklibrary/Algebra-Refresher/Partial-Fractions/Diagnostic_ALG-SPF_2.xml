@@ -13,7 +13,7 @@
     <generalfeedback format="html">
       <text><![CDATA[<p>Below are the rules of partial fractions.[[facts:alg_partial_fractions]]</p>
 <p>Applying these rules, we find that: \[ {@f@}=\frac{A}{x}+\frac{B}{@lin@}+\frac{C}{@lin2@}\mbox{.}\]</p>
-<p>Multiplying both sides through by {@denom@}</p>
+<p>Multiplying both sides through by {@denom0@}</p>
 <p>\[\begin{array}{rcl}\displaystyle {@numerat@}&amp;\displaystyle =&amp;\displaystyle {@Alinlin2@} + {@Bxlin2@} + {@Cxlin@}\mbox{,}\\ {@numerat@}&amp;\displaystyle =&amp;\displaystyle {@xsquaredterm@} + {@xterm@} + {@const@}\mbox{.} \end{array}\]</p>
 <p>Matching coefficients</p>
 <p>\[\begin{array}{rcl}\displaystyle {@xsquaredcoeff@}&amp;\displaystyle =&amp;\displaystyle 0\mbox{,}\\ {@xcoeff@}&amp;\displaystyle =&amp;\displaystyle 0\mbox{,}\\ {@const@}&amp;\displaystyle =&amp;\displaystyle {@numerat@}\mbox{.} \end{array}\]</p>
@@ -46,8 +46,8 @@ c:mag_c*sign_c;
 ac:a*c;
 lin:x + a;
 lin2:b*x + c;
-denom:x*lin*lin2;
-f:numerat/denom;
+denom0:x*lin*lin2;
+f:numerat/denom0;
 Aval:numerat/ac;
 Alinlin2:A*lin*lin2;
 Bxlin2:B*x*lin2;

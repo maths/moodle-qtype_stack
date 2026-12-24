@@ -11,7 +11,7 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[To solve this problem we will have to use the method of integration by parts 
-<hint>calc_int_methods_parts</hint> 
+[[facts:calc_int_methods_parts]] 
 two times as follows:
 
 Let \(u = {@pp1@}\) and \(dv = {@pp2@}dt\) so that

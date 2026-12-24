@@ -55,7 +55,7 @@ pleq4: cdf_poisson(4, ta1);
 ta2: decimalplaces(float(pleq4), 3);
 batch_cost: cost*pleq4 + (cost*b1/100)*(1-pleq4);
 ta3: decimalplaces(batch_cost, 1);
-denom: 1*24 + ta1*24 + 12*ta1^2 + 4*ta1^3 + ta1^4</text>
+denom0: 1*24 + ta1*24 + 12*ta1^2 + 4*ta1^3 + ta1^4</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>

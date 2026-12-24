@@ -5,7 +5,7 @@
       <text>3.2.5.4 Using the Quadratic Formula</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p class="HELM_exercise">Exercise</p><p>Solve the equation \({@exp@}=0\) using the quadratic formula. Give your answer in the form of a set.<br></p><p>[[input:ans1]] [[validation:ans1]]</p>]]></text>
+      <text><![CDATA[<p class="HELM_exercise">Exercise</p><p>Solve the equation \({@exp0@}=0\) using the quadratic formula. Give your answer in the form of a set.<br></p><p>[[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>First identify \(a\), \(b\) and \(c\):</p>
@@ -24,15 +24,15 @@
       <text>aa: 1+rand(7)
 bb: rand([-5,5])
 cc: rand([-10,-1])
-exp: aa*x^2+bb*x+cc
-ta:setify(solve(exp,x))
+exp0: aa*x^2+bb*x+cc
+ta:setify(solve(exp0,x))
 ta1:set((-bb+sqrt(bb^2-4*aa*cc))/(2*aa),(-bb-sqrt(bb^2-4*aa*cc))/(2*aa));</text>
     </questionvariables>
     <specificfeedback format="html">
       <text><![CDATA[<p>[[feedback:prt1]]<br></p>]]></text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\({@exp@}=0\) roots \( x= {@ta1@}\)</text>
+      <text>\({@exp0@}=0\) roots \( x= {@ta1@}\)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

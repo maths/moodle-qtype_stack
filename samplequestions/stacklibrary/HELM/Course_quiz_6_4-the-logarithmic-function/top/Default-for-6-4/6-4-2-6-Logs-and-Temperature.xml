@@ -35,7 +35,7 @@ So the time is {@dispsf(ta,3)@} seconds (to 3 s.f.).</text>
 b1 : 2 + rand(5);
 b2 : b1/100;
 cc : 140 + rand(20);
-exp : aa*e^(b2*t);
+exp0 : aa*e^(b2*t);
 fl: float(log(cc/aa)/b2);
 ta : significantfigures(fl,3);</text>
     </questionvariables>
@@ -43,7 +43,7 @@ ta : significantfigures(fl,3);</text>
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\[ {@exp@} = {@cc@} \Rightarrow t = {@dispsf(ta,3)@} sec\]</text>
+      <text>\[ {@exp0@} = {@cc@} \Rightarrow t = {@dispsf(ta,3)@} sec\]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

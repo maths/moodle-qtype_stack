@@ -21,9 +21,9 @@
     <questionvariables>
       <text>a:rand(10)+1;
 b:rand(10)+1;
-e:rand([-1,1]);
+e0:rand([-1,1]);
 f:rand([-1,1]);
-c:a*e;
+c:a*e0;
 d:b*f;
 cf1:(rand(3)+2)*(-1)^rand([-1,1]);
 cf2:(rand(3)+2)*(-1)^rand([-1,1]);

@@ -39,7 +39,7 @@
 <table>
 <tr>
  <td>\( ||\mathbf{u}-\mathbf{v}||^2 \)</td>
- <td> (<i>Using rule number:<i>)</td>
+ <td> (<i>Using rule number:</i>)</td>
 </tr>
 <tr>
  <td>\( =(\mathbf{u}-\mathbf{v})\cdot (\mathbf{u}-\mathbf{v})\)</td>
@@ -101,7 +101,8 @@ ta35:1;
 ta36:5;]]></text>
     </questionvariables>
     <specificfeedback format="html">
-      <text><![CDATA[<div class="proof-line">
+      <text><![CDATA[<div class="proof">
+<div class="proof-line">
  <div class="proof-num">1.</div>
  <div class="proof-step"> [[feedback:prt1]] </div>
 </div>
@@ -116,7 +117,7 @@ ta36:5;]]></text>
 <table>
 <tr>
  <td>\( ||\mathbf{u}-\mathbf{v}||^2 \)</td>
- <td> (<i>Using rule number:<i>)</td>
+ <td> (<i>Using rule number:</i>)</td>
 </tr>
 <tr>
  <td>\( =(\mathbf{u}-\mathbf{v})\cdot (\mathbf{u}-\mathbf{v})\)</td>

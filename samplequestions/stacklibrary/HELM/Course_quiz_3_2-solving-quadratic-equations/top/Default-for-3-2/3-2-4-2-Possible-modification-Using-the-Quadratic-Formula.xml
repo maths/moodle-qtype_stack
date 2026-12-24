@@ -5,7 +5,7 @@
       <text>3.2.4.2 Possible modification Using the Quadratic Formula</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p></p><p>Solve the equation \({@exp@}=0\) using the quadratic formula. 
+      <text><![CDATA[<p></p><p>Solve the equation \({@exp0@}=0\) using the quadratic formula. 
 
 </p><p> \(x_1 =\) [[input:ans1]] [[validation:ans1]]</p>
 <p> \(x_2 =\) [[input:ans2]] [[validation:ans2]]</p>]]></text>
@@ -24,8 +24,8 @@
       <text>aa: rand(5)+2;
 r1:1/aa;
 r2: rand_with_prohib(0,8,[r1]);
-exp:expand(aa*(x-r1)*(x-r2));
-ta:solve(exp,x);
+exp0:expand(aa*(x-r1)*(x-r2));
+ta:solve(exp0,x);
 ta1:rhs(ta[1]);
 ta2:rhs(ta[2]);
 bb:-aa*(r1+r2);
@@ -35,7 +35,7 @@ cc: aa*r1*r2;</text>
       <text><![CDATA[<p>[[feedback:prt1]]<br></p>]]></text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\[{@exp@}=0, roots: {@ta1@}, {@ta2@}\]</text>
+      <text>\[{@exp0@}=0, roots: {@ta1@}, {@ta2@}\]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

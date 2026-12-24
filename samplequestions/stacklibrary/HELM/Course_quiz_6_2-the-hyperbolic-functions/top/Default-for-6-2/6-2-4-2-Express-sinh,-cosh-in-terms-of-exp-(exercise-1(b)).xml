@@ -25,11 +25,11 @@
 uu: rand(6)+2;
 vv: rand_with_prohib(2,7,[uu]);
 xx: rand([x,y,z,t]);
-sinh: (e^(aa*xx)-e^(-aa*xx))/2;
-cosh: (e^(aa*xx)+e^(-aa*xx))/2;
-sum: uu*sinh-vv*cosh;
+sinh0: (e^(aa*xx)-e^(-aa*xx))/2;
+cosh0: (e^(aa*xx)+e^(-aa*xx))/2;
+sum0: uu*sinh0-vv*cosh0;
 simp:true;
-ta: expand(sum);</text>
+ta: expand(sum0);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>

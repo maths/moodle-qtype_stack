@@ -107,8 +107,8 @@
 bb: rand_with_step(1,3,1);
 xmax: aa + 1;
 ymax: bb + 1;
-exp: x*y;
-inn: int(exp, y, 0, aa);
+exp0: x*y;
+inn: int(exp0, y, 0, aa);
 ta1: int(inn, x, 0, bb);</text>
     </questionvariables>
     <specificfeedback format="html">

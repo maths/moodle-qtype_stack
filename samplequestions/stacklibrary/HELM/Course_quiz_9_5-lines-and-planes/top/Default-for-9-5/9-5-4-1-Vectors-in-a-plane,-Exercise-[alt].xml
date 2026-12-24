@@ -36,7 +36,7 @@
       <text><![CDATA[<ol class="HELM_parts">
 <li><p>An expression for \(\overrightarrow{AP}\) in terms of \(\underline{a}\) and \(\underline{r}\) is \(\overrightarrow{AP} = \underline{r} - \underline{a}\).</p></li>
 
-<li><p>Because \(\overrightarrow{AP}\) and \(\underline{ n}\) are perpendicular their scalar product must equal zero, that is \((\underline{r}-\underline{a}) \cdot \underline{n}=0\) so that \(\underline{ r} \cdot \underline{n}=\underline{a} \cdot \underline{n}\).</p>]]></text>
+<li><p>Because \(\overrightarrow{AP}\) and \(\underline{ n}\) are perpendicular their scalar product must equal zero, that is \((\underline{r}-\underline{a}) \cdot \underline{n}=0\) so that \(\underline{ r} \cdot \underline{n}=\underline{a} \cdot \underline{n}\).</p></li></ol>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

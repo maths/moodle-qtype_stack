@@ -12,7 +12,7 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>\(\delta p\) stands for the change in the value of p hence we have:</p>
-<p>\(\qquad \delta p =  {@au2@} - {@au1@} = {@tau@}\)</p>]]></text>
+<p>\(\qquad \delta p =  {@au2@} - {@au1@} = {@tau0@}\)</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -29,13 +29,13 @@ au1:stackunits(a1, Pa);
 a2: rand(10)+39;
 au2:stackunits(a2, Pa);
 
-tau: stackunits(a2-a1, Pa);</text>
+tau0: stackunits(a2-a1, Pa);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\(\delta p = {@au2@} - {@au1@} = {@tau@} \)</text>
+      <text>\(\delta p = {@au2@} - {@au1@} = {@tau0@} \)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>
@@ -59,7 +59,7 @@ tau: stackunits(a2-a1, Pa);</text>
     <input>
       <name>ans1</name>
       <type>units</type>
-      <tans>tau</tans>
+      <tans>tau0</tans>
       <boxsize>10</boxsize>
       <strictsyntax>1</strictsyntax>
       <insertstars>0</insertstars>
@@ -87,7 +87,7 @@ tau: stackunits(a2-a1, Pa);</text>
         <description/>
         <answertest>UnitsStrictRelative</answertest>
         <sans>ans1</sans>
-        <tans>tau</tans>
+        <tans>tau0</tans>
         <testoptions>0</testoptions>
         <quiet>0</quiet>
         <truescoremode>=</truescoremode>
@@ -131,7 +131,7 @@ tau: stackunits(a2-a1, Pa);</text>
       <description/>
       <testinput>
         <name>ans1</name>
-        <value>tau</value>
+        <value>tau0</value>
       </testinput>
       <expected>
         <name>prt1</name>

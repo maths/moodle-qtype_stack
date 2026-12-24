@@ -26,12 +26,12 @@ eqn: ratsimp((x-aa)*(x-bb)*(x-cc));
 
 numroot:rand([1,2,3])
 
-root:[aa,bb,cc]
+root0:[aa,bb,cc]
 notroot:[-aa,-bb,-cc,0]
 
 
 /*build the mcq */
-mcq:multiselqn(root, numroot, notroot, 4-numroot);
+mcq:multiselqn(root0, numroot, notroot, 4-numroot);
 ta1:mcq[1];
 version:mcq[2];
 corr1:mcq_correct(ta1);</text>

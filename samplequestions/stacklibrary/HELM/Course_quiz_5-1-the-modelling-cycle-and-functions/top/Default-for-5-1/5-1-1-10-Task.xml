@@ -30,9 +30,9 @@
 b: rand([1.5,1.75,2,2.25]);
 c: rand([23,24,25,26,27,28]);
 d: rand([7,8,9]);
-e: d+((b.c)/a);
-ta1: floor(e);
-g: (e-ta1)*60;
+e0: d+((b.c)/a);
+ta1: floor(e0);
+g: (e0-ta1)*60;
 ta2: round(g);
 h: a/b;
 k: c/h;

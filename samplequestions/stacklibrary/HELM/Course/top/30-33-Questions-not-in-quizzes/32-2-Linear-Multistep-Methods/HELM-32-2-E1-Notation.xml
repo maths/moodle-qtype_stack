@@ -36,10 +36,10 @@ Provide a comma-separated list with square brackets like <code>[1, 2, 3, 4]</cod
     </stackversion>
     <questionvariables>
       <text><![CDATA[k: 2;
-alpha: [0,-1,1];
-beta: [-1/12, 8/12, 5/12];
-lside: sum(alpha[j+1]*'y['n+j], j, 0, k);
-rside: sum(beta[j+1]*'f['n+j], j, 0, k);
+alpha0: [0,-1,1];
+beta0: [-1/12, 8/12, 5/12];
+lside: sum(alpha0[j+1]*'y['n+j], j, 0, k);
+rside: sum(beta0[j+1]*'f['n+j], j, 0, k);
 
 
 stack_include("https://raw.githubusercontent.com/mkraska/meclib/main/Maxima/fb_value_EN.mac");]]></text>
@@ -72,7 +72,7 @@ stack_include("https://raw.githubusercontent.com/mkraska/meclib/main/Maxima/fb_v
     <input>
       <name>S_alpha</name>
       <type>algebraic</type>
-      <tans>alpha</tans>
+      <tans>alpha0</tans>
       <boxsize>15</boxsize>
       <strictsyntax>1</strictsyntax>
       <insertstars>0</insertstars>
@@ -90,7 +90,7 @@ stack_include("https://raw.githubusercontent.com/mkraska/meclib/main/Maxima/fb_v
     <input>
       <name>S_beta</name>
       <type>algebraic</type>
-      <tans>beta</tans>
+      <tans>beta0</tans>
       <boxsize>15</boxsize>
       <strictsyntax>1</strictsyntax>
       <insertstars>0</insertstars>
@@ -136,7 +136,7 @@ stack_include("https://raw.githubusercontent.com/mkraska/meclib/main/Maxima/fb_v
         <description/>
         <answertest>AlgEquiv</answertest>
         <sans>S_alpha</sans>
-        <tans>alpha</tans>
+        <tans>alpha0</tans>
         <testoptions/>
         <quiet>0</quiet>
         <truescoremode>=</truescoremode>
@@ -170,7 +170,7 @@ stack_include("https://raw.githubusercontent.com/mkraska/meclib/main/Maxima/fb_v
         <description/>
         <answertest>AlgEquiv</answertest>
         <sans>S_beta</sans>
-        <tans>beta</tans>
+        <tans>beta0</tans>
         <testoptions/>
         <quiet>0</quiet>
         <truescoremode>=</truescoremode>
@@ -230,11 +230,11 @@ stack_include("https://raw.githubusercontent.com/mkraska/meclib/main/Maxima/fb_v
       <description>Test case assuming the teacher's input gets full marks.</description>
       <testinput>
         <name>S_alpha</name>
-        <value>alpha</value>
+        <value>alpha0</value>
       </testinput>
       <testinput>
         <name>S_beta</name>
-        <value>beta</value>
+        <value>beta0</value>
       </testinput>
       <testinput>
         <name>S_k</name>

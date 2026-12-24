@@ -17,7 +17,7 @@
 
   <li><p>\({@d@}^2=\) [[input:ans4]] [[validation:ans4]] [[feedback:prt4]]</p></li>
 
-  <li><p>\({@e@}^2=\) [[input:ans5]] [[validation:ans5]] [[feedback:prt5]]</p></li>
+  <li><p>\({@e0@}^2=\) [[input:ans5]] [[validation:ans5]] [[feedback:prt5]]</p></li>
 </ol>]]></text>
     </questiontext>
     <generalfeedback format="html">
@@ -35,7 +35,7 @@
         <p>\({@d@}^2 = {@d@}*{@d@} = {@ta4@}\)</p>
     </li>
     <li>
-        <p>&lt;\({@e@}^2 = {@e@}*{@e@} = {@ta5@} \)</p>
+        <p>&lt;\({@e0@}^2 = {@e0@}*{@e0@} = {@ta5@} \)</p>
     </li>
 </ol>]]></text>
     </generalfeedback>
@@ -51,20 +51,20 @@
 b: rand_with_prohib(2,5,[a]);
 c: rand([4,5,6]);
 d: rand([0.2,0.3]);
-e: rand([15,20,25,100]);
+e0: rand([15,20,25,100]);
 
 ta1: a^3;
 ta2: b^5;
 ta3: 2^c;
 ta4: d^2;
-ta5: e^2;</text>
+ta5: e0^2;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
       <text>\[{@a@}^3 = {@ta1@}, \quad {@b@}^5 = {@ta2@}, \quad 2^{@c@} ={@ta3@}\]
-\[ {@d@}^2= {@ta4@}, \quad {@e@}^2 = {@ta5@}\]</text>
+\[ {@d@}^2= {@ta4@}, \quad {@e0@}^2 = {@ta5@}\]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

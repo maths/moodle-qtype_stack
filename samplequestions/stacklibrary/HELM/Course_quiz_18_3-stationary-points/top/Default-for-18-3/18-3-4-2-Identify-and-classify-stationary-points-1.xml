@@ -6,7 +6,7 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>Find the stationary points for the function&nbsp;\(f(x,y) = {@exp@}\) .</p>
+<p>Find the stationary points for the function&nbsp;\(f(x,y) = {@exp0@}\) .</p>
 <p> For each stationary point classify it as either a local minimum, a local maximum or a saddle point.
 </p>
 <ol class="HELM_parts">
@@ -26,7 +26,7 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p></p>
-<p>We are asked to find the stationary points of the function \( f(x,y) = {@exp@}.\)</p>
+<p>We are asked to find the stationary points of the function \( f(x,y) = {@exp0@}.\)</p>
 <p>First, find the partial derivatives of \(f(x,y):\)
 </p>\(f_x={@f_x@} \\ f_y={@f_y@}\)
 <p></p>
@@ -107,10 +107,10 @@ f_y: b1*y*(c1-y);
 
 /*Define the function f */
 C: rand(10)+2
-exp: int(f_x,x)+expand(int(f_y,y))+C;
+exp0: int(f_x,x)+expand(int(f_y,y))+C;
 
-partialx: diff(exp, x);
-partialy: diff(exp, y);
+partialx: diff(exp0, x);
+partialy: diff(exp0, y);
 a:solve(partialx = 0, x);
 b:solve(partialy = 0, y);
 /* From the way we set up the point we know that the stationery points are (0,0) and (0,c1) so there is no need to use the solve function to find them. In the following steps, where I evaluate the vallues of  fyy and D I use the defined values and not the ones found from solve. The combination of solve() and ev() BREAKS the question*/ 
@@ -137,7 +137,7 @@ Dval2: ev(D, y=c1);]]></text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\(f= {@exp@} \) so {{@tacoords1@} is local min, {@tacoords2@}, D= {@Dval2@} is saddle point</text>
+      <text>\(f= {@exp0@} \) so {{@tacoords1@} is local min, {@tacoords2@}, D= {@Dval2@} is saddle point</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

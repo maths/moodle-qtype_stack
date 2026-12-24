@@ -42,9 +42,9 @@ pmb: if b > 0 then "+" else "-";
 pmc: if c > 0 then "+" else "-";
 pmb2: if b > 0 then "-" else "+";
 
-alpha: l / (1 - b + c);
-ta1: alpha;
-ta2: alpha * %e^(-x);]]></text>
+alpha0: l / (1 - b + c);
+ta1: alpha0;
+ta2: alpha0 * %e^(-x);]]></text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>

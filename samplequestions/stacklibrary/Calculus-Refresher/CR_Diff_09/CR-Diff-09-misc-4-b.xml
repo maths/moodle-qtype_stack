@@ -11,7 +11,7 @@
 [[input:ans1]] [[validation:ans1]]</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[To solve this question, you will have to use the chain rule <hint>calc_chain_rule</hint> more than once. 
+      <text><![CDATA[To solve this question, you will have to use the chain rule [[facts:calc_chain_rule]] more than once. 
 
 Let \(f({@v@})={@p@}\) and \(g({@v@})={@pp@}\). Then, \(f({@v@})=e^{(g({@v@}))}\)
 
@@ -195,7 +195,7 @@ q:exp(q2);</text>
         <truenextnode>-1</truenextnode>
         <trueanswernote>Result-3-T </trueanswernote>
         <truefeedback format="html">
-          <text><![CDATA[You need to use the chain rule <hint>calc_chain_rule</hint> to differentiate {@p@} with respect to {@v@}.]]></text>
+          <text><![CDATA[You need to use the chain rule [[facts:calc_chain_rule]] to differentiate {@p@} with respect to {@v@}.]]></text>
         </truefeedback>
         <falsescoremode>=</falsescoremode>
         <falsescore>0.0000000</falsescore>

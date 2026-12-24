@@ -7,7 +7,7 @@
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
 <p>Find the first partial derivatives of the function</p>
-\[f(x,y) = {@exp@}.\]
+\[f(x,y) = {@exp0@}.\]
 <p>\(\displaystyle \frac{\partial f}{\partial x} = \) [[input:ans1]] [[validation:ans1]] [[feedback:prt1]]</p>
 <p>\(\displaystyle \frac{\partial f}{\partial y} = \) [[input:ans2]] [[validation:ans2]] [[feedback:prt2]]</p>
 <p>Now find \(f_x({@x1@}, {@y1@})\), \(f_x({@x2@}, {@y2@})\), \(f_y({@x3@}, {@y3@})\) and \(f_y({@x4@}, {@y4@})\).</p>
@@ -18,7 +18,7 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>We are asked to find the first partial derivatives of the function</p>
-\[f(x,y) = {@exp@}.\]
+\[f(x,y) = {@exp0@}.\]
 <p>This gives:</p>
 \[
 \frac{\partial f}{\partial x} = {@ta1@} \quad \text{and} \quad
@@ -43,9 +43,9 @@ f_y({@x4@}, {@y4@}) &amp;= {@val4@}
       <text>ordergreat(x, y);
 a: rand([2, 4, 6, 8]);
 b: 1 + rand(9);
-exp: x + a * y + b;
-f_x: diff(exp, x);
-f_y: diff(exp, y);
+exp0: x + a * y + b;
+f_x: diff(exp0, x);
+f_y: diff(exp0, y);
 
 x1: rand_with_prohib(-3, 3, []);
 x2: rand_with_prohib(-3, 3, [x1]);
@@ -67,7 +67,7 @@ val4: ev(f_y, x=x4, y=y4);</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\[ f(x,y) = {@exp@} \rightarrow f_{x}({@x1@}, {@y1@}) ={@val1@}\]
+      <text>\[ f(x,y) = {@exp0@} \rightarrow f_{x}({@x1@}, {@y1@}) ={@val1@}\]
 \[ f_{x}({@x2@}, {@y2@}) = {@val2@}, \quad f_{y}({@x3@}, {@y3@}) ={@val3@}, \quad f_{y}({@x4@}, {@y4@}) ={@val4@} \]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">

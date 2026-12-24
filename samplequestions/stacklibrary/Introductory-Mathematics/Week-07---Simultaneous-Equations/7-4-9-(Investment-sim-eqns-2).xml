@@ -5,7 +5,7 @@
       <text>7.4.9 (Investment sim eqns. 2)</text>
     </name>
     <questiontext format="moodle_auto_format">
-      <text><![CDATA[<p>Suppose that Carmen invested £{@inv@}, part at {@r1@} and part at {@r2@}. Given that the total interest on the investment was £{@int@}. How much did she invest at each rate? Give your answer as a list of equations e.g. <code>[x=2,y=2]</code>.</p>
+      <text><![CDATA[<p>Suppose that Carmen invested £{@inv@}, part at {@r1@} and part at {@r2@}. Given that the total interest on the investment was £{@int0@}. How much did she invest at each rate? Give your answer as a list of equations e.g. <code>[x=2,y=2]</code>.</p>
 
 <p>[[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
@@ -37,12 +37,12 @@ We can then solve these equations simultaneously, to get our answers to be {@ta1
     </stackversion>
     <questionvariables>
       <text>inv: rand([10000,20000,30000,40000,50000,60000,70000, 80000, 90000]);
-int: 2000+rand([100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500]);
+int0: 2000+rand([100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500]);
 r1: 0.05+(1/100)*rand(5);
 r2: 0.08+(1/100)*rand(20);
 
 eqn1: x  + y = inv;
-eqn2: r1*x +r2*y = int;
+eqn2: r1*x +r2*y = int0;
 eqn2a: expand(100*eqn2); 
 
 ta1: solve([eqn1,eqn2],[x,y])[1];</text>

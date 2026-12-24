@@ -9,7 +9,7 @@
 <p>For each of the functions, identify its graph.</p><p></p><p>\(A: y = \displaystyle{@pr_funcs[1]@}\)</p><p>\(B: y = \displaystyle{@pr_funcs[2]@} \)<br></p><p>\(C: y = \displaystyle{@pr_funcs[3]@} \)<br></p><p>\(D: y = \displaystyle{@pr_funcs[4]@} \)</p><br><p></p><table><tbody><tr><td>{@thumbnailplot(funcstoplot[1],"Function 1")@}</td><td>{@thumbnailplot(funcstoplot[2],"Function 2")@}</td><td>{@thumbnailplot(funcstoplot[3],"Function 3")@}</td><td>{@thumbnailplot(funcstoplot[4],"Function 4")@}</td></tr><tr><td> [[input:ans1]] [[validation:ans1]]</td><td> [[input:ans2]] [[validation:ans2]]</td><td> [[input:ans3]] [[validation:ans3]]</td><td> [[input:ans4]] [[validation:ans4]]</td></tr></tbody></table><p><br></p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>The general form of the sinusoidal function is \( y = A \sin(\omega t +\alpha), \omega&gt;0. \)</p><p>We are given the functions: </p><p></p><p>\(A: y = {@pr_funcs[1]@}\)</p><p>\(B: y = {@pr_funcs[2]@} \)<br></p><p>\(C: y = {@pr_funcs[3]@} \)<br></p><p>\(D: y ={@pr_funcs[4]@} \)</p>We start with the function \( y = {@a*sin(w*t)@} \) which has amplitude \( A = {@a@} \), \( \omega = {@w@}\) and period \( T = \frac{2 \pi}{\omega} = {@T@} = {@dispdp(float(T),2)@}. \)<p>The graph of \( y = {@a*sin(w*t+phi)@}\) is obtained by moving the graph of \( y = {@a*sin(w*t)@} \) horizontally to the left by {@phi@} units. <br>The function \( y = {@(a/2)*sin(w*t)@} \) has \( A = {@a/2@} \), \( \omega = {@w@}\) and period \( T = \frac{2 \pi}{\omega} = {@T@} = {@dispdp(float(T),2)@}. \)</p><p>Finally, the function \( y = {@a*sin(w/2*t)@} \) has \( A = {@a@} \), \( \omega = {@w/2@}\) and period \( T = \frac{2 \pi}{\omega} = {@2*T@} = {@dispdp(float(2*T),2)@}. \)</p>]]></text>
+      <text><![CDATA[<p>The general form of the sinusoidal function is \( y = A \sin(\omega t +\alpha), \omega&gt;0. \)</p><p>We are given the functions: </p><p></p><p>\(A: y = {@pr_funcs[1]@}\)</p><p>\(B: y = {@pr_funcs[2]@} \)<br></p><p>\(C: y = {@pr_funcs[3]@} \)<br></p><p>\(D: y ={@pr_funcs[4]@} \)</p>We start with the function \( y = {@a*sin(w*t)@} \) which has amplitude \( A = {@a@} \), \( \omega = {@w@}\) and period \( T = \frac{2 \pi}{\omega} = {@T@} = {@dispdp(float(T),2)@}. \)<p>The graph of \( y = {@a*sin(w*t+phi0)@}\) is obtained by moving the graph of \( y = {@a*sin(w*t)@} \) horizontally to the left by {@phi0@} units. <br>The function \( y = {@(a/2)*sin(w*t)@} \) has \( A = {@a/2@} \), \( \omega = {@w@}\) and period \( T = \frac{2 \pi}{\omega} = {@T@} = {@dispdp(float(T),2)@}. \)</p><p>Finally, the function \( y = {@a*sin(w/2*t)@} \) has \( A = {@a@} \), \( \omega = {@w/2@}\) and period \( T = \frac{2 \pi}{\omega} = {@2*T@} = {@dispdp(float(2*T),2)@}. \)</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -21,10 +21,10 @@
     <questionvariables>
       <text><![CDATA[a: rand([2,4,6,8])
 w: rand(5)+2
-phi: rand([%pi/4, %pi/3])
+phi0: rand([%pi/4, %pi/3])
 T: 2*%pi/w
 
-funcs:[a*sin(w*t), a*sin(w*t+phi), a*sin(w/2*t), (a/2)*sin(w*t)];
+funcs:[a*sin(w*t), a*sin(w*t+phi0), a*sin(w/2*t), (a/2)*sin(w*t)];
 /* Choose functions to plot */
 funcstoplot:rand_selection(funcs,4);
 /* permute the graphs but keep note of which ones are right! */

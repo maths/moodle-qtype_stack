@@ -31,7 +31,7 @@ cc: rand(3)+1;
 dd: -aa;
 
 simp:true;
-factor: x + dd;
+factor0: x + dd;
 eqn1: (x + dd)*(x + cc)*(x + bb)*(x + aa);
 eqn: x^4 + (aa + bb + cc + dd)*x^3 + (aa*bb + aa*cc + aa*dd + bb*cc + bb*dd + cc*dd)*x^2 + (aa*bb*cc + aa*bb*dd + aa*cc*dd + bb*cc*dd)*x + aa*bb*cc*dd;</text>
     </questionvariables>

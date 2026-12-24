@@ -30,8 +30,8 @@ n3:ev(n1+rand(3)+1,simp);
 n4:ev(n2+rand(2)+2,simp);
 exp1: n1+n2*%i;
 exp2: n3+n4*%i;
-num:ev(2*exp1+3*exp2,simp);
-num1:ratsimp(num);
+num0:ev(2*exp1+3*exp2,simp);
+num1:ratsimp(num0);
 den:ev(2*exp1-3*exp2,simp);
 den1:ratsimp(den);
 

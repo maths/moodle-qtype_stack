@@ -7,7 +7,7 @@
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
 <p>Find the family of solutions of the differential equation</p>
-\[\frac{\mathrm{d}y}{\mathrm{d}x} = {@exp@}.\]
+\[\frac{\mathrm{d}y}{\mathrm{d}x} = {@exp0@}.\]
 <p>Make sure to include the arbitrary constant in your solution.</p>
 <p>\(y = \) [[input:ans1]] [[validation:ans1]] [[feedback:prt1]]</p>
 <p>Now find the unique solution such that \(y({@x1@}) = {@y1@}\).</p>
@@ -15,9 +15,9 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>We are asked for the general solution of the differential equation</p>
-\[\frac{\mathrm{d}y}{\mathrm{d}x} = {@exp@}.\]
+\[\frac{\mathrm{d}y}{\mathrm{d}x} = {@exp0@}.\]
 <p>We begin by integrating the equation with respect to \(x\). This gives the family of solutions:</p>
-\[y = \int {@exp@} \,\mathrm{d}x = {@ta1@}\]
+\[y = \int {@exp0@} \,\mathrm{d}x = {@ta1@}\]
 <p>Next, we are asked to find the unique solution such that \(y({@x1@}) = {@y1@}\). In order
     to do this, we must find the corresponding value of \(c\).
 </p>
@@ -36,8 +36,8 @@
       <text>a: rand([-4, -2, 2, 4]);
 x1: rand([-1, 1]);
 y1: rand_with_prohib(-4, 4, [0]);
-exp: a * x;
-I: int(exp, x);
+exp0: a * x;
+I: int(exp0, x);
 ta1: I + c;
 
 c1: ev(y - I, x=x1, y=y1);
@@ -47,7 +47,7 @@ ta2: I + c1;</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\(y' = {@exp@} \implies y = {@ta1@}, \quad y({@x1@}) = {@y1@} \implies c = {@c1@}\)</text>
+      <text>\(y' = {@exp0@} \implies y = {@ta1@}, \quad y({@x1@}) = {@y1@} \implies c = {@c1@}\)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

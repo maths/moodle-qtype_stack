@@ -33,7 +33,7 @@ Now, let us start with an answer that has already been processed into matrix for
     lv:listofvars(ta);
 
     /* Sanity check: make sure the student's answer is linear in its parameters. */
-    deg:apply(max, maplist(lambda([ex], hipow(ta, ex)), lv));
+    dg:apply(max, maplist(lambda([ex], hipow(ta, ex)), lv));
 
 The first thing is to note Maxima's 
 

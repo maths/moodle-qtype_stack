@@ -6,15 +6,15 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>If <span class="math inline">\({@%i@}\)</span> is one root of the cubic equation <span class="math inline">\({@exp@}=0\)</span> find the two other roots. Your answers must be precise.</p>
+<p>If <span class="math inline">\({@%i@}\)</span> is one root of the cubic equation <span class="math inline">\({@exp0@}=0\)</span> find the two other roots. Your answers must be precise.</p>
 <p>\(x=\) [[input:ans1]] [[validation:ans1]]</p>
 <p>\(x=\) [[input:ans2]] [[validation:ans2]]</p><p>[[feedback:prt1]]<br></p>
 <p><br></p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We are given the equation \({@exp@} = 0\). We are given that one of the roots of the polynomial is \(i\). So \(-i\) is also a root since complex roots come in conjugate pairs.</p>
+      <text><![CDATA[<p>We are given the equation \({@exp0@} = 0\). We are given that one of the roots of the polynomial is \(i\). So \(-i\) is also a root since complex roots come in conjugate pairs.</p>
 
-<p>Then \({@exp@} = (x+i)(x-i)(x-a) = ({@expand((x+%i)*(x-%i))@})(x-a).\) If we expand the brackets and compare coefficients, we get \(a = {@n1@}\).</p>
+<p>Then \({@exp0@} = (x+i)(x-i)(x-a) = ({@expand((x+%i)*(x-%i))@})(x-a).\) If we expand the brackets and compare coefficients, we get \(a = {@n1@}\).</p>
 
 <p>Therefore the two other roots are \(x=-i\) and \(x={@n1@}\).</p>]]></text>
     </generalfeedback>
@@ -28,7 +28,7 @@
     <questionvariables>
       <text>n1: 1+rand(3);
 n2: 2+rand(4);
-exp:expand((x-%i)*(x+%i)*(x-n1));
+exp0:expand((x-%i)*(x+%i)*(x-n1));
 qq: (x+%i)*(x-n1);
 ans:solve(qq,x);
 ta1:-%i;
@@ -38,7 +38,7 @@ ta2:n1;</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\( {@exp@}=0\),the roots are \({@ta1@}\) and \({@ta2@}\).</text>
+      <text>\( {@exp0@}=0\),the roots are \({@ta1@}\) and \({@ta2@}\).</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

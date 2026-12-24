@@ -5,10 +5,10 @@
       <text>AlgMap-6.6</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>\({\left({@e@}\right)}^0\) = [[input:ans]]. You may assume that \( {@v@} \neq 0 \). [[validation:ans]]</p>]]></text>
+      <text><![CDATA[<p>\({\left({@e0@}\right)}^0\) = [[input:ans]]. You may assume that \( {@v@} \neq 0 \). [[validation:ans]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>Remember that \(x^0=1\) for all \(x\neq0\). Therefore \({\left({@e@}\right)}^0=1\).</p>]]></text>
+      <text><![CDATA[<p>Remember that \(x^0=1\) for all \(x\neq0\). Therefore \({\left({@e0@}\right)}^0=1\).</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -19,14 +19,14 @@
     </stackversion>
     <questionvariables>
       <text>v:ev(rand([x,y,z,t]),simp);
-e:ev(v*rand([1,2,3,4,5,-1,-2,-3,-4,-5]),simp);
+e0:ev(v*rand([1,2,3,4,5,-1,-2,-3,-4,-5]),simp);
 ta:1;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text><![CDATA[<p>[[feedback:prt1]]</p>]]></text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\[{\left({@e@}\right)}^0 = {@ta@}.\]</text>
+      <text>\[{\left({@e0@}\right)}^0 = {@ta@}.\]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

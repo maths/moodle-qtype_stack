@@ -45,7 +45,7 @@ Carry out the next time-step to find an approximation to \\\( u \\\) at \\\( t =
       <text><![CDATA[[L,dx]: rand([[0.6,0.15], [0.8,0.2], [0.4,0.1] ]);
 c: 1.4+rand([-0.1,0,0.1]);
 dt: 0.1;
-mu: c * dt / dx;
+mu0: c * dt / dx;
 
 /* Given values after 6th and 7th time steps */
 u6: [0.0000, 0.1024+rand_with_step(-0.02, 0.02,0.0001), 
@@ -61,7 +61,7 @@ u8: makelist(0.0, i, 1, 5);
 
 /* Apply the numerical method for j = 2, 3, 4 (internal points) */
 for j:2 thru 4 do (
-    u8[j] : 2*u7[j] - u6[j] + mu^2 * (u7[j+1] - 2*u7[j] + u7[j-1])
+    u8[j] : 2*u7[j] - u6[j] + mu0^2 * (u7[j+1] - 2*u7[j] + u7[j-1])
 );
 
 u8: matrix(u8);
@@ -72,7 +72,7 @@ stack_include("https://raw.githubusercontent.com/mkraska/meclib/main/Maxima/fb_v
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>{@'L=L@}, {@'dx=dx@}, {@'c=c@}, {@matrix(u6,u7, args(u8)[1])@}, {@'mu=mu@}</text>
+      <text>{@'L=L@}, {@'dx=dx@}, {@'c=c@}, {@matrix(u6,u7, args(u8)[1])@}, {@'mu0=mu0@}</text>
     </questionnote>
     <questiondescription format="markdown">
       <text/>
@@ -96,7 +96,7 @@ stack_include("https://raw.githubusercontent.com/mkraska/meclib/main/Maxima/fb_v
     <input>
       <name>S_mu</name>
       <type>numerical</type>
-      <tans>dispsf(mu,3)</tans>
+      <tans>dispsf(mu0,3)</tans>
       <boxsize>6</boxsize>
       <strictsyntax>1</strictsyntax>
       <insertstars>0</insertstars>
@@ -142,7 +142,7 @@ stack_include("https://raw.githubusercontent.com/mkraska/meclib/main/Maxima/fb_v
         <description/>
         <answertest>NumSigFigs</answertest>
         <sans>S_mu</sans>
-        <tans>mu</tans>
+        <tans>mu0</tans>
         <testoptions>3</testoptions>
         <quiet>0</quiet>
         <truescoremode>=</truescoremode>
@@ -159,7 +159,7 @@ stack_include("https://raw.githubusercontent.com/mkraska/meclib/main/Maxima/fb_v
         <falsenextnode>-1</falsenextnode>
         <falseanswernote>mu-1-F</falseanswernote>
         <falsefeedback format="html">
-          <text>{@fb_unit(S_mu,mu,0.005)@}</text>
+          <text>{@fb_unit(S_mu,mu0,0.005)@}</text>
         </falsefeedback>
       </node>
     </prt>
@@ -216,7 +216,7 @@ stack_include("https://raw.githubusercontent.com/mkraska/meclib/main/Maxima/fb_v
       <description>Test case assuming the teacher's input gets full marks.</description>
       <testinput>
         <name>S_mu</name>
-        <value>dispsf(mu,3)</value>
+        <value>dispsf(mu0,3)</value>
       </testinput>
       <testinput>
         <name>S_u8</name>
@@ -240,7 +240,7 @@ stack_include("https://raw.githubusercontent.com/mkraska/meclib/main/Maxima/fb_v
       <description>Test case assuming the teacher's input gets full marks.</description>
       <testinput>
         <name>S_mu</name>
-        <value>dispsf(mu,3)</value>
+        <value>dispsf(mu0,3)</value>
       </testinput>
       <testinput>
         <name>S_u8</name>

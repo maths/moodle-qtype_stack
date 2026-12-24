@@ -11,8 +11,8 @@ A factory has \({@ma@}\) machines. \({@em@}\) of these have been given an experi
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<h4 class="HELM_solution">Solution</h4>
-<p>There are \(\binom{{@ma@}}{{@de@}}\) possible different selections of \({@de@}\) machines and all are equally likely, \(\binom{{@em@}}{2}\) different choices of two modified machines, and \(\binom{{@nm@}}{{@de2@}}\) different choices of \({@de2@}\) non-modified machines. Hence the required probability is \[
-\dfrac{\binom{{@em@}}{2}\times\binom{{@nm@}}{{@de2@}}}{\binom{{@ma@}}{{@de@}}} = {@ta1@}
+<p>There are \(\binom{{@ma@}}{{@de@}}\) possible different selections of \({@de@}\) machines and all are equally likely, \(\binom{{@em@}}{2}\) different choices of two modified machines, and \(\binom{{@nm0@}}{{@de2@}}\) different choices of \({@de2@}\) non-modified machines. Hence the required probability is \[
+\dfrac{\binom{{@em@}}{2}\times\binom{{@nm0@}}{{@de2@}}}{\binom{{@ma@}}{{@de@}}} = {@ta1@}
 \]
 </p>]]></text>
     </generalfeedback>
@@ -27,9 +27,9 @@ A factory has \({@ma@}\) machines. \({@em@}\) of these have been given an experi
       <text>ma : 20+rand(20); 
 em : 4+rand(3);
 de : 8+rand(6);
-nm : ma - em;
+nm0 : ma - em;
 de2 : de-2;
-ta1 : binomial(em,2)*binomial(nm,de2)/binomial(ma,de);</text>
+ta1 : binomial(em,2)*binomial(nm0,de2)/binomial(ma,de);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>

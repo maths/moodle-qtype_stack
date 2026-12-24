@@ -41,8 +41,8 @@ How many accurate signiﬁcant ﬁgures does your answer have?
       <text><![CDATA[rsf: rand([4,5,6]);
 p: rand_with_step(50,200,2);
 
-root:significantfigures(sqrt(p^2/4-1),rsf);
-x1: -p/2+root;
+root0:significantfigures(sqrt(p^2/4-1),rsf);
+x1: -p/2+root0;
 
 asf(a,b):= block(
     if b = 0.0 or b=0 then return(0),
@@ -73,7 +73,7 @@ sf: asf(x0, x);]]></text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>{@p@}, {@rsf@}, {@root@}, {@float(-p/2+sqrt(p^2/4-1))@} , {@x1@},  {@sf@}</text>
+      <text>{@p@}, {@rsf@}, {@root0@}, {@float(-p/2+sqrt(p^2/4-1))@} , {@x1@},  {@sf@}</text>
     </questionnote>
     <questiondescription format="markdown">
       <text>The challenge is to determine the number of significant digits in the result. 
@@ -103,7 +103,7 @@ failed test cases:
     <input>
       <name>S_root</name>
       <type>numerical</type>
-      <tans>root</tans>
+      <tans>root0</tans>
       <boxsize>8</boxsize>
       <strictsyntax>1</strictsyntax>
       <insertstars>0</insertstars>
@@ -167,7 +167,7 @@ failed test cases:
         <description/>
         <answertest>NumSigFigs</answertest>
         <sans>S_root</sans>
-        <tans>root</tans>
+        <tans>root0</tans>
         <testoptions>rsf</testoptions>
         <quiet>0</quiet>
         <truescoremode>=</truescoremode>
@@ -282,7 +282,7 @@ rfn: significantfigures(fn,S_sf);</text>
       <description>Test case assuming the teacher's input gets full marks.</description>
       <testinput>
         <name>S_root</name>
-        <value>dispsf(root,6)</value>
+        <value>dispsf(root0,6)</value>
       </testinput>
       <testinput>
         <name>S_sf</name>

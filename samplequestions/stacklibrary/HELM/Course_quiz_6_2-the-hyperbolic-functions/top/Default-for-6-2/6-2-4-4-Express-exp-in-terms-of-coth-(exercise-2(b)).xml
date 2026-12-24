@@ -24,7 +24,7 @@
 uu: rand([3,5,7]);
 vv: rand([2,4,8]);
 xx: rand([x,y,z,t]);
-exp: cosh(aa*xx) + sinh(aa*xx);
+exp0: cosh(aa*xx) + sinh(aa*xx);
 expn: cosh(aa*xx) - sinh(aa*xx);
 nn: uu*exp(aa*xx); 
 dd: vv*exp(aa*xx) - vv*expn(aa*xx);

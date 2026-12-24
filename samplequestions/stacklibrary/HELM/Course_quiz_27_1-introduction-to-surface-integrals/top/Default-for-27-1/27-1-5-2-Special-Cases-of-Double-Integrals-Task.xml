@@ -104,8 +104,8 @@ zmax: bb + 1;
 zmin: aa - 1;
 wmax: dd + 1;
 wmin: cc - 1;
-exp: z*(w + 1);
-inn: int(exp, w, cc, dd);
+exp0: z*(w + 1);
+inn: int(exp0, w, cc, dd);
 ta1: int(inn, z, aa, bb);</text>
     </questionvariables>
     <specificfeedback format="html">

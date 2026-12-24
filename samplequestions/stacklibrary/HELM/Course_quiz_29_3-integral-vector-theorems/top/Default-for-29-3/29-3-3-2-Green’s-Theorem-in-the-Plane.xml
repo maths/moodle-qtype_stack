@@ -88,7 +88,7 @@ y^2 - \frac{1}{6}y^3 \right]_2^0 = -\frac{14}{3}\) </p>
 <h4 class="HELM_solution">Solution</h4>
 <p>Firstly, the area of the segment \(ADBC\) can be found by subtracting the area of the triangle \(OADB\) from the area of the sector \(OACB\). The triangle has area \(\frac{1}{2} \times 2\sqrt{3}  \times 1 = \sqrt{3}\). The sector has area \(\frac{\pi}{3} \times  2^2 = \frac{4}{3}\pi\). Thus segment \(ADBC\) has area \(\frac{4}{3}\pi - \sqrt{3}\). </p>
 <p> Now, evaluate the integral \( \displaystyle\oint_C \{x \mathrm{d}y - y \mathrm{d}x\}\) around the segment. </p>
-<p:> Along the line, \(y = 1\), \(\mathrm{d}y = 0\) so the integral \( \displaystyle\int_C  \{x \mathrm{d}y - y \mathrm{d}x\}\) becomes \( \displaystyle\int_{-\sqrt{3}}^{\sqrt{3}} (x \times 0  - 1\times  \mathrm{d}x) =  \displaystyle\int_{-\sqrt{3}}^{\sqrt{3}}(- \mathrm{d}x) = - 2\sqrt{3}\). </p>
+<p> Along the line, \(y = 1\), \(\mathrm{d}y = 0\) so the integral \( \displaystyle\int_C  \{x \mathrm{d}y - y \mathrm{d}x\}\) becomes \( \displaystyle\int_{-\sqrt{3}}^{\sqrt{3}} (x \times 0  - 1\times  \mathrm{d}x) =  \displaystyle\int_{-\sqrt{3}}^{\sqrt{3}}(- \mathrm{d}x) = - 2\sqrt{3}\). </p>
 <p> Along the arc of the circle, \(y = \sqrt{4-x^2} = (4-x^2)^{1/2}\) so \(\mathrm{d}y = -x (4-x^2)^{-1/2} \mathrm{d}x\).</p>
 
 <p> The integral \( \displaystyle\int_C \{x \mathrm{d}y - y \mathrm{d}x\}\) becomes </p>

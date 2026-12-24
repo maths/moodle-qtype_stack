@@ -35,11 +35,11 @@ a:rand(8)+2;
 b:rand([-1,1]);
 c:rand(8)+1;
 d:rand([-1,1]);
-e:rand(8)+2;
+e0:rand(8)+2;
 f:rand([-1,1]);
 k1:a*b;
 k2:c*d;
-cf1:e*f;
+cf1:e0*f;
 ta:expand(k1*(k2+cf1*v));</text>
     </questionvariables>
     <specificfeedback format="html">

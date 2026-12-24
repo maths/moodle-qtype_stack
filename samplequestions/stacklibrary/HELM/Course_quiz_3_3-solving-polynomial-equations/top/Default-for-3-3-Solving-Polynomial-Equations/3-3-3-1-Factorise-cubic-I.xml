@@ -6,10 +6,10 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>Factorise {@eqn@} into a linear and quadratic product given that {@factor@} is a factor:</p><p>\( {@eqn@} = ( {@factor@}) ( \)&nbsp;[[input:ans1]] [[validation:ans1]] \( x^2 + \)&nbsp;[[input:ans2]] [[validation:ans2]] \( x + \)&nbsp;[[input:ans3]] [[validation:ans3]] \( ) \)&nbsp;[[feedback:prt1]]</p>]]></text>
+<p>Factorise {@eqn@} into a linear and quadratic product given that {@factor0@} is a factor:</p><p>\( {@eqn@} = ( {@factor0@}) ( \)&nbsp;[[input:ans1]] [[validation:ans1]] \( x^2 + \)&nbsp;[[input:ans2]] [[validation:ans2]] \( x + \)&nbsp;[[input:ans3]] [[validation:ans3]] \( ) \)&nbsp;[[feedback:prt1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We can write&nbsp;\( {@eqn@} = ( {@factor@}) (ax^2 + bx + c) \).</p><p>Try expanding the right hand side and equating the coefficients to find \(a\), \(b\), and \(c\). Be careful not to make a slip in your algebra!<br></p><p>We obtain \( {@eqn@} = ( {@factor@}) ( x^2 + ({@bb@}) x + {@cc@} ) \)</p>]]></text>
+      <text><![CDATA[<p>We can write&nbsp;\( {@eqn@} = ( {@factor0@}) (ax^2 + bx + c) \).</p><p>Try expanding the right hand side and equating the coefficients to find \(a\), \(b\), and \(c\). Be careful not to make a slip in your algebra!<br></p><p>We obtain \( {@eqn@} = ( {@factor0@}) ( x^2 + ({@bb@}) x + {@cc@} ) \)</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -30,7 +30,7 @@ d3: cc + bb*dd;
 d4: cc*dd;
 
 simp:true;
-factor: x + dd;
+factor0: x + dd;
 quad: aa*x^2+bb*x+cc;
 eqn: aa*x^3 + (bb + aa*dd)*x^2 + (cc + bb*dd)*x + cc*dd;</text>
     </questionvariables>
@@ -38,7 +38,7 @@ eqn: aa*x^3 + (bb + aa*dd)*x^2 + (cc + bb*dd)*x + cc*dd;</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\({@eqn@} = ({@factor@})({@quad@})\)</text>
+      <text>\({@eqn@} = ({@factor0@})({@quad@})\)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

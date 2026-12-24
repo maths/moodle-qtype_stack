@@ -97,11 +97,11 @@ ta4: ev(f,x=1);
 ta5: ev(f,x=2);
 fat3: ev(f,x=3);
 
-max: f(a/2);
-min: f(a/3);
+max0: f(a/2);
+min0: f(a/3);
 
 c_funcs: [f];
-w_funcs: [-f, f-max, -f+max];
+w_funcs: [-f, f-max0, -f+max0];
 /* Choose functions to plot */
 funcs: append(c_funcs, rand_selection(w_funcs,3)) 
 /* permute the graphs but keep note of which ones are right! */

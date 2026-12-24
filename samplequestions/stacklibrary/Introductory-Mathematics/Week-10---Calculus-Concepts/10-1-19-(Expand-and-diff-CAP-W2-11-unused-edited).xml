@@ -10,10 +10,11 @@
     <generalfeedback format="html">
       <text><![CDATA[Expanding the brackets and simplifying gives us \[{@p@}={@q@}.\]&nbsp;The formula for the derivative of a power then implies that
  
- \begin{align*}<br>
- \frac{d}{d{@v@}}\left( {@p@}\right)  <br>&amp; =  \frac{d}{d{@v@}}\left( {@q@}\right)  \\
-    <br>&amp; = {@rdm1*diff(qqq2,v)@} + {@rdm1*rdm3*diff(qqq1,v)@}+ {@rdm2*rdm3*diff(qqq3,v)@}.
-  \end{align*}]]></text>
+ \begin{align*}
+ \frac{d}{d{@v@}}\left( {@p@}\right) &amp; =  \frac{d}{d{@v@}}\left( {@q@}\right)  \\
+&amp; = {@rdm1*diff(qqq2,v)@} + {@rdm1*rdm3*diff(qqq1,v)@}+ {@rdm2*rdm3*diff(qqq3,v)@}.
+  
+\end{align*}]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

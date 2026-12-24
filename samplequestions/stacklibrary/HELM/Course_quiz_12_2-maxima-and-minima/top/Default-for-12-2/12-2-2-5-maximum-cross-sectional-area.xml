@@ -40,21 +40,20 @@
     <generalfeedback format="html">
       <text><![CDATA[<ol class="HELM_parts">
 
-<li><p dir="ltr" style="text-align: left;">Note that the store has the shape of a trapezium. So the cross-sectional area (\(A\)) of the store is given by the formula: Area \(=\) average length of parallel sides \(\times\) distance between parallel sides:<br>\[<br>A=\frac{1}{2}(y+3)x \qquad\qquad
-    (1)
-    <br>\]</p></li>
+<li><p dir="ltr" style="text-align: left;">Note that the store has the shape of a trapezium. So the cross-sectional area (\(A\)) of the store is given by the formula: Area \(=\) average length of parallel sides \(\times\) distance between parallel sides:<br>\[A=\frac{1}{2}(y+3)x \qquad\qquad
+    (1)\]</p></li>
 
 <li><p>The lengths \(x\) and \(y\) are related through the fact that \(AB+BC= {@const@}\), where \(BC=y\) and \(AB=\sqrt{x^2+ (3-y)^2}\). </p></li>
 
-<li><p>Hence\(\sqrt{x^2+ (3-y)^2}+y= {@const@}\). This equation can be rearranged in the following way:<br>\[<br>\sqrt{x^2+
-    (3-y)^2}= {@const@}-y \iff x^2+ (3-y)^2= ({@const@}-y)^2\quad \mbox{ i.e. }\;\; {@expand(x^2+(3-y)^2)@}= {@expand((const-y)^2)@}<br>\]<br>which implies that \[{@ta3@}.\qquad\qquad (2)\]</p></li>
+<li><p>Hence\(\sqrt{x^2+ (3-y)^2}+y= {@const@}\). This equation can be rearranged in the following way:<br>\[\sqrt{x^2+
+    (3-y)^2}= {@const@}-y \iff x^2+ (3-y)^2= ({@const@}-y)^2\quad \mbox{ i.e. }\;\; {@expand(x^2+(3-y)^2)@}= {@expand((const-y)^2)@}\]<br>which implies that \[{@ta3@}.\qquad\qquad (2)\]</p></li>
 
-<li><p>It is necessary to eliminate either \(x\) or \(y\) from (1) and (2) to obtain an equation in a single variable. Using \(y\) instead of \(x\) as the variable will avoid having square roots appearing in the expression for the cross-sectional area. Hence<br>\[<br>{@eq4@}.\qquad
-    \qquad (3)<br>\]<br>Substituting for \(y\) from Equation (3) into Equation (1) gives <br>\[<br>A={@ev(cross_area,eq4)@}={@area_sub@}<br>\]<br>To find turning points, we evaluate \(\dfrac{\mathrm{d}A}{\mathrm{d}x}\) from above to get <br>\[<br>\dfrac{\mathrm{d}A}{\mathrm{d}x}={@darea@}<br>\]<br>Solving
+<li><p>It is necessary to eliminate either \(x\) or \(y\) from (1) and (2) to obtain an equation in a single variable. Using \(y\) instead of \(x\) as the variable will avoid having square roots appearing in the expression for the cross-sectional area. Hence<br>\[{@eq4@}.\qquad
+    \qquad (3)\]<br>Substituting for \(y\) from Equation (3) into Equation (1) gives <br>\[A={@ev(cross_area,eq4)@}={@area_sub@}\]<br>To find turning points, we evaluate \(\dfrac{\mathrm{d}A}{\mathrm{d}x}\) from above to get <br>\[\dfrac{\mathrm{d}A}{\mathrm{d}x}={@darea@}\]<br>Solving
     the equation \(\dfrac{\mathrm{d}A}{\mathrm{d}x}= 0\) gives \(\displaystyle {@darea@} = 0 \;\implies\; {@simplify(darea=0)@}\).
 </p>
 <p dir="ltr" style="text-align: left;"> Hence \(x=\pm {@ta4@}=\pm {@x_approx@}\). Only \(x&gt;0\) is of interest, so \(x={@ta4@} = {@x_approx@}\) gives the required turning point. <br></p>
-<p dir="ltr" style="text-align: left;"><strong>Check</strong>: Differentiating \(\dfrac{\mathrm{d}A}{\mathrm{d}x}\) and using the positive \(x\) solution gives <br>\[<br>\frac{\mathrm{d}^2A}{\mathrm{d}x^2}={@diff(darea,x)@}={@subst(point[1],diff(darea,x))@} &lt;0<br>\]<br>Since the second derivative is negative then the cross-sectional
+<p dir="ltr" style="text-align: left;"><strong>Check</strong>: Differentiating \(\dfrac{\mathrm{d}A}{\mathrm{d}x}\) and using the positive \(x\) solution gives <br>\[\frac{\mathrm{d}^2A}{\mathrm{d}x^2}={@diff(darea,x)@}={@subst(point[1],diff(darea,x))@} &lt;0\]<br>Since the second derivative is negative then the cross-sectional
     area is a maximum. This is the only turning point identified for \(A &gt;0\) and it is identified as a maximum. To find the corresponding value of \(y\), substitute \(x= {@ta4@}={@x_approx@}\) into \({@eq3@}\) to get \( {@ev(eq3,point[1])@}= {@y_approx@}\).
     So the values of \(x\) and \(y\) that yield the maximum cross-sectional area are \({@x_approx@}\,m\) and \({@y_approx@}\,m\) respectively. </p> </li>
 
@@ -88,8 +87,8 @@ eq4: solve(eq2,y)[1];
 
 area_sub: expandwrt(ev(cross_area,eq4),x^2)
 darea: diff(area_sub, x);
-points: solve([eq4,darea=0],[x,y]);
-point: sublist(points, lambda([x], is(rhs(x[1])>0)))[1];
+points0: solve([eq4,darea=0],[x,y]);
+point: sublist(points0, lambda([x], is(rhs(x[1])>0)))[1];
 max_area: subst(point,cross_area);
 
 

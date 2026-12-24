@@ -148,7 +148,7 @@
 
 <li> Complete the table and use it to find the intercept and slope of the linear regression line. (Do not round the answers for the table, but give the intercept and slope to 3 significant figures).<p></p><p>slope = [[input:ans9]] [[validation:ans9]] [[feedback:prt9]]<br></p><p>intercept = [[input:ans10]] [[validation:ans10]] [[feedback:prt10]]</p>
 
-</li><li>Use your model to predict what we should expect the modulus of rupture to be for a piece of timber that has a modulus of elasticity of {@var@} (<b>N/mm</b><sup style="color: inherit;">2</sup><span style="color: inherit; font-size: 10pt;">×10</span><sup style="color: inherit;">3</sup><span style="color: inherit; font-size: 10pt;">). Give your answer to 3 significant figures. [[input:ans11]] [[validation:ans11]] [[feedback:prt11]]
+</li><li>Use your model to predict what we should expect the modulus of rupture to be for a piece of timber that has a modulus of elasticity of {@var@} (<b>N/mm</b><sup style="color: inherit;">2</sup><span style="color: inherit; font-size: 10pt;">×10</span><sup style="color: inherit;">3</sup><span style="color: inherit; font-size: 10pt;">). Give your answer to 3 significant figures.</span> [[input:ans11]] [[validation:ans11]] [[feedback:prt11]]
 
 <p><span style="color: inherit; font-size: 10pt;">[[validation:ans8]] [[feedback:prt8]]</span><br></p><p></p><p>[[validation:ans1]] [[feedback:prt1]]&nbsp;<br></p><p>[[validation:ans2]]&nbsp;[[feedback:prt2]]&nbsp;</p><p>[[validation:ans3]] [[feedback:prt3]]&nbsp;</p><p>[[validation:ans4]] [[feedback:prt4]]&nbsp;</p><p>[[validation:ans5]] [[feedback:prt5]]&nbsp;</p><p>[[validation:ans6]] [[feedback:prt6]]&nbsp;</p><p>[[validation:ans7]] [[feedback:prt7]]</p></li></ol>]]></text>
     </questiontext>

@@ -6,9 +6,9 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>Express <span class="math inline">\(z={@exp@}(a+ib)\)</span> in Cartesian form:</p>
+<p>Express <span class="math inline">\(z={@exp0@}(a+ib)\)</span> in Cartesian form:</p>
 <p>\(z=\quad\)[[input:ans1]][[validation:ans1]] \(\quad+\quad\) [[input:ans2]][[validation:ans2]]\(\ \ i\)&nbsp; &nbsp; [[feedback:prt1]]&nbsp; [[feedback:prt2]]&nbsp;</p><p><strong>Hint:</strong> the imaginary unit, \(i\), should not appear in your final expressions.</p>
-<p> Therefore find the real and imaginary parts of \(z = {@exp@}(1 + {@im@}i)\). Express your answers in decimal form, rounding to 3 decimal places if necessary:</p>
+<p> Therefore find the real and imaginary parts of \(z = {@exp0@}(1 + {@im@}i)\). Express your answers in decimal form, rounding to 3 decimal places if necessary:</p>
 <ul>
 <li> \(\text{Re}(z)=\quad\)[[input:ans3]][[validation:ans3]][[feedback:prt3]]</li>
 <li> \(\text{Im}(z)=\quad\)[[input:ans4]][[validation:ans4]][[feedback:prt4]]</li>
@@ -31,7 +31,7 @@ im: %pi/den;
 /*Two lists, each corresponding to identity for sinh or cosh*/
 expr: rand([[sinh,sinh(a),cos(b),cosh(a),sin(b),cosh,sinh(1),cos(im),cosh(1),sin(im)],[cosh,cosh(a),cos(b),sinh(a),sin(b),sinh,cosh(1),cos(im),sinh(1),sin(im)]]);
 /*exp is for the question text*/
-exp: expr[1];
+exp0: expr[1];
 ta1: expr[2]*expr[3];
 ta2: expr[4]*expr[5];
 ta3: ev(0.001*round(1000*expr[7]*expr[8]),simp);

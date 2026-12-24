@@ -5,7 +5,7 @@
       <text>6.2.7 (Arc length from circumference)</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>Given that the circumference of the circle is \(C = {@cc@}\) and \(\theta = {@theta@}\). What is the arc length from points \(A\) to \(B\)? Give your answer to the nearest whole number.</p>
+      <text><![CDATA[<p>Given that the circumference of the circle is \(C = {@cc@}\) and \(\theta = {@theta0@}\). What is the arc length from points \(A\) to \(B\)? Give your answer to the nearest whole number.</p>
 </br>
 <p><img style="display: block; margin-left: auto; margin-right: auto;" src="@@PLUGINFILE@@/Arc%20length%20question.png" alt="diagram shoing arc length of a circle" width="383" height="336" /></p>
 <p> </p>
@@ -15,7 +15,7 @@
     <generalfeedback format="html">
       <text><![CDATA[<p>Recall that the arc length between two points on the circumference of a circle is given by \(a = \frac{\theta \pi r}{180^\circ}\) and the circumference of a circle is given by \(C = 2 \pi r\). Therefore, rearranging we get that \(\frac{C}{2} = \pi r\), so subsituting this into the equation for arc length we obtain \(a = \frac{\theta C}{360^\circ}\). Hence the arc length is given by 
 \[
-a = \frac{{@theta@} \cdot {@cc@}}{360^\circ}
+a = \frac{{@theta0@} \cdot {@cc@}}{360^\circ}
 \]
 Hence arc length \(={@ta1@}\)
 </p>]]></text>
@@ -28,10 +28,10 @@ Hence arc length \(={@ta1@}\)
       <text>2020081700</text>
     </stackversion>
     <questionvariables>
-      <text>theta: 50+rand(40);
+      <text>theta0: 50+rand(40);
 cc: 22.76 + rand(10);
 
-ta1: round((theta*cc)/360);</text>
+ta1: round((theta0*cc)/360);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text><![CDATA[<p>[[feedback:prt1]]</p>]]></text>

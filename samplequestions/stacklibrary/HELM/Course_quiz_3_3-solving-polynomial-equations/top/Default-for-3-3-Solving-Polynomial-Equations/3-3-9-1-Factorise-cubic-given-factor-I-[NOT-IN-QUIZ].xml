@@ -6,15 +6,15 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>Factorise {@eqn@} given that {@factor@} is a factor:</p><p>\( {@eqn@} = ( x + \) [[input:ans1]] [[validation:ans1]] \() ( x + \)&nbsp;[[input:ans2]] [[validation:ans2]] \() ( x + \)&nbsp;[[input:ans3]] [[validation:ans3]] \( ) \).&nbsp;[[feedback:prt1]]</p>]]></text>
+<p>Factorise {@eqn@} given that {@factor0@} is a factor:</p><p>\( {@eqn@} = ( x + \) [[input:ans1]] [[validation:ans1]] \() ( x + \)&nbsp;[[input:ans2]] [[validation:ans2]] \() ( x + \)&nbsp;[[input:ans3]] [[validation:ans3]] \( ) \).&nbsp;[[feedback:prt1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We are given the expression \({@eqn@}\) for which we know \({@factor@}\) is a factor. Then we have \({@eqn@} = ({@factor@})(ax^2 + bx + c)\).</p>
+      <text><![CDATA[<p>We are given the expression \({@eqn@}\) for which we know \({@factor0@}\) is a factor. Then we have \({@eqn@} = ({@factor0@})(ax^2 + bx + c)\).</p>
 
 <p>Expanding the brackets we obtain \[\begin{aligned} {@eqn@} &amp;= ax^3 + bx^2 + cx + {@aa@}ax^2 + {@aa@}bx + {@aa@}c, \\ &amp;= ax^3 + (b + {@aa@}a )x^2 + (c + {@aa@}b )x + {@aa@}c. \end{aligned}\]</p>
 
 <p>Comparing coefficients we obtain \(a = 1\), \(b = {@ bb + cc @}\), and \(c = {@ bb*cc@}\).</p>
-<p>Therefore we have \({@eqn@} = ({@factor@})({@quad@})\). Factorising, we obtain \[{@eqn@} = {@%eqn@}.\]</p>]]></text>
+<p>Therefore we have \({@eqn@} = ({@factor0@})({@quad@})\). Factorising, we obtain \[{@eqn@} = {@%eqn@}.\]</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -29,7 +29,7 @@ bb: (rand(7)-2);
 cc: rand(7)-9;
 
 simp:true;
-factor: x + aa;
+factor0: x + aa;
 quad: x^2 + (bb+cc)*x + bb*cc;
 %eqn: (x + cc)*(x + bb)*(x + aa);
 eqn: x^3 + (aa + bb + cc)*x^2 + (aa*bb + bb*cc + cc*aa)*x + aa*bb*cc;</text>

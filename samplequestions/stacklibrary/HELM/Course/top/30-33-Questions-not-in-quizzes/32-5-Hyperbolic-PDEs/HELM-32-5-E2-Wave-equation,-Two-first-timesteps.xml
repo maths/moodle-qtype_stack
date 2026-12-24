@@ -72,7 +72,7 @@ L: rand([0.8,1,1.2]);
 c:  rand_with_step(0.8,1.2,0.1);
 dx: float(L/4);
 dt: rand_with_step(0.1,0.2,0.02);
-mu: c * dt / dx;
+mu0: c * dt / dx;
 nx: round(L/dx)+1;
 nt:
 x: makelist(i*dx, i, 0, nx-1);
@@ -85,17 +85,17 @@ u0: f;
 u1: makelist(0.0, i, 1, 5); /* This corresponds to t = delta t */
 
 /* Boundary conditions: u0[1] = u0[5] = 0, and u1[1] = u1[5] = 0 */
-u1[2] : u0[2] + 0.5*mu^2*(u0[3] - 2*u0[2] + u0[1]);
-u1[3] : u0[3] + 0.5*mu^2*(u0[4] - 2*u0[3] + u0[2]);
-u1[4] : u0[4] + 0.5*mu^2*(u0[5] - 2*u0[4] + u0[3]);
+u1[2] : u0[2] + 0.5*mu0^2*(u0[3] - 2*u0[2] + u0[1]);
+u1[3] : u0[3] + 0.5*mu0^2*(u0[4] - 2*u0[3] + u0[2]);
+u1[4] : u0[4] + 0.5*mu0^2*(u0[5] - 2*u0[4] + u0[3]);
 
 /* Now compute u2 corresponding to t = 2*delta t */
 u2: makelist(0.0, i, 1, 5); /* This corresponds to t = 2*delta t */
 
 /* Apply the numerical method */
-u2[2] : 2*u1[2] - u0[2] + mu^2*(u1[3] - 2*u1[2] + u1[1]);
-u2[3] : 2*u1[3] - u0[3] + mu^2*(u1[4] - 2*u1[3] + u1[2]);
-u2[4] : 2*u1[4] - u0[4] + mu^2*(u1[5] - 2*u1[4] + u1[3]);
+u2[2] : 2*u1[2] - u0[2] + mu0^2*(u1[3] - 2*u1[2] + u1[1]);
+u2[3] : 2*u1[3] - u0[3] + mu0^2*(u1[4] - 2*u1[3] + u1[2]);
+u2[4] : 2*u1[4] - u0[4] + mu0^2*(u1[5] - 2*u1[4] + u1[3]);
 
 u1: matrix(u1); u2: matrix(u2);
 
@@ -107,7 +107,7 @@ toList(m):= args(m)[1];]]></text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>{@'L=L@}, {@'dx=dx@}, {@'c=c@}, {@u1@}, {@u2@}, {@'mu=mu@}</text>
+      <text>{@'L=L@}, {@'dx=dx@}, {@'c=c@}, {@u1@}, {@u2@}, {@'mu0=mu0@}</text>
     </questionnote>
     <questiondescription format="markdown">
       <text/>
@@ -131,7 +131,7 @@ toList(m):= args(m)[1];]]></text>
     <input>
       <name>S_mu</name>
       <type>numerical</type>
-      <tans>dispsf(mu,3)</tans>
+      <tans>dispsf(mu0,3)</tans>
       <boxsize>6</boxsize>
       <strictsyntax>1</strictsyntax>
       <insertstars>0</insertstars>
@@ -195,7 +195,7 @@ toList(m):= args(m)[1];]]></text>
         <description/>
         <answertest>NumSigFigs</answertest>
         <sans>S_mu</sans>
-        <tans>mu</tans>
+        <tans>mu0</tans>
         <testoptions>3</testoptions>
         <quiet>0</quiet>
         <truescoremode>=</truescoremode>
@@ -307,7 +307,7 @@ toList(m):= args(m)[1];]]></text>
       <description>Test case assuming the teacher's input gets full marks.</description>
       <testinput>
         <name>S_mu</name>
-        <value>dispsf(mu,3)</value>
+        <value>dispsf(mu0,3)</value>
       </testinput>
       <testinput>
         <name>S_u1</name>
@@ -341,7 +341,7 @@ toList(m):= args(m)[1];]]></text>
       <description>Test case assuming the teacher's input gets full marks.</description>
       <testinput>
         <name>S_mu</name>
-        <value>dispsf(mu,3)</value>
+        <value>dispsf(mu0,3)</value>
       </testinput>
       <testinput>
         <name>S_u1</name>

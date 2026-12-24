@@ -6,7 +6,7 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>Find the stationary points for the function \(f(x,y) = {@exp@}\).</p>
+<p>Find the stationary points for the function \(f(x,y) = {@exp0@}\).</p>
 <p> For each stationary point classify it as either a local minimum, a local maximum or a saddle point.
 </p>
 <ol class="HELM_parts">
@@ -29,7 +29,7 @@
 <p>[[feedback:prt4]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We are asked to find the stationary points of the function \( f(x,y) = {@exp@} .\)</p>
+      <text><![CDATA[<p>We are asked to find the stationary points of the function \( f(x,y) = {@exp0@} .\)</p>
 <p>\(f_x={@partialx@} \\ f_y={@partialy@}\)</p>
 <p>Now we solve the equations \(f_x = 0\) and \(f_y= 0:\)</p>
 <p>\[ f_x = 0 \Rightarrow {@partialx@} = {@factor(partialx)@} =0 \Rightarrow\] \[ x=0 \text{ or } (x^2+y^2-1)=0. \]</p>
@@ -108,9 +108,9 @@
       <text>2021120900</text>
     </stackversion>
     <questionvariables>
-      <text><![CDATA[exp: (x^2 + y^2)^2 - 2*(x^2 - y^2) + 1;
-partialx: diff(exp, x);
-partialy: diff(exp, y);
+      <text><![CDATA[exp0: (x^2 + y^2)^2 - 2*(x^2 - y^2) + 1;
+partialx: diff(exp0, x);
+partialy: diff(exp0, y);
 f_xx: diff(partialx, x);
 f_yy: diff(partialy, y);
 f_xy: diff(partialx,y);

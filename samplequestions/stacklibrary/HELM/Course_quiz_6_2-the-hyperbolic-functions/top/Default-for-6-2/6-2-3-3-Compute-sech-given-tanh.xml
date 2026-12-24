@@ -6,12 +6,12 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise&nbsp;</p>
-<p>Given \(\tanh{@arg@} = {@tanh@} \). Compute \( \rm{sech}\) \( {@arg@} \). Round up and enter 4 decimal places. If the answer has less than 4 decimal places, then enter zero(s) at the end.</p> 
+<p>Given \(\tanh{@arg@} = {@tanh0@} \). Compute \( \rm{sech}\) \( {@arg@} \). Round up and enter 4 decimal places. If the answer has less than 4 decimal places, then enter zero(s) at the end.</p> 
 <p>\( \rm{sech} \) \({@arg@} = \) [[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>Use the identity \( \rm{sech}^2\)\({@arg@} = 1 - \tanh^2{@arg@}\) to calculate \(\rm{sech}^2\)\({@arg@}\), then take the (positive) square root to obtain \(\rm{sech}\) \({@arg@} \), noting that \(\rm{sech}\) \( {@arg@} = \frac{1}{\cosh{@arg@}} &gt;0\) for all values of \({@arg@}\).</p>
-<p>\(\rm{sech}\) \({@arg@} = \sqrt{1 - \tanh^2{@arg@}} = \sqrt{1 - ({@tanh@})^2} ={@ta@}\) to four significant figures (or four decimal places in this case).</p>]]></text>
+<p>\(\rm{sech}\) \({@arg@} = \sqrt{1 - \tanh^2{@arg@}} = \sqrt{1 - ({@tanh0@})^2} ={@ta@}\) to four significant figures (or four decimal places in this case).</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0</penalty>
@@ -23,16 +23,16 @@
     <questionvariables>
       <text>arg: rand([x,y,z]);
 xx: rand([23,24,25,33,34,35])/100;
-tanh: decimalplaces(float(tanh(xx)),4);
-sech2: 1-tanh*tanh;
-sech: sqrt(sech2);
-ta: decimalplaces(float(sech),4);</text>
+tanh0: decimalplaces(float(tanh(xx)),4);
+sech2: 1-tanh0*tanh0;
+sech0: sqrt(sech2);
+ta: decimalplaces(float(sech0),4);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>For \(\tanh{@arg@} = {@tanh@} \) the \( \rm{sech} \) \({@arg@} = {@ta@} \)</text>
+      <text>For \(\tanh{@arg@} = {@tanh0@} \) the \( \rm{sech} \) \({@arg@} = {@ta@} \)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

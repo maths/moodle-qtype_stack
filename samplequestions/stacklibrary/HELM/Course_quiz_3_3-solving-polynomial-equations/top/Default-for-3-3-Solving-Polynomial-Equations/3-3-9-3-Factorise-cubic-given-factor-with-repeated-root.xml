@@ -13,7 +13,7 @@
 <p>[[feedback:prt1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p><span>By expanding \({@eqn@}=({@factor@})({x^2+bx+c})\)&nbsp;</span>and equating coefficients we find&nbsp;\({@eqn@}=({@factor@})({@ratsimp(eqn/factor)@})\).</p><p>From here we can solve the quadratic and find that the roots of the cubic are {@ta@}.</p>]]></text>
+      <text><![CDATA[<p><span>By expanding \({@eqn@}=({@factor0@})({x^2+bx+c})\)&nbsp;</span>and equating coefficients we find&nbsp;\({@eqn@}=({@factor0@})({@ratsimp(eqn/factor0)@})\).</p><p>From here we can solve the quadratic and find that the roots of the cubic are {@ta@}.</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -29,7 +29,7 @@ cc: bb;
 ta: setify([aa,bb,cc]);
 
 simp:true;
-factor: x - aa;
+factor0: x - aa;
 %eqn: (x - cc)*(x - bb)*(x - aa);
 eqn: x^3 - (aa + bb + cc)*x^2 + (aa*bb + bb*cc + cc*aa)*x - aa*bb*cc;</text>
     </questionvariables>

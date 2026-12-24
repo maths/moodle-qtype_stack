@@ -45,12 +45,12 @@ modifications:
 */
 
 L: 3.0;        /* Length of the bar */
-alpha: 1.6;    /* Diffusivity */
+alpha0: 1.6;    /* Diffusivity */
 dx: 0.75;      /* Spatial step size */
 dt: 0.08;      /* Time step size */
 nx: round(L/dx + 1);  /* Number of spatial points */
 nt: 2;         /* Number of time steps (t=delta t and t=2*delta t) */
-r: alpha * dt / (dx^2); /* Stability parameter */
+r: alpha0 * dt / (dx^2); /* Stability parameter */
 
 /* Initialize the grid */
 u: makelist(makelist(0.0, i, 1, nx), j, 1, nt+1);

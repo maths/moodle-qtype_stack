@@ -13,13 +13,13 @@
     <generalfeedback format="html">
       <text><![CDATA[<h4 class="HELM_solution">Solution</h4>
 <ol class="HELM_parts_inline">
-<p>The number of machines which break down in a week, \(X\) follow a Poisson distribution with parameter \(\lambda =&nbsp; np = {@m@}({@p@}) = {@lambda@}\).&nbsp;</p><p>
+<p>The number of machines which break down in a week, \(X\) follow a Poisson distribution with parameter \(\lambda =&nbsp; np = {@m@}({@p@}) = {@lambda0@}\).&nbsp;</p><p>
 
-</p><li>\(P(X = 5) = \frac{e^{-{@lambda@}}{@lambda@}^{5}}{5!} = {@ta1@}\)</li><p></p>
+</p><li>\(P(X = 5) = \frac{e^{-{@lambda0@}}{@lambda0@}^{5}}{5!} = {@ta1@}\)</li><p></p>
 
-<li> \(P(X = 9) = \frac{e^{-{@lambda@}}{@lambda@}^{9}}{9!} = {@ta2@}\)</li><p></p>
+<li> \(P(X = 9) = \frac{e^{-{@lambda0@}}{@lambda0@}^{9}}{9!} = {@ta2@}\)</li><p></p>
 
-<li> &nbsp;\(P(X &lt; 5) = e^{-{@lambda@}} + e^{-{@lambda@}}{@lambda@} +&nbsp;\frac{e^{-{@lambda@}}{@lambda@}^{2}}{2!} +&nbsp;\frac{e^{-{@lambda@}}{@lambda@}^{3}}{3!} + \frac{e^{-{@lambda@}}{@lambda@}^{4}}{4!} = {@ta3@}\)</li><p></p>
+<li> &nbsp;\(P(X &lt; 5) = e^{-{@lambda0@}} + e^{-{@lambda0@}}{@lambda0@} +&nbsp;\frac{e^{-{@lambda0@}}{@lambda0@}^{2}}{2!} +&nbsp;\frac{e^{-{@lambda0@}}{@lambda0@}^{3}}{3!} + \frac{e^{-{@lambda0@}}{@lambda0@}^{4}}{4!} = {@ta3@}\)</li><p></p>
 
 <li> \(P(X \geq 4) = 1 - P(X&lt;5) =&nbsp;{@ta4@}\) </li></ol>]]></text>
     </generalfeedback>
@@ -33,17 +33,17 @@
     <questionvariables>
       <text>p: 2*0.001*(1+rand(4));
 m: 100*(5+rand(5));
-lambda: p*m;
-ta1: decimalplaces(((lambda^5)*exp(-lambda))/120, 5);
-ta2: decimalplaces(((lambda^9)*exp(-lambda))/362880, 5);
-ta3: decimalplaces(exp(-lambda)*(1 + lambda + lambda^(2)/2 + lambda^(3)/6 + lambda^(4)/24), 5);
+lambda0: p*m;
+ta1: decimalplaces(((lambda0^5)*exp(-lambda0))/120, 5);
+ta2: decimalplaces(((lambda0^9)*exp(-lambda0))/362880, 5);
+ta3: decimalplaces(exp(-lambda0)*(1 + lambda0 + lambda0^(2)/2 + lambda0^(3)/6 + lambda0^(4)/24), 5);
 ta4: decimalplaces(1 - ta3, 5);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text><![CDATA[[[feedback:prt1]] [[feedback:prt2]] [[feedback:prt3]]&nbsp;[[feedback:prt4]]]]></text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>{@p@}; {@m@}; {@lambda@}; {@ta1@}; {@ta2@}; {@ta3@}; {@ta4@}</text>
+      <text>{@p@}; {@m@}; {@lambda0@}; {@ta1@}; {@ta2@}; {@ta3@}; {@ta4@}</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

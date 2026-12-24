@@ -8,7 +8,12 @@
       <text>Let \(g(x) ={@g@} \) and \(h(x) = {@h@}. \) Then the function \(f(x) = (g(x))^2/h(x)\) is of the form \(f(x) = e^{p(x)}\), where \(p(x) = \) [[input:ans1]]. [[validation:ans1]]</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>The laws of exponentials imply that\begin{align*}<br>f(x) <br>&amp;= \frac{(g(x))^2}{h(x)} \\<br>&amp;= \frac{\left({@g@} \right)^2}{@h@}\\<br>&amp;= {@g^2@} \cdot {@1/h@} \\<br>&amp; = {@f@}.\end{align*} so \(p(x) = {@ta1@} .\)<br></p>]]></text>
+      <text><![CDATA[<p>The laws of exponentials imply that\begin{align*}
+f(x) &amp;= \frac{(g(x))^2}{h(x)} \\
+&amp;= \frac{\left({@g@} \right)^2}{@h@}\\
+&amp;= {@g^2@} \cdot {@1/h@} \\
+&amp; = {@f@}.
+\end{align*} so \(p(x) = {@ta1@} .\)<br></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

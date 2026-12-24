@@ -29,11 +29,11 @@
 cc: 4 + rand(3);
 
 roots: (root(bb^2-4*cc))/2;
-beta: roots/(%i);
+beta0: roots/(%i);
 
 ta1: %e^(-bb/2);
-ta2: cos(beta);
-ta3: sin(beta);</text>
+ta2: cos(beta0);
+ta3: sin(beta0);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>

@@ -6,11 +6,11 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>Solve the equation \({@exp@}={@n1@}\). To write your answer as a natural logarithm please write \(\log(n)\).<br></p>
+<p>Solve the equation \({@exp0@}={@n1@}\). To write your answer as a natural logarithm please write \(\log(n)\).<br></p>
 <p>\( x= \) [[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[We have that \({@exp@}={@n1@}\) implies \(e^x = \sqrt{@n1@}\) where we take the positive square root as exponential functions are <b>always positive</b>. Taking logarithms of both sides gives
+      <text><![CDATA[We have that \({@exp0@}={@n1@}\) implies \(e^x = \sqrt{@n1@}\) where we take the positive square root as exponential functions are <b>always positive</b>. Taking logarithms of both sides gives
 \[x = \ln(\sqrt{@n1@}) = \frac{\ln({@n1@})}{2}.\]]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
@@ -24,13 +24,13 @@
       <text>n1:10+rand(40);
 ta: ln(n1)/2;
 simp:false
-exp: (e^x)^2;</text>
+exp0: (e^x)^2;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:Result]]</text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\[ {@exp@} ={@n1@} \Rightarrow x= {@ta@}.\]</text>
+      <text>\[ {@exp0@} ={@n1@} \Rightarrow x= {@ta@}.\]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

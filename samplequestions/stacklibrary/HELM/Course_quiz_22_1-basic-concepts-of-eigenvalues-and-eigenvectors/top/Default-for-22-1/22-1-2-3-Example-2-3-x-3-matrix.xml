@@ -52,8 +52,8 @@
 \[\text{(c)} \implies y = \sqrt{2}z \qquad \text{(a)} \implies y = \sqrt{2}x\]
 <p>These two relations give \(x=z\), then \(\text{(b)} \implies -x+2x-x=0\).</p>
 <p>The last equation gives us no information; it simply states that <span class="math inline">\(0=0\)</span>.</p>
-<p>Therefore, \(\underline{x}=\begin{bmatrix} x\\ \sqrt{2}x\\ x\end{bmatrix}) for any <span class="math inline">\(x\neq 0\)</span> (otherwise we would have the trivial solution). So the eigenvectors corresponding to eigenvalue <span class="math inline">\(\lambda =2-\sqrt{2}\)</span> are all proportional to <span class="math inline">\(\begin{bmatrix} 1\\ \sqrt{2}\\ 1\end{bmatrix}\)</span>.</p>
-<p>In normalised form we have an eigenvector <span class="math inline">\(\dfrac{1}{2}\left[\begin{array}{c}1\\\sqrt{2}\\ 1\end{array}\right].\)
+<p>Therefore, \(\underline{x}=\begin{bmatrix} x\\ \sqrt{2}x\\ x\end{bmatrix}\) for any <span class="math inline">\(x\neq 0\)</span> (otherwise we would have the trivial solution). So the eigenvectors corresponding to eigenvalue <span class="math inline">\(\lambda =2-\sqrt{2}\)</span> are all proportional to <span class="math inline">\(\begin{bmatrix} 1\\ \sqrt{2}\\ 1\end{bmatrix}\)</span>.</p>
+<p>In normalised form we have an eigenvector <span class="math inline">\(\dfrac{1}{2}\left[\begin{array}{c}1\\\sqrt{2}\\ 1\end{array}\right].\)</span></p>
 
 <p><strong>Case 2:</strong> \(\lambda = 2\)</p>
 <p>Here \(A\underline{x}=2\underline{x}\) implies</p>

@@ -335,12 +335,13 @@ final class caskeyval_test extends qtype_stack_testcase {
         foreach (['bar', 'baz', 'nu', 'mu', 'd'] as $name) {
             $this->assertFalse(isset($usage['write'][$name]), $name);
         }
-        // Variable assignments outside any local declaration are written globally.
+        // The names assigned outside any local declaration are written globally.
         foreach (['a', 'e'] as $name) {
             $this->assertTrue(isset($usage['write'][$name]), $name);
         }
-        // Function definitions are recorded separately from variable assignments.
+        // A function definition is recorded as a declaration, not a write.
         $this->assertTrue(isset($usage['declares']['f']));
+        $this->assertFalse(isset($usage['write']['f']));
     }
 
     public function test_get_variable_usage_loop_control_variables(): void {

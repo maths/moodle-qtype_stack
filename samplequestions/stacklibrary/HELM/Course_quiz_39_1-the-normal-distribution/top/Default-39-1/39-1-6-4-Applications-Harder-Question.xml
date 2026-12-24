@@ -7,7 +7,7 @@
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
 
-<p> The resistance of a strain gauge is normally distributed with a mean of \({@mu@}\) ohms and a standard deviation of \({@sd@}\) ohms. To meet the specification, the resistance must be within the range \({@mu@} \pm {@displaydp(numa,2)@}\) ohms. </p>
+<p> The resistance of a strain gauge is normally distributed with a mean of \({@mu0@}\) ohms and a standard deviation of \({@sd@}\) ohms. To meet the specification, the resistance must be within the range \({@mu0@} \pm {@displaydp(numa,2)@}\) ohms. </p>
 
 <ol class="HELM_parts">
 
@@ -56,8 +56,8 @@
 
 <ol class="HELM_parts">
 
-<li><p>The upper and lower limits of acceptable resistance are \(x_1 = {@mu@}-{@numa@} = {@x1@}\), and \(x_2 = {@mu@}+{@numa@} = {@x2@}\).</p> 
-<p> Now, \(Z = \dfrac{X - {@mu@}}{{@sd@}}\), so that \(z_1 = \dfrac{{@x1@}-{@mu@}}{{@sd@}} = {@displaydp(z1,2)@}\) and \(z_2 = \dfrac{{@x2@}-{@mu@}}{{@sd@}} = {@displaydp(z2,2)@}\).</p>
+<li><p>The upper and lower limits of acceptable resistance are \(x_1 = {@mu0@}-{@numa@} = {@x1@}\), and \(x_2 = {@mu0@}+{@numa@} = {@x2@}\).</p> 
+<p> Now, \(Z = \dfrac{X - {@mu0@}}{{@sd@}}\), so that \(z_1 = \dfrac{{@x1@}-{@mu0@}}{{@sd@}} = {@displaydp(z1,2)@}\) and \(z_2 = \dfrac{{@x2@}-{@mu0@}}{{@sd@}} = {@displaydp(z2,2)@}\).</p>
 <p>Using symmetry, \[\begin{align*}&nbsp;\text{P}({@displaydp(z1,2)@} &lt; Z &lt; {@displaydp(z2,2)@}) &amp;= 2 \times \text{P}(0 &lt; Z &lt; {@z2@})\\ &amp; = 2 \times {@displaydp(enta,4)@} \\&amp; = {@displaydp(prob,4)@} ~~(\text{to 4 d.p.})\end{align*}\]</p>
 <p> Hence, the proportion of acceptable gauges is \({@displaydp(100*prob,2)@}\%\) and<span style="font-size: 0.9375rem;">&nbsp;the proportion of unacceptable gauges is \({@displaydp(ta6,2)@}\%\)</span><span style="font-size: 0.9375rem;">.</span></p><p>When working to a higher degree of accuracy using a statistical calculator, the required probability is \(\text{P}({@x1@} &lt; X &lt; {@x2@}) = {@displaydp(EXACTprob,4)@}\) to 4 decimal places, meaning that the proportion of unacceptable gauges is \({@displaydp(100*(1-EXACTprob),2)@}\%\).</p><p></p></li>
 
@@ -65,7 +65,7 @@
 <p>Hence, we want \(\text{P}(0 &lt; Z &lt; z_2) = \dfrac{{@displaydp(prob2,4)@}}{2} = {@displaydp(ent2b,4)@}.\)</p>
 <p>Using the Table, an entry of \({@displaydp(ent2b,4)@}\) corresponds to a \(Z\)-value of \({@displaydp(z2b,2)@}\). So we get:</p>
 <p>\[z_2 = {@displaydp(z2b,2)@} \quad \text{and} \quad z_1 = -z_2 = {@displaydp(z1b,2)@}.\]</p>
-<p> Finally, we have \(\sigma = \dfrac{x_2- \mu}{z_2} = \dfrac{{@x2@}-{@mu@}}{{@displaydp(z2b,2)@}} = {@displaydp(ta9,2)@} ~~(\text{to 2 d.p.})\).
+<p> Finally, we have \(\sigma = \dfrac{x_2- \mu}{z_2} = \dfrac{{@x2@}-{@mu0@}}{{@displaydp(z2b,2)@}} = {@displaydp(ta9,2)@} ~~(\text{to 2 d.p.})\).
 </p></li>
 
 </ol>]]></text>
@@ -78,13 +78,13 @@
       <text>2021072200</text>
     </stackversion>
     <questionvariables>
-      <text>mu:100
+      <text>mu0:100
 sd:0.5
 numa: decimalplaces(rand_with_step(1.21,1.29,0.01),2)
 z2: decimalplaces(numa/sd,2)
 z1: decimalplaces(-z2, 2)
-x1: decimalplaces(mu-numa,2)
-x2: decimalplaces(mu+numa,2)
+x1: decimalplaces(mu0-numa,2)
+x2: decimalplaces(mu0+numa,2)
 enta: decimalplaces(float(cdf_normal(z2,0,1)-0.5),4)
 prob: decimalplaces(float(2*enta),4)
 ta6: decimalplaces(float(100*(1 - 2*enta)),2)
@@ -95,13 +95,13 @@ z1b:decimalplaces(-z2b,2)
 ent2b:decimalplaces(float(cdf_normal(z2b,0,1)-0.5),4)
 numb:decimalplaces(float(200*(0.5-ent2b)),2)
 prob2:decimalplaces(float(1-(numb/100)),4)
-ta9:decimalplaces((x2-mu)/z2b,2)</text>
+ta9:decimalplaces((x2-mu0)/z2b,2)</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text><![CDATA[setup: \({@mu@}\pm{@numa@}\), xinterval: \(({@x1@},{@x2@})\), zinterval: \(({@z1@}, {@z2@})\), prob: \({@prob@}\) [Exact: \({@EXACTprob@}\)], proportion unacceptable: \({@ta6@}\%\)
+      <text><![CDATA[setup: \({@mu0@}\pm{@numa@}\), xinterval: \(({@x1@},{@x2@})\), zinterval: \(({@z1@}, {@z2@})\), prob: \({@prob@}\) [Exact: \({@EXACTprob@}\)], proportion unacceptable: \({@ta6@}\%\)
 
 New prop. unacceptable: \({@numb@}\%\), \(\text{P}(0 < Z < z_2) = {@ent2b@}\), \(z_2 = {@z2b@}\), \(\sigma = {@ta9@}\)]]></text>
     </questionnote>

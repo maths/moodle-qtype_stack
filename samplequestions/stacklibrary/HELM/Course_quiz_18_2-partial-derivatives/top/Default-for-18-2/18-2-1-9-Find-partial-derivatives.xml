@@ -7,13 +7,13 @@
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
 <p>Find the first partial derivatives with respect to \(x\) and \(y\) of the function</p>
-\[f(x,y,z) = {@exp@}.\]
+\[f(x,y,z) = {@exp0@}.\]
 <p>\(\displaystyle \frac{\partial f}{\partial x} = \) [[input:ans1]] [[validation:ans1]] [[feedback:prt1]]</p>
 <p>\(\displaystyle \frac{\partial f}{\partial y} = \) [[input:ans2]] [[validation:ans2]] [[feedback:prt2]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>We are asked to find the first partial derivatives with respect to \(x\) and \(y\) of the function</p>
-\[f(x,y) = {@exp@}.\]
+\[f(x,y) = {@exp0@}.\]
 <p>This gives:</p>
 \[
 \frac{\partial f}{\partial x} = {@ta1@} \quad \text{and} \quad
@@ -29,9 +29,9 @@
     </stackversion>
     <questionvariables>
       <text>ordergreat(x, y);
-exp: x * y + y * z;
-ta1: diff(exp, x);
-ta2: diff(exp, y);</text>
+exp0: x * y + y * z;
+ta1: diff(exp0, x);
+ta2: diff(exp0, y);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>

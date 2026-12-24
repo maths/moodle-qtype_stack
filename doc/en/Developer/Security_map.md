@@ -72,6 +72,11 @@ In addition to those we also declare certain identifiers with
 `globalyforbiddenfunction` or `globalyforbiddenvariable` in the cases where
 we might want to handle attempts to use them in a more serious manner.
 
+`optionvariable` (`true`) marks Maxima's option variables, such as `radexpand` and `simpsum`, which the
+Maxima documentation lists as "Option variable".  `cli/maximasecuritymapupdater.php` sets it.  Question
+code sets these on purpose, so the question warnings do not report doing so as giving a value to a
+name which students may type.
+
 
 ### Nouns
 

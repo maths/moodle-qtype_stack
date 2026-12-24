@@ -28,10 +28,10 @@
 uu: rand(6)+2;
 vv: rand(6)+2;
 xx: rand([x,y,z,t]);
-exp: cosh(aa*xx) + sinh(aa*xx);
+exp0: cosh(aa*xx) + sinh(aa*xx);
 expn: cosh(aa*xx) - sinh(aa*xx);
-sum: -vv*exp+uu*expn;
-ta: expand(sum);</text>
+sum0: -vv*exp0+uu*expn;
+ta: expand(sum0);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>

@@ -5,11 +5,11 @@
       <text>3.2.5.3 Solve the quadratic equation (rationals)</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p class="HELM_exercise">Exercise</p><p>Solve the quadratic equation \({@exp@}=0\). If there is a repeated root, enter this twice.</p>
+      <text><![CDATA[<p class="HELM_exercise">Exercise</p><p>Solve the quadratic equation \({@exp0@}=0\). If there is a repeated root, enter this twice.</p>
 <p><nowrap>\(x = \)[[input:ans1]] [[validation:ans1]] or \(x = \)[[input:ans2]][[validation:ans2]]<nowrap></nowrap></nowrap></p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We are given the quadratic equation \({@exp@}=0.\)</p><p>First factorise the left-hand side:</p><p>\[{@exp@}={@exp1@}.\]</p><p>Equate each factor is then equated to zero to obtain the two solutions:</p><p>Solution 1: \(x=&nbsp;{@ta1@}\)</p><p>Solution 2: \(x= {@ta2@}\).</p>]]></text>
+      <text><![CDATA[<p>We are given the quadratic equation \({@exp0@}=0.\)</p><p>First factorise the left-hand side:</p><p>\[{@exp0@}={@exp1@}.\]</p><p>Equate each factor is then equated to zero to obtain the two solutions:</p><p>Solution 1: \(x=&nbsp;{@ta1@}\)</p><p>Solution 2: \(x= {@ta2@}\).</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -22,7 +22,7 @@
       <text>aa:1+rand(5)
 bb:1+rand(5)
 exp1: (2*x-aa)*(3*x-bb)
-exp : expand(exp1)
+exp0 : expand(exp1)
 ta1:aa/2
 ta2:bb/3</text>
     </questionvariables>
@@ -30,7 +30,7 @@ ta2:bb/3</text>
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\({@exp@}=0\) roots \( x= {@ta1@}, x = {@ta2@} \)</text>
+      <text>\({@exp0@}=0\) roots \( x= {@ta1@}, x = {@ta2@} \)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

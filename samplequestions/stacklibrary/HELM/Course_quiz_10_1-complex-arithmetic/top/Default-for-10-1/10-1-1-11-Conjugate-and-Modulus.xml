@@ -34,10 +34,10 @@
     <questionvariables>
       <text>a: rand(7)+2;
 b: rand(6)+1;
-sign: rand_with_prohib(-1,1,[0]);
+sign0: rand_with_prohib(-1,1,[0]);
 
-z: a+sign*b*%i;
-ta1: a - sign*b*%i;  /* conjugate of z*/ 
+z: a+sign0*b*%i;
+ta1: a - sign0*b*%i;  /* conjugate of z*/ 
 ta2: sqrt(a*a+b*b);  /* mod of z*/</text>
     </questionvariables>
     <specificfeedback format="html">

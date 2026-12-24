@@ -18,7 +18,7 @@
 <p>See solution/feedback if you cannot work this out on your own.</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>Here is a step by step calculation.</p><p>\[ \begin{align*} \cosh^2x &amp; \equiv \left( {@cosh@} \right)^2 \equiv \frac{1}{4}(e^x+e^{-x})^2 \\ &amp; \equiv \frac{1}{4}[(e^x)^2+2e^xe^{-x}+(e^{-x})^2] \equiv \frac{1}{4}[e^{2x}+2e^{x-x}+e^{-2x}] \\ &amp; \equiv {@cosh2@} .\end{align*} \]</p><p>\[ \begin{align*} \sinh^2x\ &amp; \equiv \left( {@sinh@} \right)^2 \equiv \frac{1}{4}(e^x-e^{-x})^2 \\ &amp; \equiv \frac{1}{4}[(e^x)^2-2e^xe^{-x}+(e^{-x})^2] \equiv \frac{1}{4}[e^{2x}-2e^{x-x}+e^{-2x}] \\ &amp; \equiv&nbsp; {@sinh2@}. \end{align*} \]</p><p>Alternatively, using \(e^x \equiv \cosh x + \sinh x\) and \(e^{-x} \equiv \cosh x - \sinh x \), we obtain \[1 \equiv e^x \cdot e^{-x} \equiv (\cosh x + \sinh x)(\cosh x - \sinh x) \equiv \cosh^2x - \sinh^2x \] as desired.</p>]]></text>
+      <text><![CDATA[<p>Here is a step by step calculation.</p><p>\[ \begin{align*} \cosh^2x &amp; \equiv \left( {@cosh0@} \right)^2 \equiv \frac{1}{4}(e^x+e^{-x})^2 \\ &amp; \equiv \frac{1}{4}[(e^x)^2+2e^xe^{-x}+(e^{-x})^2] \equiv \frac{1}{4}[e^{2x}+2e^{x-x}+e^{-2x}] \\ &amp; \equiv {@cosh2@} .\end{align*} \]</p><p>\[ \begin{align*} \sinh^2x\ &amp; \equiv \left( {@sinh0@} \right)^2 \equiv \frac{1}{4}(e^x-e^{-x})^2 \\ &amp; \equiv \frac{1}{4}[(e^x)^2-2e^xe^{-x}+(e^{-x})^2] \equiv \frac{1}{4}[e^{2x}-2e^{x-x}+e^{-2x}] \\ &amp; \equiv&nbsp; {@sinh2@}. \end{align*} \]</p><p>Alternatively, using \(e^x \equiv \cosh x + \sinh x\) and \(e^{-x} \equiv \cosh x - \sinh x \), we obtain \[1 \equiv e^x \cdot e^{-x} \equiv (\cosh x + \sinh x)(\cosh x - \sinh x) \equiv \cosh^2x - \sinh^2x \] as desired.</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0</penalty>
@@ -28,11 +28,11 @@
       <text>2020120600</text>
     </stackversion>
     <questionvariables>
-      <text>cosh:1/2*(e^x + e^(-x));
-sinh:1/2*(e^x - e^(-x));
+      <text>cosh0:1/2*(e^x + e^(-x));
+sinh0:1/2*(e^x - e^(-x));
 simp:true;
-cosh2: expand(cosh*cosh);
-sinh2:expand(sinh*sinh);
+cosh2: expand(cosh0*cosh0);
+sinh2:expand(sinh0*sinh0);
 ans: 1;</text>
     </questionvariables>
     <specificfeedback format="html">
@@ -313,7 +313,7 @@ ans: 1;</text>
       </testinput>
       <testinput>
         <name>ans3</name>
-        <value>cosh^2+sinh^2</value>
+        <value>cosh0^2+sinh0^2</value>
       </testinput>
       <expected>
         <name>prt1</name>

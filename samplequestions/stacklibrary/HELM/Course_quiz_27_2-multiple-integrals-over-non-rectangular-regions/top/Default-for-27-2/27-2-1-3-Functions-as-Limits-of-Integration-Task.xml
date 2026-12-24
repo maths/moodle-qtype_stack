@@ -111,8 +111,8 @@
 bb: rand(3) + 1;
 cc: rand([2,3]);
 dd: -(aa-cc)/bb;
-exp: x^2*y;
-inn: int(exp, y, x/bb, dd*x + aa);
+exp0: x^2*y;
+inn: int(exp0, y, x/bb, dd*x + aa);
 ta1: int(inn, x, 0, bb);</text>
     </questionvariables>
     <specificfeedback format="html">

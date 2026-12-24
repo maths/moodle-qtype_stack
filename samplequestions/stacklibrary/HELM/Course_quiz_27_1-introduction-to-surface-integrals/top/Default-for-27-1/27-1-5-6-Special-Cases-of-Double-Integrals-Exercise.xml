@@ -127,11 +127,11 @@ ymax: dd + 1;
 ymin: cc - 1;
 ee: (dd^2)/2 - (cc^2)/2;
 ff: (bb^4)/4 - (aa^4)/4;
-exp: (x^3)*y;
-inn: int(exp,y,cc,dd);
+exp0: (x^3)*y;
+inn: int(exp0,y,cc,dd);
 ta1: int(inn,x,aa,bb);
 ta2:[["(i)",false],["(ii)",false],["(iii)",true],["(iv)",false], ["(v)", false]];
-wrong_inn: int(exp,y,aa,bb);
+wrong_inn: int(exp0,y,aa,bb);
 wrong_answer: int(wrong_inn,x,cc,dd);]]></text>
     </questionvariables>
     <specificfeedback format="html">

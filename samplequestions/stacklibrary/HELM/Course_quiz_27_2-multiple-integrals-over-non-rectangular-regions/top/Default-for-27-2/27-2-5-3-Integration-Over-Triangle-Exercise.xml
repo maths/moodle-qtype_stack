@@ -164,18 +164,18 @@ dd: bb/aa;
 ee: cc + 1;
 ff: (dd^ee)/ee;
 gg: aa/bb;
-exp: x*y^cc;
+exp0: x*y^cc;
 ta1: 0;
 ta2: aa;
 ta3: 0;
 ta4: dd*x;
-ta5: int(exp,y,0,dd*x);
+ta5: int(exp0,y,0,dd*x);
 ta6: int(ta5,x,0,aa);
 ta7: 0;
 ta8: bb;
 ta9: gg*y;
 ta10: aa;
-ta11: ev(int(exp, x, gg*y, aa), simp);
+ta11: ev(int(exp0, x, gg*y, aa), simp);
 ta12: int(ta11, y, 0, bb);</text>
     </questionvariables>
     <specificfeedback format="html">

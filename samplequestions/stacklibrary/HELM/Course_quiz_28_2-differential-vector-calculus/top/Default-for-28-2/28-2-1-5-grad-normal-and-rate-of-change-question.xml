@@ -6,7 +6,7 @@
     </name>
     <questiontext format="moodle_auto_format">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>If \(\phi = {@express@},\) find,</p>
+<p>If \(\phi = {@express0@},\) find,</p>
 
 <ol class="HELM_parts">
 <li>\(\underline{\nabla} \phi =\)[[input:ans1]] [[validation:ans1]]\(\underline{i} + \)[[input:ans2]] [[validation:ans2]]\(\underline{j} + \)[[input:ans3]] [[validation:ans3]] \(\underline{k}\) [[feedback:prt1]]</li>
@@ -19,7 +19,7 @@
 </ol>]]></text>
     </questiontext>
     <generalfeedback format="moodle_auto_format">
-      <text><![CDATA[<p>For  \(\phi = {@express@},\) we find,</p>
+      <text><![CDATA[<p>For  \(\phi = {@express0@},\) we find,</p>
 
 <ol class="HELM_parts">
 <li>\(\underline{\nabla} \phi = \dfrac{\partial \phi}{\partial x} \underline{i} + \dfrac{\partial \phi}{\partial y} \underline{j} + \dfrac{\partial \phi}{\partial z} \underline{k} = {@ta1i@} \underline{i} + {@ta1j@} \underline{j} + {@ta1k@}\underline{k}\)</li>
@@ -48,11 +48,11 @@
 aa:1+rand(3);
 bb:1+rand(3);
 cc:1+rand(3);
-express:x^aa*y^bb*z^cc;
+express0:x^aa*y^bb*z^cc;
 
-ta1i:diff(express, x);
-ta1j:diff(express, y);
-ta1k:diff(express, z);
+ta1i:diff(express0, x);
+ta1j:diff(express0, y);
+ta1k:diff(express0, z);
 
 exp_at_point_magnitude:sqrt(sub_point_fun(ta1i)^2 + sub_point_fun(ta1j)^2 + sub_point_fun(ta1k)^2);
 
@@ -78,7 +78,7 @@ ta4:dotproduct(matrix([sub_point_fun(ta1i)],[sub_point_fun(ta1j)],[sub_point_fun
       <text/>
     </specificfeedback>
     <questionnote format="html">
-      <text>\[\phi = {@express@} \quad \underline{\nabla} \phi = {@ta1i@} \underline{i} + {@ta1j@} \underline{j} + {@ta1k@} \underline{k}\]
+      <text>\[\phi = {@express0@} \quad \underline{\nabla} \phi = {@ta1i@} \underline{i} + {@ta1j@} \underline{j} + {@ta1k@} \underline{k}\]
 at point \((1, 1, 1) \quad \vec{v_u} = {@ta2i@} \underline{i} + {@ta2j@} \underline{j} + {@ta2k@} \underline{k}\)</text>
     </questionnote>
     <questiondescription format="html">

@@ -31,14 +31,14 @@ Hint: The Cartesian equation of a plane is an equation of the form <br>\[Ax + By
     </stackversion>
     <questionvariables>
       <text><![CDATA[stackvectortex(ex):= block(sconcat("{ \\underline{", tex1(first(args(ex))), "}}"));
-lambda: 2+rand(7);
-mu: 2+rand(7);
-mone:lambda;
-ntwo:mu+lambda;
-nthree:-(lambda+1);
-xzero:1-mu;
-yzero:mu+lambda+2;
-zzero:lambda+2;
+lambda0: 2+rand(7);
+mu0: 2+rand(7);
+mone:lambda0;
+ntwo:mu0+lambda0;
+nthree:-(lambda0+1);
+xzero:1-mu0;
+yzero:mu0+lambda0+2;
+zzero:lambda0+2;
 xmxzero:x-xzero;
 ymyzero:y-yzero;
 zmzzero:z-zzero;

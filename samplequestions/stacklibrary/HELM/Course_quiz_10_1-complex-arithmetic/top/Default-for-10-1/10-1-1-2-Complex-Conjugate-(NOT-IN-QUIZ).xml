@@ -6,7 +6,7 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise 1</p>
-<p>If \(z={@exp@}\) find expressions for </p>
+<p>If \(z={@exp0@}\) find expressions for </p>
 
 <ol class="HELM_parts">
     <li>
@@ -22,7 +22,7 @@
     <generalfeedback format="html">
       <text><![CDATA[<ol class="HELM_parts">
     <li>
-        <p>We are given \(z={@exp@}\). Therefore the complex conjugate is \(z^* = {@exp1@}\). So \(\textrm{Re}(z^*)\) = {@ta1@}.</p>
+        <p>We are given \(z={@exp0@}\). Therefore the complex conjugate is \(z^* = {@exp1@}\). So \(\textrm{Re}(z^*)\) = {@ta1@}.</p>
     </li>
 
     <li>
@@ -40,20 +40,20 @@
     <questionvariables>
       <text>a1: 2+rand(6);
 a2: 3+rand(6);
-sign: rand_with_prohib(-1,1,[0]);
-exp: a1+sign*%i*a2;
+sign0: rand_with_prohib(-1,1,[0]);
+exp0: a1+sign0*%i*a2;
 ta1: a1;
-ta2: imagpart(%i*(conjugate(exp)-exp));
+ta2: imagpart(%i*(conjugate(exp0)-exp0));
 
-exp1: a1-sign*%i*a2;
-exp2: exp1 - exp;
+exp1: a1-sign0*%i*a2;
+exp2: exp1 - exp0;
 exp3: %i*exp2;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\(z = {@exp@}, \qquad \textrm{Re}(z^*) = {@ta1@}, \qquad \textrm{Im}(\text{i}(z^*-z)) = {@ta2@}\)</text>
+      <text>\(z = {@exp0@}, \qquad \textrm{Re}(z^*) = {@ta1@}, \qquad \textrm{Im}(\text{i}(z^*-z)) = {@ta2@}\)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

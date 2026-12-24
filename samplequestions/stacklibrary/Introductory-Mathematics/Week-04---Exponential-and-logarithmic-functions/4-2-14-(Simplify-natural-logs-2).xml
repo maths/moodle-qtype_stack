@@ -6,10 +6,10 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p> Simplify the following. Enter <code>ln(x)</code> for \(\log_{e}x\). </p>
-<p> \( {@sum@} = \) [[input:ans1]] [[validation:ans1]]</p>]]></text>
+<p> \( {@sum0@} = \) [[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p> \( {@sum@} = \ln \left[ \dfrac{{@cc@} \cdot ({@dd@})}{{@dd@}} \right] = {@ta@} \) </p>]]></text>
+      <text><![CDATA[<p> \( {@sum0@} = \ln \left[ \dfrac{{@cc@} \cdot ({@dd@})}{{@dd@}} \right] = {@ta@} \) </p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0</penalty>
@@ -24,14 +24,14 @@ xx: rand([x,y,z,t,u,v,w]);
 bb: rand(9)+1;
 cc: rand([2,3,5]);
 dd: aa*xx-bb;
-sum: ln(expand(cc*dd)) - ln(dd);
+sum0: ln(expand(cc*dd)) - ln(dd);
 ta: ln(cc);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\( {@sum@} = {@ta@} \)</text>
+      <text>\( {@sum0@} = {@ta@} \)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

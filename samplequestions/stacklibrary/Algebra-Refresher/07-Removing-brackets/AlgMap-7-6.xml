@@ -5,12 +5,12 @@
       <text>AlgMap-7.6</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>Expand the following: <br /> <br /> \(\left( {@c+f*x@} \right) \left({@d+e*x@} \right)\) = [[input:ans]]. [[validation:ans]]</p>]]></text>
+      <text><![CDATA[<p>Expand the following: <br /> <br /> \(\left( {@c+f*x@} \right) \left({@d+e0*x@} \right)\) = [[input:ans]]. [[validation:ans]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>There are a number of ways to multiply out brackets. One way is to follow the general equation:<br />\[ \left(a_1+a_2 \right) \left(b_1+b_2 \right) = a_1\left(b_1+b_2 \right)+a_2\left(b_1+b_2 \right) = a_1b_1+a_1b_2+a_2b_1+a_2b_2. \]</p>
 <p> In this example: </p>
-<p>\[ \begin{align} \left( {@c+f*x@} \right) \left( {@d+e*x@} \right) &amp;= {@(f*e)*x^2@}+\left( {@c*e*x@} \right)+ \left({@d*f*x@} \right)+\left( {@c*d@} \right), \\ &amp;= {@(f*e)*x^2+(c*e+d*f)*x+c*d@}. \end{align} \]</p>]]></text>
+<p>\[ \begin{align} \left( {@c+f*x@} \right) \left( {@d+e0*x@} \right) &amp;= {@(f*e0)*x^2@}+\left( {@c*e0*x@} \right)+ \left({@d*f*x@} \right)+\left( {@c*d@} \right), \\ &amp;= {@(f*e0)*x^2+(c*e0+d*f)*x+c*d@}. \end{align} \]</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -22,17 +22,17 @@
     <questionvariables>
       <text>a:rand(10)+1;
 b:rand(10)+1;
-e:rand([-1,1]);
-f:e*(-1);
-c:a*e;
+e0:rand([-1,1]);
+f:e0*(-1);
+c:a*e0;
 d:b*f;
-ta:expand((c+f*x)*(d+e*x));</text>
+ta:expand((c+f*x)*(d+e0*x));</text>
     </questionvariables>
     <specificfeedback format="html">
       <text><![CDATA[<p>[[feedback:prt1]]</p>]]></text>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\[\left( {@c+f*x@} \right) \left( {@d+e*x@} \right) = {@ta@}.\]</text>
+      <text>\[\left( {@c+f*x@} \right) \left( {@d+e0*x@} \right) = {@ta@}.\]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>
@@ -159,7 +159,7 @@ ta:expand((c+f*x)*(d+e*x));</text>
       <description/>
       <testinput>
         <name>ans</name>
-        <value>(c+f*x)*(d+e*x)</value>
+        <value>(c+f*x)*(d+e0*x)</value>
       </testinput>
       <expected>
         <name>prt1</name>

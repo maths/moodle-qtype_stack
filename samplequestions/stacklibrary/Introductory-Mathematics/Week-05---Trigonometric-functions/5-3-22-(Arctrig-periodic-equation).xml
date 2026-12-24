@@ -5,12 +5,12 @@
       <text>5.3.22 (Arctrig periodic equation)</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>Solve the equation \(\arcsin(x) + {@360*k@}^\circ = {@rhs@}^\circ\).<br></p>
+      <text><![CDATA[<p>Solve the equation \(\arcsin(x) + {@360*k@}^\circ = {@rhs0@}^\circ\).<br></p>
 
 <p>\(x = \) [[input:ans1]]. [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>Taking the \(\sin\) of both sides of the equation gives that\[ x = \sin(\arcsin(x)) = \sin(\arcsin(x)+{@360*k@}^\circ) = \sin\left({@rhs@}\right) = {@ta1@}.\]<br></p>]]></text>
+      <text><![CDATA[<p>Taking the \(\sin\) of both sides of the equation gives that\[ x = \sin(\arcsin(x)) = \sin(\arcsin(x)+{@360*k@}^\circ) = \sin\left({@rhs0@}\right) = {@ta1@}.\]<br></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -25,10 +25,10 @@ asind(x):=asin(x)*180/%pi;
 
 modrhs:rand([0,30,60,90,120,150,1]);
 pm:rand([-1,1]);
-rhs:pm*modrhs;
+rhs0:pm*modrhs;
 k:1+ rand(4);
-ta1:sind(rhs);
-eq: asin(x)+360*k=rhs;</text>
+ta1:sind(rhs0);
+eq: asin(x)+360*k=rhs0;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>

@@ -22,7 +22,7 @@
 <p>The equation of the line is then</p>
 \[\begin{aligned}
 \underline{r} &amp;= \underline{a} + t(\underline{b}-\underline{a}) \\
-&amp;= {@A1@} + t<br>({@R1@}).\end{aligned}\]
+&amp;= {@A1@} + t ({@R1@}).\end{aligned}\]
 <p>Using column vector notation we could write</p>
 \[\underline{r} = {@a1@}+t\,{@r1@}.\]]]></text>
     </generalfeedback>

@@ -9,7 +9,7 @@
 <ol class="HELM_parts">
     <li>
         <p>Find the general solution of the differential equation</p>
-        \[y'' = {@exp@}.\]
+        \[y'' = {@exp0@}.\]
         <p>\(y = \) [[input:ans1]] [[validation:ans1]] \(+ Ax + B\) [[feedback:prt1]]</p>
     </li>
     <li>
@@ -26,9 +26,9 @@
       <text><![CDATA[<ol class="HELM_parts">
     <li>
         <p>We are asked for the general solution of the differential equation</p>
-        \[y'' = \frac{\mathrm{d}^2 y}{\mathrm{d} x^2} = {@exp@}.\]
+        \[y'' = \frac{\mathrm{d}^2 y}{\mathrm{d} x^2} = {@exp0@}.\]
         <p>We begin by integrating the equation with respect to \(x\). This gives</p>
-        \[y' = \frac{\mathrm{d} y}{\mathrm{d} x} = \int {@exp@} \,\mathrm{d}x = {@I1@} + A,\]
+        \[y' = \frac{\mathrm{d} y}{\mathrm{d} x} = \int {@exp0@} \,\mathrm{d}x = {@I1@} + A,\]
         <p>where \(A\) is the constant of integration.</p>
         <p>We integrate a second time to find \(y\).</p>
         \[y = \int \left({@I1@} + A\right) \,\mathrm{d}x = {@I2@} + Ax + B\]
@@ -70,8 +70,8 @@ y2: rand_with_prohib(-8, 8, [y1 + k]);
 y3: rand_with_prohib(-8, 8, [0]);
 y4: rand_with_prohib(-8, 8, [0]);
 
-exp: a * x^2;
-I1: int(exp, x);
+exp0: a * x^2;
+I1: int(exp0, x);
 I2: int(I1, x);
 I: I2 + A * x + B;
 ta1: I2;
@@ -88,7 +88,7 @@ ta3: ev(I, A=A2, B=B2);</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\(y'' = {@exp@} \implies y = {@ta1@}, \quad y(0) = {@y1@}, y(1) = {@y2@} \implies y = {@ta2@}, \quad y(0) = {@y3@}, y'(0) = {@y4@} \implies y = {@ta3@}\)</text>
+      <text>\(y'' = {@exp0@} \implies y = {@ta1@}, \quad y(0) = {@y1@}, y(1) = {@y2@} \implies y = {@ta2@}, \quad y(0) = {@y3@}, y'(0) = {@y4@} \implies y = {@ta3@}\)</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

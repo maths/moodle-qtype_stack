@@ -41,7 +41,7 @@
       <text><![CDATA[<ol class="HELM_parts">
     <li>
         <p>The function \( h(t) = \displaystyle {@f@}\) cannot take the value of \(t\) for which the denominator is \(0\).</p>
-      <p>When \(t = {@undefined@}\) , \(h({@undefined@})=\frac{@e@}{0}\) which is undefined, hence the domain is \(t &lt; {@undefined@}\) and \(t &gt;
+      <p>When \(t = {@undefined@}\) , \(h({@undefined@})=\frac{@e0@}{0}\) which is undefined, hence the domain is \(t &lt; {@undefined@}\) and \(t &gt;
             {@undefined@}\).</p>
     </li>
     <li>
@@ -58,22 +58,22 @@
     </stackversion>
     <questionvariables>
       <text><![CDATA[a: rand(5)+2;
-b:rand_with_prohib(1,3*a,[e])
-e:rand_with_prohib(-5,7,[0])
-f: expand(e/(a*t+b))
+b:rand_with_prohib(1,3*a,[e0])
+e0:rand_with_prohib(-5,7,[0])
+f: expand(e0/(a*t+b))
 f1: fullratsimp(f)
-f(t):=e/(a*t +b)
-fadd(t):=(e/(a*t +b+1))+e
+f(t):=e0/(a*t +b)
+fadd(t):=(e0/(a*t +b+1))+e0
 /* domain of function*/
 undefined: -b/a;
 ta2: t<undefined nounor t> undefined;
 
 
-max: fadd(undefined);
-min: f(a/3);
+max0: fadd(undefined);
+min0: f(a/3);
 
 c_funcs: [f];
-w_funcs: [-f, f-max, -f+max];
+w_funcs: [-f, f-max0, -f+max0];
 /* Choose functions to plot */
 funcs: append(c_funcs, rand_selection(w_funcs,3)) 
 /* permute the graphs but keep note of which ones are right! */

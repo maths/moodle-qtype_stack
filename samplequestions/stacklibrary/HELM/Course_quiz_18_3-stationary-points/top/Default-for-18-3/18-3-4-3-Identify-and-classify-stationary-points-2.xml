@@ -6,7 +6,7 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p>If \(f(x,y) = {@exp@}\) find the stationary points for this function</p>
+<p>If \(f(x,y) = {@exp0@}\) find the stationary points for this function</p>
 <p> For each stationary point classify it as either a local minimum, a local maximum or a saddle point.
 </p>
 <ol class="HELM_parts">
@@ -25,7 +25,7 @@
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p></p>
-<p>We are asked to find the stationary points of the function \( f(x,y) = {@exp@}.\)</p>
+<p>We are asked to find the stationary points of the function \( f(x,y) = {@exp0@}.\)</p>
 <p>First, find the partial derivatives of \(f(x,y):\)</p>\(f_x={@f_x@} \\ f_y={@f_y@}\)
 <p></p>
 <p>Now we solve the equations \(f_x = 0\) and \(f_y= 0:\)</p>
@@ -100,10 +100,10 @@ C: rand(10)+2;
 
 f_x: a1*x*(x+b1);
 f_y: b1*y;
-exp: expand(int(f_x,x))+int(f_y,y)+C;
+exp0: expand(int(f_x,x))+int(f_y,y)+C;
 
-partialx: diff(exp, x);
-partialy: diff(exp, y);
+partialx: diff(exp0, x);
+partialy: diff(exp0, y);
 a:solve(partialx = 0, x);
 b:solve(partialy = 0, y);
 tacoords1:matrix([rhs(a[1]), rhs(b[1])]);
@@ -131,7 +131,7 @@ Dval2: ev(D, x= rhs(a[2]), y=rhs(b[1]));]]></text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\(f= {@exp@} \) so {{@tacoords1@}, D= {@Dval1@} is saddle point, {@tacoords2@} is local min</text>
+      <text>\(f= {@exp0@} \) so {{@tacoords1@}, D= {@Dval1@} is saddle point, {@tacoords2@} is local min</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

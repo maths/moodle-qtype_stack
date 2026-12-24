@@ -5,7 +5,7 @@
       <text>4.1.2.5 Find sides and angles triangle</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>Obtain the specified sides and angles for the following right triangle where angle \( \hat{B} = {@thB@}^\circ {@min@}'\) and side \(b = {@bb@}.\)</p>
+      <text><![CDATA[<p>Obtain the specified sides and angles for the following right triangle where angle \( \hat{B} = {@thB@}^\circ {@min0@}'\) and side \(b = {@bb@}.\)</p>
 <p>Keep 2 decimal places in your answers.</p>
 
 [[jsxgraph width='250px' height='200px']] 
@@ -15,7 +15,7 @@ var q = board.create('point',[6.5,0],{name:"B", fixed:true});
 var r = board.create('point', [0,0], {name: "C", fixed:true, label:{autoPosition: true, offset:[-10, -10]}});
 var poly1 = board.create('polygon',[p,q,r]);
 var angle1 = board.create('angle',["B", "C", "A"], {radius:0.7, name: '90 &deg'});
-var angle2 = board.create('angle',["A", "B", "C"], {radius:1.4, name: '{#thB#} &deg {#min#}&acute ', label:{autoPosition: true, offset:[-2, -2]}});
+var angle2 = board.create('angle',["A", "B", "C"], {radius:1.4, name: '{#thB#} &deg {#min0#}&acute ', label:{autoPosition: true, offset:[-2, -2]}});
 board.create('text', [-0.5, 2, {#bb#}]); 
 board.create('text', [-2.8, -0.5, "a"]); 
 board.create('text', [2.8, 2.7, "c"]); 
@@ -27,7 +27,7 @@ board.create('text', [2.8, 2.7, "c"]);
     </questiontext>
     <generalfeedback format="html">
       <text><![CDATA[<p>This is case 2.</p>
-<p>First we transform angle \( \hat{B}\) to degrees: \( \hat{B} = {@thB@}^\circ {@min@}' = {@th@}^\circ.\)</p>
+<p>First we transform angle \( \hat{B}\) to degrees: \( \hat{B} = {@thB@}^\circ {@min0@}' = {@th@}^\circ.\)</p>
 <p>Then we can easily find the angle at \( A\) which is \(\hat{A} = 180^\circ - (90^\circ+{@th@}^\circ) = {@thA@}.\)</p>
 <p>Here \( \tan {@th@} = \dfrac{@bb@}{a}\) so \( a = \dfrac{@bb@}{\tan {@th@}} = {@ta2@}. \)</p>
 <p>Finally \( c= \sqrt{ {@bb@}^2+{@ta2@}^2} = {@ta3@}.\)</p>]]></text>
@@ -42,9 +42,9 @@ board.create('text', [2.8, 2.7, "c"]);
     <questionvariables>
       <text>bb: rand([7,8,9])
 thB: rand([33,34,35]);
-min: rand([20,25,30,35,40]);
+min0: rand([20,25,30,35,40]);
 
-th: decimalplaces(thB+min/60,2);  /* transform angle B into degrees*/
+th: decimalplaces(thB+min0/60,2);  /* transform angle B into degrees*/
 thA: 180- (90+th);
 ta2: decimalplaces(bb/tan(th*%pi/180),2);
 ta3: decimalplaces(sqrt(bb^2+ta2^2),2);</text>
@@ -53,7 +53,7 @@ ta3: decimalplaces(sqrt(bb^2+ta2^2),2);</text>
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\[B= {@thB@}^\circ {@min@}' ={@th@}^\circ , \, A = {@thA@}\]
+      <text>\[B= {@thB@}^\circ {@min0@}' ={@th@}^\circ , \, A = {@thA@}\]
 \[b= {@bb@}, \, a= {@ta2@}, \, c = {@ta3@} \]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">

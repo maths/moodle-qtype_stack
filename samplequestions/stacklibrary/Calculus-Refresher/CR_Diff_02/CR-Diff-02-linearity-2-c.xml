@@ -11,7 +11,7 @@
  [[input:ans1]] [[validation:ans1]]</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[In order to solve this problem we will have to use the linearity rules for differentition. <hint>calc_diff_linearity_rule</hint>
+      <text><![CDATA[In order to solve this problem we will have to use the linearity rules for differentition. [[facts:calc_diff_linearity_rule]]
  
  \[\begin{array}{rcl}\displaystyle
    \frac{d}{d{@v@}}\left( {@p@}\right)  &\displaystyle =&\displaystyle  {@rdm1/rdm2@}\cdot \frac{d}{d{@v@}}({@ppp1@}) \\

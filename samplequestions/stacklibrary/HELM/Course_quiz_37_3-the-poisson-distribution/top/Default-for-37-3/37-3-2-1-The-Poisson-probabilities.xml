@@ -6,7 +6,7 @@
     </name>
     <questiontext format="html">
       <text><![CDATA[<p class="HELM_exercise">Exercise</p>
-<p><br></p><p>Using the Poisson distribution <span class="math inline">\(\text{P}(X=r)=e^{-\lambda}\dfrac{\lambda^r}{r!}\)</span>&nbsp;to calculate <span class="math inline">\(\text{P}(X=r)\)</span>&nbsp;for \(r=0,\ldots,5\)&nbsp;when <span class="math inline">\(\lambda={@lambda@}\).</span></p><p>Give your answers to 4 decimal places.</p><table style="text-align: center;">
+<p><br></p><p>Using the Poisson distribution <span class="math inline">\(\text{P}(X=r)=e^{-\lambda}\dfrac{\lambda^r}{r!}\)</span>&nbsp;to calculate <span class="math inline">\(\text{P}(X=r)\)</span>&nbsp;for \(r=0,\ldots,5\)&nbsp;when <span class="math inline">\(\lambda={@lambda0@}\).</span></p><p>Give your answers to 4 decimal places.</p><table style="text-align: center;">
 <thead>
 <tr>
 <th scope="col" style="text-align: center;"><span style="font-weight: normal;">\(\text{P}(X = 0) = \)</span></th>
@@ -78,10 +78,10 @@
       <text>2021072200</text>
     </stackversion>
     <questionvariables>
-      <text>lambda: 2 + rand(4);   
+      <text>lambda0: 2 + rand(4);   
 /*WARNING lambda = 3 is a worked example in the corresponding information question*/
 
-L: makelist( pdf_poisson(x,lambda), x, 0, 5);
+L: makelist( pdf_poisson(x,lambda0), x, 0, 5);
 tans1: decimalplaces(float(L[1]),4);
 tans2: decimalplaces(float(L[2]),4);
 tans3: decimalplaces(float(L[3]),4);
@@ -102,7 +102,7 @@ tans6: decimalplaces(((%e)^-lambda)* (lambda^5)/120, 4)
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>\(\lambda\) = {@lambda@}, \(\text{P}(X=0)\)= {@tans1@}, \(\text{P}(X=1)\)= {@tans2@}, \(\text{P}(X=2)\)= {@tans3@}, \(\text{P}(X=3)\)= {@tans4@}, \(\text{P}(X=4)\)= {@tans5@}, \(\text{P}(X=5)\)= {@tans6@}</text>
+      <text>\(\lambda\) = {@lambda0@}, \(\text{P}(X=0)\)= {@tans1@}, \(\text{P}(X=1)\)= {@tans2@}, \(\text{P}(X=2)\)= {@tans3@}, \(\text{P}(X=3)\)= {@tans4@}, \(\text{P}(X=4)\)= {@tans5@}, \(\text{P}(X=5)\)= {@tans6@}</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>

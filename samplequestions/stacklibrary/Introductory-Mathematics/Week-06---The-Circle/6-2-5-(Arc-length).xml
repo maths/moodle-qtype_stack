@@ -5,7 +5,7 @@
       <text>6.2.5 (Arc length)</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p>What is the arc length between the points \(A\) and \(B\) below given that \(\theta = {@theta@}^\circ\) and \(r = {@rr@}\)? Give your answer to the nearest whole number.</p>
+      <text><![CDATA[<p>What is the arc length between the points \(A\) and \(B\) below given that \(\theta = {@theta0@}^\circ\) and \(r = {@rr@}\)? Give your answer to the nearest whole number.</p>
 <br/>
 <p><img style="display: block; margin-left: auto; margin-right: auto;" src="@@PLUGINFILE@@/Arc%20length%20question.png" alt="diagram shoing arc length of a circle" width="383" height="336" /></p>
 <p> </p>
@@ -26,9 +26,9 @@ the arc length is \[ a = {@ta1@}\]</p>]]></text>
     <questionvariables>
       <text>rr: 1+rand(5);
 
-theta: 50+rand(40);
+theta0: 50+rand(40);
 
-ta1: round((theta*rr/180)*pi);</text>
+ta1: round((theta0*rr/180)*pi);</text>
     </questionvariables>
     <specificfeedback format="html">
       <text><![CDATA[<p>[[feedback:prt1]]</p>]]></text>

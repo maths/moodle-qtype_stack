@@ -5,10 +5,10 @@
       <text>3.3.3.4 Factorise cubic IV (NOT IN QUIZ)</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[<p class="HELM_exercise">Exercise</p><p>Factorise {@eqn@} into a linear and quadratic product given that {@factor@} is a factor:</p><p>\( {@eqn@} = ( {@factor@}) ( \)&nbsp;[[input:ans1]] [[validation:ans1]] \( x^2 + \)&nbsp;[[input:ans2]] [[validation:ans2]] \( x + \)&nbsp;[[input:ans3]] [[validation:ans3]] \( ) \)&nbsp;[[feedback:prt1]]</p>]]></text>
+      <text><![CDATA[<p class="HELM_exercise">Exercise</p><p>Factorise {@eqn@} into a linear and quadratic product given that {@factor0@} is a factor:</p><p>\( {@eqn@} = ( {@factor0@}) ( \)&nbsp;[[input:ans1]] [[validation:ans1]] \( x^2 + \)&nbsp;[[input:ans2]] [[validation:ans2]] \( x + \)&nbsp;[[input:ans3]] [[validation:ans3]] \( ) \)&nbsp;[[feedback:prt1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We can write&nbsp;\( {@eqn@} = ( {@factor@}) ( a x^2 + b x + c ) \).&nbsp;</p><p>Try expanding the right hand side and equating the coefficients to find \(a\), \(b\), and \(c\). Be careful not to make a slip in your algebra!<br></p><p>We obtain \( {@eqn@} = ( {@factor@}) ( {@aa@} x^2&nbsp; {@bb@} x&nbsp; {@cc@} ) \)</p>]]></text>
+      <text><![CDATA[<p>We can write&nbsp;\( {@eqn@} = ( {@factor0@}) ( a x^2 + b x + c ) \).&nbsp;</p><p>Try expanding the right hand side and equating the coefficients to find \(a\), \(b\), and \(c\). Be careful not to make a slip in your algebra!<br></p><p>We obtain \( {@eqn@} = ( {@factor0@}) ( {@aa@} x^2&nbsp; {@bb@} x&nbsp; {@cc@} ) \)</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>
@@ -29,14 +29,14 @@ d3: cc + bb*dd;
 d4: cc*dd;
 
 simp:true;
-factor: x + dd;
+factor0: x + dd;
 eqn: aa*x^3 + (bb + aa*dd)*x^2 + (cc + bb*dd)*x + cc*dd;</text>
     </questionvariables>
     <specificfeedback format="html">
       <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
-      <text>[{@eqn@} = ( {@factor@}) ({@aa*x^2+bb*x+cc@})]</text>
+      <text>[{@eqn@} = ( {@factor0@}) ({@aa*x^2+bb*x+cc@})]</text>
     </questionnote>
     <questiondescription format="moodle_auto_format">
       <text/>
@@ -141,7 +141,7 @@ eqn: aa*x^3 + (bb + aa*dd)*x^2 + (cc + bb*dd)*x + cc*dd;</text>
         <falsenextnode>1</falsenextnode>
         <falseanswernote>prt1-1-F</falseanswernote>
         <falsefeedback format="html">
-          <text><![CDATA[<p>We can write&nbsp;\( {@eqn@} = ( {@factor@}) ( a x^2 + b x + c ) \). Try expanding the right hand side and equating the coefficients to find \(a\), \(b\), and \(c\). Be careful not to make a slip in your algebra!</p>]]></text>
+          <text><![CDATA[<p>We can write&nbsp;\( {@eqn@} = ( {@factor0@}) ( a x^2 + b x + c ) \). Try expanding the right hand side and equating the coefficients to find \(a\), \(b\), and \(c\). Be careful not to make a slip in your algebra!</p>]]></text>
         </falsefeedback>
       </node>
       <node>
@@ -166,7 +166,7 @@ eqn: aa*x^3 + (bb + aa*dd)*x^2 + (cc + bb*dd)*x + cc*dd;</text>
         <falsenextnode>2</falsenextnode>
         <falseanswernote>prt1-2-F</falseanswernote>
         <falsefeedback format="html">
-          <text><![CDATA[<p>We can write&nbsp;\( {@eqn@} = ( {@factor@}) ( a x^2 + b x + c ) \). Try expanding the right hand side and equating the coefficients to find \(a\), \(b\), and \(c\). Be careful not to make a slip in your algebra!<br></p>]]></text>
+          <text><![CDATA[<p>We can write&nbsp;\( {@eqn@} = ( {@factor0@}) ( a x^2 + b x + c ) \). Try expanding the right hand side and equating the coefficients to find \(a\), \(b\), and \(c\). Be careful not to make a slip in your algebra!<br></p>]]></text>
         </falsefeedback>
       </node>
       <node>
@@ -191,7 +191,7 @@ eqn: aa*x^3 + (bb + aa*dd)*x^2 + (cc + bb*dd)*x + cc*dd;</text>
         <falsenextnode>-1</falsenextnode>
         <falseanswernote>prt1-3-F</falseanswernote>
         <falsefeedback format="html">
-          <text><![CDATA[<p>We can write&nbsp;\( {@eqn@} = ( {@factor@}) ( a x^2 + b x + c ) \). Try expanding the right hand side and equating the coefficients to find \(a\), \(b\), and \(c\). Be careful not to make a slip in your algebra!<br></p>]]></text>
+          <text><![CDATA[<p>We can write&nbsp;\( {@eqn@} = ( {@factor0@}) ( a x^2 + b x + c ) \). Try expanding the right hand side and equating the coefficients to find \(a\), \(b\), and \(c\). Be careful not to make a slip in your algebra!<br></p>]]></text>
         </falsefeedback>
       </node>
     </prt>

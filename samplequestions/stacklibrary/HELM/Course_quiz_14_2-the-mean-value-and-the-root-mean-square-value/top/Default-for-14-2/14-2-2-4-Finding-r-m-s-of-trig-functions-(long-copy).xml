@@ -75,7 +75,7 @@
       <text>2020120600</text>
     </stackversion>
     <questionvariables>
-      <text>omega: 1/2;
+      <text>omega0: 1/2;
 f1: sin(t);
 a1: 0;
 b1: pi/2;
@@ -88,7 +88,7 @@ b2: pi;
 ta2: sqrt(1/(b2-a2)*integrate(f2^2,t,a2,b2));
 ta2: decimalplaces(float(ta2),4);
 
-f3: sin(omega*t);
+f3: sin(omega0*t);
 a3: 0;
 b3: pi;
 ta3: sqrt(1/(b3-a3)*integrate(f3^2,t,a3,b3));
@@ -106,13 +106,13 @@ b5: pi;
 ta5: sqrt(1/(b5-a5)*integrate(f5^2,t,a5,b5));
 ta5: decimalplaces(float(ta5),4);
 
-f6: cos(omega*t);
+f6: cos(omega0*t);
 a6: 0;
 b6: pi;
 ta6: sqrt(1/(b6-a6)*integrate(f6^2,t,a6,b6));
 ta6: decimalplaces(float(ta6),4);
 
-f7: sin(omega*t)+ cos(omega*t);
+f7: sin(omega0*t)+ cos(omega0*t);
 a7: 0;
 b7: 1;
 ta7: sqrt(1/(b7-a7)*integrate(f7^2,t,a7,b7));

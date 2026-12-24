@@ -167,6 +167,13 @@ defines only `&lt; &gt; &amp; &apos; &quot;`: an HTML entity such as `&nbsp;`
 outside CDATA is a parse error, so use the character itself or a numeric
 reference such as `&#160;`.
 
+Inside CDATA the text is HTML, so a `<` followed directly by a letter starts a
+tag, even inside `\( ... \)` or `\[ ... \]`: in `\(n<m\)` the browser drops the
+rest of the formula and the text up to the next `>`, and the question tests
+still pass. Put a space after the sign, `\(n < m\)`, or write `\(n \lt m\)` or
+`\(n &lt; m\)`. The same applies to a Maxima string which is displayed as HTML,
+such as the text of a multiple-choice option.
+
 **Inputs.** Each `[[input:ans1]]` in the question text needs an `<input>` named
 `ans1` and a `[[validation:ans1]]` tag, each exactly once, in the question
 text. `<tans>` is the teacher's answer, an expression in the question

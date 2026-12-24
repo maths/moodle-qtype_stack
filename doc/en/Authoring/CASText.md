@@ -14,6 +14,7 @@ Currently STACK does not process the LaTeX itself.  It is displayed on the user'
 * Anything enclosed between matching `\[` and `\]` is treated as a _displayed equation_, in the centre of a new line.
 * We do not support the use of dollar symbols such as `$...$` and `$$...$$` for denoting LaTeX mathematics environments.  See the notes on [currency](CASText.md#currency) below and also the page on [MathJax](../Installation/Mathjax.md#delimiters) for more information.
 * Don't use LaTeX text formatting features such as `\\` outside equations, instead use the HTML versions.
+* Do not put a letter directly after a `<` sign, even inside an equation.  CASText is HTML, so the browser reads the `<m` in `\(n<m\)` as the start of an HTML tag: the rest of the equation, and the text up to the next `>`, are not displayed.  Instead put a space after the sign, `\(n < m\)`, or use `\(n \lt m\)` or `\(n &lt; m\)`.  Moodle's rich text editor does this for you when you type `<`, but a plain text editor, the HTML source view and an XML file do not.
 * Anything enclosed between `{@` and `@}` delimiters is evaluated by the CAS and replaced by the LaTeX representing the result.  Some notes:
  * By default this is displayed as an _inline equation_.  This is analogous to using LaTeX symbols. Note however, that you don't need to use `\({@ stuff @}\)`, and that `{@ stuff @}` is sufficient.
  * To get a displayed equation centred on a line of its own, you must use `\[{@ stuff @}\]`, as in LaTeX.

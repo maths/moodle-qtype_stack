@@ -424,6 +424,14 @@
             "workaround": "Define the function in the question variables.",
             "issue": 2027,
             "version": "dev"
+        },
+        {
+            "id": "conjugate-roots",
+            "type": "fix",
+            "description": "`orthonormal_columnsp`, `orthogonal_columnsp` and `orth_matrixp` misjudged columns containing a root of a non-real number. A unit column with an entry such as `sqrt(-%i)` was reported not unit, as was one with a phase written `cos(1)+%i*sin(1)`. A matrix with roots such as `sqrt(%i)`, which Maxima stores as `(-1)^(1/4)`, but no `%i`, was treated as real, so `orthonormal_columnsp(matrix([1],[(-1)^(1/4)],[(-1)^(3/4)]))` was true although the column has norm `sqrt(3)`.",
+            "workaround": "Accept if the predicate accepts any matrix equal in value to `M`: `M` itself, `rectform(M)`, `M` with any subset of its columns replaced by their `rectform`, or `matrixmap(polarform, M)`. Skip any of these that does not contain `%i` when `rectform(M)` does, because the predicate would treat it as real and could accept a wrong answer.",
+            "issue": 2031,
+            "version": "dev"
         }
     ]
 }

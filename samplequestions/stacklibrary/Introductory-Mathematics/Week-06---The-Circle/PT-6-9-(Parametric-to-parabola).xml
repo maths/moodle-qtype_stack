@@ -10,7 +10,12 @@
 <p>\(B = \) [[input:ans2]] [[validation:ans2]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We have that \(t = {@tsol@}\), so substituting this into the expression for \(x\) and completing the square we have that\begin{align*}<br />x = {@xvar@}<br />&amp;={@xsub@} \\<br />&amp; = y^2 - {@2*(b-a)@}y + {@b*(b-2*a)@}\\<br />&amp; = (y - {@(b-a)@})^2 - {@(b-a)^2@} + {@b*(b-2*a)@}\\<br />&amp; = (y - {@(b-a)@})^2 + ({@-((b-a)^2)+b*(b-2*a)@}).\end{align*}So \(A= {@ta1@}\) and \(B = {@ta2@}.\)</p>]]></text>
+      <text><![CDATA[<p>We have that \(t = {@tsol@}\), so substituting this into the expression for \(x\) and completing the square we have that\begin{align*}
+x = {@xvar@} &amp;={@xsub@} \\
+&amp; = y^2 - {@2*(b-a)@}y + {@b*(b-2*a)@}\\
+&amp; = (y - {@(b-a)@})^2 - {@(b-a)^2@} + {@b*(b-2*a)@}\\
+&amp; = (y - {@(b-a)@})^2 + ({@-((b-a)^2)+b*(b-2*a)@}).
+\end{align*}So \(A= {@ta1@}\) and \(B = {@ta2@}.\)</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

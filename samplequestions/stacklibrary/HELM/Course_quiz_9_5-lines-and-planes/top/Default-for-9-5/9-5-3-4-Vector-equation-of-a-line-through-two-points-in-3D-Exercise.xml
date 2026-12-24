@@ -21,7 +21,7 @@
 <p>The equation of the line is then</p>
 \[\begin{aligned}
 {@stackvector(r)@} &amp;= {@stackvector(a)@} + t({@stackvector(b)@}-{@stackvector(a)@}) \\
-&amp;= <br>{@A1@} + t<br>({@R1@}).
+&amp;= {@A1@} + t ({@R1@}).
 \end{aligned}\] 
 <p>Using column vector notation we could write</p>
 \[{@stackvector(r)@} = {@a1@}+t\,{@r1@}.\]]]></text>

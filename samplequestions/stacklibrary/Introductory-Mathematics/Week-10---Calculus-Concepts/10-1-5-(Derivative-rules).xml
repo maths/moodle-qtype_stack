@@ -14,7 +14,7 @@
 <p>Suppose \(f(x) = c\) for all \(x\), where \(c\) is a constant.  Then \(f'(x) = 0\) for all \(x\).</p>
 
 <h3>Proof</h3>
-<p>Using the definition of the derivative we have that \begin{align*}<br>f'(x)&nbsp; &amp;= \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}<br>&nbsp;=\lim_{h \to 0} \frac{c -c}{h}&nbsp; = \lim_{h \to 0} \frac{0}{h} = \lim_{h \to 0}0 = 0.\end{align*}
+<p>Using the definition of the derivative we have that \begin{align*}f'(x)&nbsp; &amp;= \lim_{h \to 0} \frac{f(x+h) - f(x)}{h} &nbsp;=\lim_{h \to 0} \frac{c -c}{h}&nbsp; = \lim_{h \to 0} \frac{0}{h} = \lim_{h \to 0}0 = 0.\end{align*}
 <br/>
 <h3>Derivative of the identity function</h3>
 

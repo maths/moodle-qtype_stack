@@ -8,7 +8,12 @@
       <text><![CDATA[<p>What is \[ \frac{d^{@kval@}}{dx^{{@kval@}}} x^{{@nval@}}?\] <br></p><p>[[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We want to calculate the \({@kval@}^{th} \) derivative \( \displaystyle \frac{d^{{@kval@}}}{dx^{{@kval@}}} x^{{@nval@}}\). We have that \begin{align*}\frac{d}{dx} x^{{@nval@}} &amp;= {{@nval@}}x^{{@nval@}-1}&nbsp; \\<br>\frac{d^2}{dx^2} x^{{@nval@}} &amp;=&nbsp;&nbsp;\frac{d}{dx}&nbsp;({@nval@}x^{{@nval@}-1}) = {@nval@}({@nval@}-1)x^{{@nval@}-2} \\<br>&amp;\vdots\\<br>\frac{d^{{@kval@}}}{dx^{{@kval@}}} x^{{@nval@}} &amp;=&nbsp;{@nval@}({@nval@}-1)({@nval@}-2)\ldots({@nval@}-{@kval@}+1)x^{{@nval@}-{@kval@}} = {@ta@}.\end{align*} <br></p>]]></text>
+      <text><![CDATA[<p>We want to calculate the \({@kval@}^{th} \) derivative \( \displaystyle \frac{d^{{@kval@}}}{dx^{{@kval@}}} x^{{@nval@}}\). We have that \begin{align*}
+\frac{d}{dx} x^{{@nval@}} &amp;= {{@nval@}}x^{{@nval@}-1}&nbsp; \\
+\frac{d^2}{dx^2} x^{{@nval@}} &amp;=&nbsp;&nbsp;\frac{d}{dx}&nbsp;({@nval@}x^{{@nval@}-1}) = {@nval@}({@nval@}-1)x^{{@nval@}-2} \\
+&amp;\vdots\\
+\frac{d^{{@kval@}}}{dx^{{@kval@}}} x^{{@nval@}} &amp;=&nbsp;{@nval@}({@nval@}-1)({@nval@}-2)\ldots({@nval@}-{@kval@}+1)x^{{@nval@}-{@kval@}} = {@ta@}.
+\end{align*} <br></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

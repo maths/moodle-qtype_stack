@@ -8,7 +8,10 @@
       <text><![CDATA[<p></p><p>Find the solutions to the equation \({@p1@} = {@p2@}\).&nbsp; Enter your solutions as a set of values.<br></p><p>\(x = \)[[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>The equation is equivalent to the equation \begin{align*}<br>1= \frac{@p1@}{@p2@}<br>&amp;=e^{\left({@q1@}\right) - \left({@q2@}\right)}\\<br>&amp;= {@p@}. \end{align*}Therefore, since the only value of \(y\) such that \(e^y=1\) is \(y=0\), the solutions are the solutions to the quadratic equation \[{@q@} = 0.\]This factorizes as \[{@factor(q)@}=0,\] from which we see that the solutions are \(x={@x1@}, {@x2@}\).<br></p>]]></text>
+      <text><![CDATA[<p>The equation is equivalent to the equation \begin{align*}
+1= \frac{@p1@}{@p2@} &amp;=e^{\left({@q1@}\right) - \left({@q2@}\right)}\\
+&amp;= {@p@}. 
+\end{align*}Therefore, since the only value of \(y\) such that \(e^y=1\) is \(y=0\), the solutions are the solutions to the quadratic equation \[{@q@} = 0.\]This factorizes as \[{@factor(q)@}=0,\] from which we see that the solutions are \(x={@x1@}, {@x2@}\).<br></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

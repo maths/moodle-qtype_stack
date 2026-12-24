@@ -8,7 +8,14 @@
       <text><![CDATA[<p>Find the limit of \(F(h)\) as \(h\) goes to \(0\), where \(F(h)&nbsp; = {@f@}.\)</p><p>\(\lim_{h \to 0}F(h) = \) [[input:ans1]]. [[validation:ans1]]</p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>As \(h \to 0\), we know that \(\sin(h) \to 0\), and therefore \begin{align*}<br>{@atrig@}\sin(h) &amp;\to 0,\\<br>{@atrig@}\sin(h) + {@btrig@} &amp; \to {@btrig@},\ \text{and}\\<br>{@trig@} &amp; \to {@btrig@}^2 = {@btrig^2@}.<br>\end{align*}<br>We also have that \begin{align*}<br>{@apol*h^2@} &amp;\to 0,\ \text{and}\\<br>{@bpol*h@} &amp; \to 0.<br>\end{align*}<br>Therefore \[{@pol@} \to {@cpol@}.\] In conclusion then \[\lim_{h \to 0}\left({@f@}\right) = {@btrig^2@} + {@cpol@} = {@ta1@}.\]<br></p>]]></text>
+      <text><![CDATA[<p>As \(h \to 0\), we know that \(\sin(h) \to 0\), and therefore \begin{align*}
+{@atrig@}\sin(h) &amp;\to 0,\\
+{@atrig@}\sin(h) + {@btrig@} &amp; \to {@btrig@},\ \text{and}\\
+{@trig@} &amp; \to {@btrig@}^2 = {@btrig^2@}.
+\end{align*}<br>We also have that \begin{align*}
+{@apol*h^2@} &amp;\to 0,\ \text{and}\\
+{@bpol*h@} &amp; \to 0.
+\end{align*}<br>Therefore \[{@pol@} \to {@cpol@}.\] In conclusion then \[\lim_{h \to 0}\left({@f@}\right) = {@btrig^2@} + {@cpol@} = {@ta1@}.\]<br></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

@@ -8,7 +8,12 @@
       <text><![CDATA[<p>Find the values of \(A\) and \(B\) so that the curve given in parametric form by \(x = {@xvar@}\) and \(y = {@yvar@}\) can be written as a function \(x = (y+A)^2 +B\).</p><p>\(A = \) [[input:ans1]] [[validation:ans1]]</p><p>\(B = \) [[input:ans2]] [[validation:ans2]]<br></p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>We have that \(t = {@tsol@}\), so substituting this into the expression for \(x\) and completing the square we have that\begin{align*}<br>x = {@xvar@}<br>&amp;={@xsub@} \\<br>&amp; = y^2 - {@2*(b-a)@}y + {@b*(b-2*a)@}\\<br>&amp; = (y - {@(b-a)@})^2 - {@(b-a)^2@} + {@b*(b-2*a)@}\\<br>&amp; = (y - {@(b-a)@})^2 + {@-((b-a)^2)+b*(b-2*a)@}.\end{align*}So \(A= {@ta1@}\) and \(B = {@ta2@}.\)<br></p>]]></text>
+      <text><![CDATA[<p>We have that \(t = {@tsol@}\), so substituting this into the expression for \(x\) and completing the square we have that\begin{align*}
+x = {@xvar@} &amp;={@xsub@} \\
+&amp; = y^2 - {@2*(b-a)@}y + {@b*(b-2*a)@}\\
+&amp; = (y - {@(b-a)@})^2 - {@(b-a)^2@} + {@b*(b-2*a)@}\\
+&amp; = (y - {@(b-a)@})^2 + {@-((b-a)^2)+b*(b-2*a)@}.
+\end{align*}So \(A= {@ta1@}\) and \(B = {@ta2@}.\)<br></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

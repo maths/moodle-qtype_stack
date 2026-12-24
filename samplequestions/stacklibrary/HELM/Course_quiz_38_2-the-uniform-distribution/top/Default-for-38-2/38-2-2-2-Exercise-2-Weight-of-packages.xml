@@ -16,7 +16,7 @@
  <p>pdf: [[input:ans4]] [[validation:ans4]] [[feedback:prt4]] </p></li></ol>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>(a)&nbsp;The required probability is \( \text{P}(W &lt; 1000) = \frac{1000-{@na@}}{{@nb@}-{@na@}} = \frac{{@nml@}}{{@nl@}} ={@ta1@}\)<br>(b) The required probability is \( \text{P}(W &lt; w) = \frac{w-{@na@}}{{@nb@}-{@na@}} = \frac{w-{@na@}}{{@nl@}} \)<br>(c) The probability that all five weigh less than \( w\) g is<br>\(&nbsp; \left( \frac{w-{@na@}}{{@nl@}} \right)^{{@nn@}}\)<br>so the pdf of the heaviest is<br>\[ \frac{d}{dw} \left( \frac{w-{@na@}}{{@nl@}} \right)^{{@nn@}} = \frac{{@nn@}}{{@nl@}} \left( \frac{w-{@na@}}{{@nn@}} <br>\right)^{{@nn@}-1} = {@ta4@}<br>\text{ for }&nbsp;&nbsp;{@na@} &lt; w &lt; {@nb@}. \]<br><br></p>]]></text>
+      <text><![CDATA[<p>(a)&nbsp;The required probability is \( \text{P}(W &lt; 1000) = \frac{1000-{@na@}}{{@nb@}-{@na@}} = \frac{{@nml@}}{{@nl@}} ={@ta1@}\)<br>(b) The required probability is \( \text{P}(W &lt; w) = \frac{w-{@na@}}{{@nb@}-{@na@}} = \frac{w-{@na@}}{{@nl@}} \)<br>(c) The probability that all five weigh less than \( w\) g is<br>\(&nbsp; \left( \frac{w-{@na@}}{{@nl@}} \right)^{{@nn@}}\)<br>so the pdf of the heaviest is<br>\[ \frac{d}{dw} \left( \frac{w-{@na@}}{{@nl@}} \right)^{{@nn@}} = \frac{{@nn@}}{{@nl@}} \left( \frac{w-{@na@}}{{@nn@}} \right)^{{@nn@}-1} = {@ta4@} \text{ for }&nbsp;&nbsp;{@na@} &lt; w &lt; {@nb@}. \]<br><br></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

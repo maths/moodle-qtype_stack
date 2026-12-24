@@ -24,7 +24,15 @@
 </ol>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p><br>a) \(x = \frac{-\ln(1-p)}{\lambda}\)<br>&nbsp; \begin{eqnarray*}<br>&nbsp;1-exp(-\lambda x) &amp; = &amp; p&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; \\<br>&nbsp;&nbsp; exp(-\lambda x) &amp; = &amp; 1-p&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; \\<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; -\lambda x&nbsp; &amp; = &amp; \ln(1-p)&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; \\<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; x&nbsp; &amp; = &amp; \frac{-\ln(1-p)}{\lambda}&nbsp; <br>&nbsp; \end{eqnarray*}<br>&nbsp; <br>b) From part a, <br>\begin{eqnarray*}<br>&nbsp;&nbsp;&nbsp; \mathtt{{@halflife@}}&nbsp; &amp; = &amp; \frac{-\ln(1 - 0.5)}{\lambda} \\<br>&nbsp;&nbsp;&nbsp; \lambda &amp; = &amp; \frac{-\ln(1 - 0.5)}{\mathtt{{@halflife@}}}<br>\end{eqnarray*}<br>which gives \(\lambda =&nbsp;{@ansB@}\) to 4pd.<br><br>c) \(\mathbb{P}(X &gt; \mathtt{{@days@}}) = \exp(- \mathtt{{@days@}} \lambda) = \mathtt{{@days@}}\)<br>\end{itemize}<br><br><br></p>]]></text>
+      <text><![CDATA[<p><br>a) \(x = \frac{-\ln(1-p)}{\lambda}\)<br>&nbsp; \begin{eqnarray*}
+&nbsp;1-exp(-\lambda x) &amp; = &amp; p&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; \\
+&nbsp;&nbsp; exp(-\lambda x) &amp; = &amp; 1-p&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; \\
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; -\lambda x&nbsp; &amp; = &amp; \ln(1-p)&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; \\
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; x&nbsp; &amp; = &amp; \frac{-\ln(1-p)}{\lambda}&nbsp; &nbsp; 
+\end{eqnarray*}<br>&nbsp; <br>b) From part a, <br>\begin{eqnarray*}
+&nbsp;&nbsp;&nbsp; \mathtt{{@halflife@}}&nbsp; &amp; = &amp; \frac{-\ln(1 - 0.5)}{\lambda} \\
+&nbsp;&nbsp;&nbsp; \lambda &amp; = &amp; \frac{-\ln(1 - 0.5)}{\mathtt{{@halflife@}}}
+\end{eqnarray*}<br>which gives \(\lambda =&nbsp;{@ansB@}\) to 4pd.<br><br>c) \(\mathbb{P}(X &gt; \mathtt{{@days@}}) = \exp(- \mathtt{{@days@}} \lambda) = \mathtt{{@days@}}\)<br>\end{itemize}<br><br><br></p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

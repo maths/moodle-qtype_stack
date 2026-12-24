@@ -9,7 +9,7 @@
 and \(b_n\) to be non-zero. For example consider the square wave function shown in the Figure below:<p><br></p><p style="text-align: center;"><img src="@@PLUGINFILE@@/23-3-2-square-wave.svg" alt="square-wave" width="414" height="130" class="img-responsive atto_image_button_text-bottom"><br></p>
 <p></p>
 This function is neither even nor odd and we have already seen in a previous section that its Fourier series
-contains a constant \( \left(\displaystyle{1}{2} \right) and sine terms.
+contains a constant \( \left(\dfrac{1}{2} \right) \) and sine terms.
 <p></p>
 This result could be expected because we can write
 \[ f(t) = \dfrac{1}{2} + g(t) \]

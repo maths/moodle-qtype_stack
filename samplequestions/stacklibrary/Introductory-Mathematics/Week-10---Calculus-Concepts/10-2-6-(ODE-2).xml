@@ -8,7 +8,18 @@
       <text><![CDATA[<p>Find \(a,b,c\) such that \(f(x)=ax^2 + bx + c\) satisfies \[ {@alpha0@} x^2f''(x) + {@beta0@} xf'(x) + {@gamma0@} f(x) = {@p@}\] for all \(x\).<br></p><ul><li>\( a = \) [[input:ans1]] [[validation:ans1]] [[feedback:prt1]]</li><li>\( b = \) [[input:ans2]] [[validation:ans2]] [[feedback:prt2]]</li><li>\( c = \) [[input:ans3]] [[validation:ans3]] [[feedback:prt3]]<br></li></ul><p><br></p><p><br></p>]]></text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[<p>If \(f(x) = ax^2 + bx + x\), then \[f'(x) = 2ax + b \quad \text{and} \quad f''(x) = 2a.\] Therefore \begin{align*}<br>{@alpha0@} x^2f''(x) + {@beta0@} xf'(x) + {@gamma0@} f(x) &amp;= {@alpha0@} x^2 (2a) + {@beta0@} x (2ax + b) + {@gamma0@} (ax^2 + bx + c) \\<br>&amp;=({@2*alpha0@}a + {@2*beta0@}a + {@gamma0@} a)x^2 + ({@beta0@}b + {@gamma0@}b ) x + {@gamma0@}c.\end{align*}Setting this equal to \({@p@}\) and equating coefficients we see that: </p><p>\begin{align*}<br>({@2*alpha0@}+ {@2*beta0@} + {@gamma0@}) a &amp;= {@A@},\\<br>({@beta0@} + {@gamma0@})b &amp;= {@B@},\\<br>{@gamma0@}c &amp; = {@C@}.\end{align*}</p><p>Therefore the solutions are \begin{align*}<br> a &amp;=\frac{@A@}{@2*alpha0 + 2*beta0 +gamma0@} = {@ta1@}, \\<br> b &amp;=\frac{@B@}{@beta0 + gamma0@} = {@ta2@},\ \text{and} \\<br> c &amp; = \frac{@C@}{@gamma0@} = {@ta3@}.\end{align*}</p>]]></text>
+      <text><![CDATA[<p>If \(f(x) = ax^2 + bx + x\), then \[f'(x) = 2ax + b \quad \text{and} \quad f''(x) = 2a.\] Therefore \begin{align*}
+{@alpha0@} x^2f''(x) + {@beta0@} xf'(x) + {@gamma0@} f(x) &amp;= {@alpha0@} x^2 (2a) + {@beta0@} x (2ax + b) + {@gamma0@} (ax^2 + bx + c) \\
+&amp;=({@2*alpha0@}a + {@2*beta0@}a + {@gamma0@} a)x^2 + ({@beta0@}b + {@gamma0@}b ) x + {@gamma0@}c.
+\end{align*}Setting this equal to \({@p@}\) and equating coefficients we see that: </p><p>\begin{align*}
+({@2*alpha0@}+ {@2*beta0@} + {@gamma0@}) a &amp;= {@A@},\\
+({@beta0@} + {@gamma0@})b &amp;= {@B@},\\
+{@gamma0@}c &amp; = {@C@}.
+\end{align*}</p><p>Therefore the solutions are \begin{align*}
+a &amp;=\frac{@A@}{@2*alpha0 + 2*beta0 +gamma0@} = {@ta1@}, \\
+b &amp;=\frac{@B@}{@beta0 + gamma0@} = {@ta2@},\ \text{and} \\
+c &amp; = \frac{@C@}{@gamma0@} = {@ta3@}.
+\end{align*}</p>]]></text>
     </generalfeedback>
     <defaultgrade>1</defaultgrade>
     <penalty>0.1</penalty>

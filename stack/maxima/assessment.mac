@@ -553,7 +553,8 @@ simp_complex_number_p(ex):= block([keepfloat, trigexpand, logexpand],
     /* Using full ratsimp here makes this function unacceptably slow. */
     ex:errcatch(ev(ex, lg=logbasesimp, displaydp=lambda([ex2,ex3],ex2), displaysci=lambda([ex2,ex3],ex2), simp)),
     if ex=[] then return(false),
-    ex:ev(float(ex[1]),simp),
+    /* complex_number_p needs the form a+b*%i, so (1+2*%i)/3 must be put into rectangular form. */
+    ex:ev(float(rectform(ex[1])),simp),
     if listofvars(ex)#[] then return(false),
     if floatnump(ex) then return(true),
     if complex_number_p(ex) then return(true) else return(false)
@@ -666,6 +667,51 @@ commonfaclist(l) := block([i, a, ret],
         return(a))
   else ret:"fail",
  return(ret) )$
+
+/* Exact sign of a real number built from rational numbers and square roots, nested ones included. */
+/* Returns 1, 0 or -1, or false if ex contains anything else (a variable, %i, a cube root, %pi, cos(1)). */
+/* For s = sqrt(b) > 0, sign(p+q*s) is sign(p) unless p and q have opposite signs, */
+/* and then it is sign(p)*sign(p^2-q^2*b), which has one square root fewer. */
+exact_sign(ex) := block([simp:true, sx, rl, rb, sp, sq, p0, q0],
+  sx: ratsimp(ev(ex, simp)),
+  if ratnump(sx) then return(signum(sx)),
+  rl: exact_sign_radicands(sx),
+  if member(false, rl) then return(false),
+  /* Take an outermost square root: no other radicand contains it. */
+  rb: first(sort(rl, lambda([ex1, ex2], is(length(exact_sign_radicands(ex1)) > length(exact_sign_radicands(ex2)))))),
+  sx: ratsimp(exact_sign_replace(sx, rb)),
+  sx: expand(remainder(expand(num(sx)*denom(sx)), exact_sign_s^2-rb, exact_sign_s)),
+  p0: coeff(sx, exact_sign_s, 0),
+  q0: coeff(sx, exact_sign_s, 1),
+  sp: exact_sign(p0),
+  sq: exact_sign(q0),
+  if sp = false or sq = false then return(false),
+  if sq = 0 or sp = sq then return(sp),
+  if sp = 0 then return(sq),
+  sp*exact_sign(expand(p0^2-q0^2*rb))
+);
+
+/* The radicands of the square roots in ex, with false for any part that is not a rational or a square root. */
+exact_sign_radicands(ex) := block([op1, ar1],
+  if ratnump(ex) then return([]),
+  if atom(ex) then return([false]),
+  op1: safe_op(ex),
+  ar1: args(ex),
+  if op1 = "sqrt" or (op1 = "^" and ratnump(second(ar1)) and is(denom(second(ar1)) = 2)) then return(cons(first(ar1), exact_sign_radicands(first(ar1)))),
+  if op1 = "^" and integerp(second(ar1)) then return(exact_sign_radicands(first(ar1))),
+  if member(op1, ["+", "-", "*", "/"]) then return(apply(append, map(exact_sign_radicands, ar1))),
+  [false]
+);
+
+/* Replace sqrt(rb) in ex by the symbol exact_sign_s. */
+exact_sign_replace(ex, rb) := block([op1, ar1],
+  if atom(ex) or ratnump(ex) then return(ex),
+  op1: safe_op(ex),
+  ar1: args(ex),
+  if op1 = "sqrt" and is(first(ar1) = rb) then return(exact_sign_s),
+  if op1 = "^" and is(first(ar1) = rb) and not(integerp(second(ar1))) then return(rb^(second(ar1)-1/2)*exact_sign_s),
+  map(lambda([ex1], exact_sign_replace(ex1, rb)), ex)
+);
 
 /*
  * Returns a list of factors of ex with or without multiplicities. 

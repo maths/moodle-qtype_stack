@@ -14,6 +14,7 @@ Currently STACK does not process the LaTeX itself.  It is displayed on the user'
 * Anything enclosed between matching `\[` and `\]` is treated as a _displayed equation_, in the centre of a new line.
 * We do not support the use of dollar symbols such as `$...$` and `$$...$$` for denoting LaTeX mathematics environments.  See the notes on [currency](CASText.md#currency) below and also the page on [MathJax](../Installation/Mathjax.md#delimiters) for more information.
 * Don't use LaTeX text formatting features such as `\\` outside equations, instead use the HTML versions.
+* Do not put a letter directly after a `<` sign, even inside an equation.  CASText is HTML, so the browser reads the `<m` in `\(n<m\)` as the start of an HTML tag: the rest of the equation, and the text up to the next `>`, are not displayed.  Instead put a space after the sign, `\(n < m\)`, or use `\(n \lt m\)` or `\(n &lt; m\)`.  Moodle's rich text editor does this for you when you type `<`, but a plain text editor, the HTML source view and an XML file do not.
 * Anything enclosed between `{@` and `@}` delimiters is evaluated by the CAS and replaced by the LaTeX representing the result.  Some notes:
  * By default this is displayed as an _inline equation_.  This is analogous to using LaTeX symbols. Note however, that you don't need to use `\({@ stuff @}\)`, and that `{@ stuff @}` is sufficient.
  * To get a displayed equation centred on a line of its own, you must use `\[{@ stuff @}\]`, as in LaTeX.
@@ -45,6 +46,7 @@ Many problems with displaying randomly generated values are best solved at the l
 * Do not put a randomly generated value into a LaTeX template, as in `\(x^2+{@b@}x+{@c@}\)`.  When `b` is negative this displays as \(x^2+-3x\), and when `b` is \(1\) or \(0\) it displays \(1x\) or \(0x\).  Instead, display the whole expression, `\({@x^2+b*x+c@}\)`, and Maxima will display the signs correctly.  The same applies to `{@k@}v` before any symbol.
 * Expressions in several variables are displayed in Maxima's order, e.g. \(-3z+3y-2x\).  Use `ordergreat(x,y,z)` once, near the top of the question variables (see [simplification](../CAS/Simplification.md)).
 * With simplification on, surds may be displayed as fractional powers, e.g. `sqrt(8)` becomes \(2^{3/2}\).  Build displayed values from square-free surds, e.g. `2*sqrt(2)`.
+* With simplification off, `ev(...,simp)` inside `{@...@}` simplifies the whole expression, not only its argument: `{@ev(1+1,simp)+(2+3)@}` displays \(7\).  To display an expression which is only partly simplified, build it in the question variables (see [selective simplification](../CAS/Simplification.md#selective-simplification)).
 * A list is displayed with square brackets.  For coordinates use `ntuple(a,b)`.  Use [`column_vector` and `row_vector`](../CAS/Library/linearalgebra/vectors/index.md) for vector notation.
 * Amounts of money computed with rational numbers, e.g. `P*(1+r/100)^n`, are displayed as fractions such as \(\frac{5832}{5}\).  Define a separate variable for display, e.g. `bal_d:dispdp(float(round(bal*100)/100),2)`, and keep the exact value for assessment.
 

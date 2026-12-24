@@ -2223,6 +2223,27 @@ class qtype_stack_question extends question_graded_automatically_with_countback
             $warnings[] = stack_string_error('alwaysmanuallygrade');
         }
 
+        // 4a. A parsons input needs a [[parsons]] block naming it in the question text.
+        // Without one the input is hidden and students have nothing to drag, yet the
+        // question tests still pass. Imported questions skip the form's check.
+        $parsonsblocks = null;
+        foreach ($this->inputs as $name => $input) {
+            if (!($input instanceof stack_parsons_input)) {
+                continue;
+            }
+            if ($parsonsblocks === null) {
+                try {
+                    $parsonsblocks = castext2_parser_utils::get_parsons_block_inputs($this->questiontext);
+                } catch (Throwable $e) {
+                    // A question text which does not parse is reported elsewhere.
+                    break;
+                }
+            }
+            if (!in_array($name, $parsonsblocks, true)) {
+                $warnings[] = stack_string_error('parsonsinputnoblock', $name);
+            }
+        }
+
         // 5. Question variables which students may type.
         // A name with an 's' entry in the security map is accepted from a student before
         // the question's own variable names are checked (see is_allowed_to_read() in

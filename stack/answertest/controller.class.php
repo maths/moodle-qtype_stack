@@ -29,6 +29,7 @@ require_once(__DIR__ . '/anstest.class.php');
 require_once(__DIR__ . '/at_general_cas.class.php');
 require_once(__DIR__ . '/../cas/connector.class.php');
 require_once(__DIR__ . '/../cas/ast.container.class.php');
+require_once(__DIR__ . '/../input/inputbase.class.php');
 
 // phpcs:ignore moodle.Commenting.MissingDocblock.Class
 class stack_ans_test_controller {
@@ -386,5 +387,30 @@ class stack_ans_test_controller {
      */
     public function get_trace($includeresult = true) {
         return $this->at->get_trace($includeresult);
+    }
+
+    /**
+     * The option of the Validator answer test, as the function ATValidator applies to the student's answer.
+     *
+     * The option takes the same values as an input's validator option: the name of a function, or a call
+     * with further arguments, f(a, b), which means f applied to the student's answer, then a and b.
+     * Maxima would evaluate the call itself before the test runs, so it is passed as a lambda.
+     * Any other option is returned unchanged, for the answer test to report.
+     *
+     * @param string $option the answer test's option, as the author wrote it.
+     * @return string the option to pass to ATValidator.
+     */
+    public static function validator_option(string $option): string {
+        $parsed = stack_input::parse_bespoke_function($option);
+        if ($parsed === null) {
+            return $option;
+        }
+        [$function, $args] = $parsed;
+        if ($args === []) {
+            return $function;
+        }
+        // An internal name, so it cannot hide a question variable used in the arguments.
+        $answer = '%_ATVALANS';
+        return 'lambda([' . $answer . '],' . $function . '(' . implode(',', array_merge([$answer], $args)) . '))';
     }
 }

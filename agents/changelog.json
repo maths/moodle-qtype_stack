@@ -268,7 +268,7 @@
         {
             "id": "linear-algebra-validators",
             "type": "feature",
-            "description": "The contributed validators include [validators for linear algebra](https://docs.stack-assessment.org/en/CAS/Validator/#linear-algebra), which reject a parameter, or a complex number in a real question, before marking: matrices, sets and lists of numbers, sets and lists of column vectors, expressions in given variables, and polynomials, each with a `_c` version that allows complex numbers.",
+            "description": "The contributed validators include [validators for linear algebra](https://docs.stack-assessment.org/en/CAS/Validator/#linear-algebra), which reject a parameter, or a complex number in a real question, before marking: matrices, sets and lists of numbers, sets and lists of column vectors (entered as `c(...)`, `column_vector(...)` or an \\(n\\times 1\\) matrix), expressions in given variables, and polynomials, each with a `_c` version that allows complex numbers. [Grading by property](https://docs.stack-assessment.org/en/Topics/Linear_algebra/Grading_by_property/) explains when to use them.",
             "workaround": "Write the validator in the question variables.",
             "issue": null,
             "version": "dev"
@@ -330,6 +330,38 @@
             "version": "dev"
         },
         {
+            "id": "simp-complex-number-rectform",
+            "type": "fix",
+            "description": "`simp_complex_number_p` returned false for a complex number not written in the form `a+b*%i`, such as `(1+2*%i)/3`, `1/(1+%i)` or `(1+%i)^2`.",
+            "workaround": "Apply `rectform` first: `simp_complex_number_p(ev(rectform(ex), simp))`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "basic-matrix-more-functions",
+            "type": "change",
+            "description": "The keyword `[[basic-matrix]]` in an input's forbidden or allowed words now also covers `innerproduct`, `kronecker_product`, `lu_backsub`, `mat_cond`, `mat_norm`, `minor`, `newdet`, `nullity`, `orthogonal_complement`, `outermap`, `permanent`, `polytocompanion` and `submatrix`.",
+            "workaround": "List these functions by name alongside `[[basic-matrix]]`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "basic-algebra-more-functions",
+            "type": "change",
+            "description": "The keyword `[[basic-algebra]]` in an input's forbidden or allowed words now also covers `cabs`, `carg`, `linsolve`, `realroots` and `rectform`.",
+            "workaround": "List these functions by name alongside `[[basic-algebra]]`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "basic-calculus-more-functions",
+            "type": "change",
+            "description": "The keyword `[[basic-calculus]]` in an input's forbidden or allowed words now also covers the numerical integrators `quad_qags` and `romberg`.",
+            "workaround": "List these functions by name alongside `[[basic-calculus]]`.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
             "id": "parsons-return-drag",
             "type": "fix",
             "description": "With `forceFallback` enabled, a step dragged into a Parsons proof can now be dragged back to the available list. `forceFallback` is now on by default, so drag and drop uses Sortable's pointer-based dragging unless the author sets it to false.",
@@ -359,6 +391,86 @@
             "description": "The API `/diff` response supplies `useddefaults` structured by question, input name, PRT name and node name, and test case, input and expected-result names. Empty objects are omitted and defaulted identifiers are included in their object.",
             "workaround": "",
             "issue": 1967,
+            "version": "dev"
+        },
+        {
+            "id": "atlas-question-id",
+            "type": "feature",
+            "description": "STACK gives each question an ATLAS id in its prescribed metadata when it is saved or edited as XML. The id is preserved when supplied by an imported question, and earlier ids are retained in `atlasIdHistory`, allowing ATLAS to recognise a question and its lineage across exports and sites.",
+            "workaround": "",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "validator-arguments",
+            "type": "feature",
+            "description": "The `validator` and `feedback` extra options of an input may give further arguments in brackets after the function's name, e.g. `validator:validate_vars([x1,x2,x3])`, which calls `validate_vars` with the student's answer as its first argument, then `[x1,x2,x3]`. The arguments are evaluated with the question variables, and must not name an input: a question whose option names one is not saved. Commas inside the brackets do not separate extra options. The `feedback` option is now available on every input which has `validator`: numerical, varmatrix, string, freetext and json inputs too.",
+            "workaround": "Define a one-argument wrapper in the question variables, e.g. `validate_x3(ex) := validate_vars(ex, [x1,x2,x3]);`, and use `validator:validate_x3`.",
+            "issue": 2013,
+            "version": "dev"
+        },
+        {
+            "id": "freetext-json-validator-ignored",
+            "type": "fix",
+            "description": "The `validator` extra option on a freetext or json input was accepted but never applied, so an answer the validator rejects was valid.",
+            "workaround": "Check the answer in the PRT instead.",
+            "issue": null,
+            "version": "dev"
+        },
+        {
+            "id": "atvalidator-arguments",
+            "type": "feature",
+            "description": "The option of the `Validator` answer test takes the same values as an input's `validator` option: a function's name, optionally followed by further arguments, e.g. `validate_vars([x1,x2,x3])`, which applies `validate_vars` to the student's answer, then `[x1,x2,x3]`. Here the arguments may name inputs.",
+            "workaround": "Define a one-argument function in the question variables, e.g. `validate_x3(ex) := validate_vars(ex, [x1,x2,x3]);`, and name it in the option.",
+            "issue": 2013,
+            "version": "dev"
+        },
+        {
+            "id": "linear-combination-validator",
+            "type": "feature",
+            "description": "The contributed validators include `validate_lincomb(ex, vars)` and `validate_lincomb_c(ex, vars)`, which accept only a linear combination of the symbols in `vars` (vectors such as v, w or e1, e2) with number coefficients, and reject a constant term or a product or power of the symbols before marking.",
+            "workaround": "Write the validator in the question variables.",
+            "issue": 2026,
+            "version": "dev"
+        },
+        {
+            "id": "rank-unsimplified-surds",
+            "type": "fix",
+            "description": "`lin_indp` and `subspace_equivp` used Maxima's `rank`, which does not recognise equal surds written differently, such as `sqrt(6)` and `sqrt(2)*sqrt(3)`: `lin_indp([[1,sqrt(2)],[sqrt(3),sqrt(6)]])` was true.",
+            "workaround": "Use `rank(radcan(M))` on the matrix of columns, or accept only rational entries.",
+            "issue": 2024,
+            "version": "dev"
+        },
+        {
+            "id": "parsons-input-without-block",
+            "type": "feature",
+            "description": "A Parsons input needs a `[[parsons input=\"ans1\"]]` block naming it in the question text: without one the input is hidden, so students have nothing to drag, yet the question tests still pass. The editing form now refuses to save such a question, and the question warnings (the dashboard, the bulk tester and import) report it.",
+            "workaround": "Check that the question text has a `[[parsons]]` block whose `input` names each Parsons input.",
+            "issue": 2015,
+            "version": "dev"
+        },
+        {
+            "id": "editor-keyboard-exit",
+            "type": "fix",
+            "description": "Keyboard users can leave the code editors on the editing form (question variables, feedback variables) and the XML editing page, where Tab indents. Press Esc then Tab (or Shift+Tab) to move to the next (or previous) field, or Ctrl+M to switch Tab between indenting and moving focus. A hint shows while the editor has focus, the editor is named by its label for screen readers, and clicking the label focuses the editor. On the question dashboard, Enter and Space on the button that inverts the variant selection now invert it rather than sorting the table, and each test in the test summary links to its result.",
+            "workaround": "",
+            "issue": 2019,
+            "version": "dev"
+        },
+        {
+            "id": "exact-sign",
+            "type": "feature",
+            "description": "`exact_sign(ex)` returns the sign (`1`, `0` or `-1`) of a real number built from rational numbers and square roots, including nested ones, using rational arithmetic only. It returns `false` for anything else, such as a variable, a complex number, a cube root or `%pi`. Maxima's `is(x > 0)` and `signum` decide the sign of an irrational number with a bigfloat, and can be wrong when it is zero or very close to zero.",
+            "workaround": "Define the function in the question variables.",
+            "issue": 2027,
+            "version": "dev"
+        },
+        {
+            "id": "conjugate-roots",
+            "type": "fix",
+            "description": "`orthonormal_columnsp`, `orthogonal_columnsp` and `orth_matrixp` misjudged columns containing a root of a non-real number. A unit column with an entry such as `sqrt(-%i)` was reported not unit, as was one with a phase written `cos(1)+%i*sin(1)`. A matrix with roots such as `sqrt(%i)`, which Maxima stores as `(-1)^(1/4)`, but no `%i`, was treated as real, so `orthonormal_columnsp(matrix([1],[(-1)^(1/4)],[(-1)^(3/4)]))` was true although the column has norm `sqrt(3)`.",
+            "workaround": "Accept if the predicate accepts any matrix equal in value to `M`: `M` itself, `rectform(M)`, `M` with any subset of its columns replaced by their `rectform`, or `matrixmap(polarform, M)`. Skip any of these that does not contain `%i` when `rectform(M)` does, because the predicate would treat it as real and could accept a wrong answer.",
+            "issue": 2031,
             "version": "dev"
         }
     ]

@@ -32,6 +32,7 @@ use stack_question_test;
 use test_question_maker;
 use question_possible_response;
 use question_check_specified_fields_expectation;
+use question_bank;
 use context_system;
 use stdClass;
 
@@ -41,6 +42,7 @@ defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 require_once(__DIR__ . '/fixtures/test_base.php');
+require_once(__DIR__ . '/helper.php');
 require_once($CFG->dirroot . '/question/format/xml/format.php');
 require_once($CFG->dirroot . '/question/engine/tests/helpers.php');
 require_once(__DIR__ . '/../questiontype.php');
@@ -76,6 +78,120 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
     public function test_name(): void {
 
         $this->assertEquals($this->qtype->name(), 'stack');
+    }
+
+    public function test_prescribedmetadata_is_created_for_new_question(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+
+        $question = $this->save_question_with_prescribedmetadata($category->id, '');
+
+        $prescribedmetadata = json_decode(
+            $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $question->id])
+        );
+        $this->assertMatchesRegularExpression('/^ATLAS-/', $prescribedmetadata->atlasId);
+        $this->assertSame([], $prescribedmetadata->atlasIdHistory);
+    }
+
+    public function test_prescribedmetadata_is_updated_for_existing_question(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $question = $this->save_question_with_prescribedmetadata($category->id, '');
+        $originalatlasid = 'ATLAS-ORIGINAL';
+        $originalmetadata = json_encode([
+            'atlasId' => $originalatlasid,
+            'atlasIdHistory' => ['ATLAS-PREVIOUS'],
+        ]);
+        $DB->set_field(
+            'qtype_stack_options',
+            'prescribedmetadata',
+            $originalmetadata,
+            ['questionid' => $question->id]
+        );
+
+        $updatedquestion = $this->save_question_with_prescribedmetadata(
+            $category->id,
+            '',
+            false,
+            question_bank::load_question_data($question->id)
+        );
+
+        $prescribedmetadata = json_decode(
+            $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $updatedquestion->id])
+        );
+        $this->assertNotSame($originalatlasid, $prescribedmetadata->atlasId);
+        $this->assertMatchesRegularExpression('/^ATLAS-/', $prescribedmetadata->atlasId);
+        $this->assertSame(['ATLAS-PREVIOUS', $originalatlasid], $prescribedmetadata->atlasIdHistory);
+    }
+
+    public function test_prescribedmetadata_is_preserved_for_import_with_atlas_id(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $prescribedmetadata = '{"atlasId":"ATLAS-NRW-123","source":"NRW"}';
+
+        $question = $this->save_question_with_prescribedmetadata($category->id, $prescribedmetadata, true);
+
+        $this->assertSame(
+            $prescribedmetadata,
+            $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $question->id])
+        );
+    }
+
+    public function test_prescribedmetadata_is_created_for_import_without_atlas_id(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+
+        $question = $this->save_question_with_prescribedmetadata($category->id, '', true);
+
+        $prescribedmetadata = json_decode(
+            $DB->get_field('qtype_stack_options', 'prescribedmetadata', ['questionid' => $question->id])
+        );
+        $this->assertMatchesRegularExpression('/^ATLAS-/', $prescribedmetadata->atlasId);
+        $this->assertSame([], $prescribedmetadata->atlasIdHistory);
+    }
+
+    /**
+     * Save a complete STACK form fixture through the question type save path.
+     *
+     * @param int $categoryid Category in which to save the question.
+     * @param string $prescribedmetadata Metadata supplied by the form or import.
+     * @param bool $import Whether to mark the form as an XML import.
+     */
+    private function save_question_with_prescribedmetadata(
+        int $categoryid,
+        string $prescribedmetadata,
+        bool $import = false,
+        ?object $question = null
+    ): object {
+        global $PAGE;
+
+        $form = (new \qtype_stack_test_helper())->get_stack_question_form_data_test1();
+        $form->category = (string) $categoryid;
+        $form->prescribedmetadata = $prescribedmetadata;
+        if ($import) {
+            $form->import_process = true;
+        }
+        if ($question === null) {
+            $question = (object) [
+                'qtype' => 'stack',
+                'parent' => 0,
+            ];
+        }
+        $PAGE->set_context(context_system::instance());
+        $PAGE->set_pagetype('question-type-stack');
+        return $this->qtype->save_question($question, $form);
     }
 
     public function test_get_possible_responses_test0(): void {
@@ -416,6 +532,7 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
     <logicsymbol>lang</logicsymbol>
     <matrixparens>[</matrixparens>
     <variantsselectionseed></variantsselectionseed>
+    <prescribedmetadata>{"atlasId":"ATLAS-NRW-123"}</prescribedmetadata>
     <input>
       <name>ans1</name>
       <type>algebraic</type>
@@ -616,6 +733,7 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
         $expectedq->logicsymbol           = 'lang';
         $expectedq->matrixparens          = '[';
         $expectedq->variantsselectionseed = '';
+        $expectedq->prescribedmetadata    = '{"atlasId":"ATLAS-NRW-123"}';
 
         $expectedq->ans1type               = 'algebraic';
         $expectedq->ans1modelans           = 2;
@@ -1248,5 +1366,42 @@ final class questiontype_test extends qtype_stack_walkthrough_test_base {
 
         $this->assertEquals(null, $question->prt1answertest[0] ?? null);
         $this->assertEquals(null, $question->ans1type ?? null);
+    }
+
+    public function test_validate_fromform_validator_names_input(): void {
+        // A validator or feedback option may not name an input (issue #2013).
+        $this->resetAfterTest();
+        $named = 'The validator option may not name an input: ans1.';
+
+        $fromform = (array) test_question_maker::get_question_form_data('stack', 'test1');
+        $fromform['ans1options'] = 'validator:validate_vars(ans1)';
+        $errors = $this->qtype->validate_fromform($fromform, []);
+        $this->assertStringContainsString($named, implode(' ', (array) ($errors['ans1options'] ?? [])));
+
+        $fromform['ans1options'] = 'feedback:f([x, ans1])';
+        $errors = $this->qtype->validate_fromform($fromform, []);
+        $this->assertStringContainsString(
+            'The feedback option may not name an input: ans1.',
+            implode(' ', (array) ($errors['ans1options'] ?? []))
+        );
+
+        $fromform['ans1options'] = 'validator:validate_vars([x, v])';
+        $errors = $this->qtype->validate_fromform($fromform, []);
+        $this->assertStringNotContainsString('may not name an input', implode(' ', (array) ($errors['ans1options'] ?? [])));
+    }
+
+    public function test_validate_fromform_parsons_input_needs_block(): void {
+        // A parsons input needs a [[parsons]] block naming it (issue #2015).
+        $this->resetAfterTest();
+        $missing = stack_string('parsonsinputnoblock', 'ans1');
+
+        $fromform = (array) test_question_maker::get_question_form_data('stack', 'test1');
+        $fromform['ans1type'] = 'parsons';
+        $errors = $this->qtype->validate_fromform($fromform, []);
+        $this->assertStringContainsString($missing, implode(' ', (array) ($errors['questiontext'] ?? [])));
+
+        $fromform['questiontext']['text'] .= ' [[parsons input="ans1"]]{# stackjson_stringify(steps) #}[[/parsons]]';
+        $errors = $this->qtype->validate_fromform($fromform, []);
+        $this->assertStringNotContainsString($missing, implode(' ', (array) ($errors['questiontext'] ?? [])));
     }
 }

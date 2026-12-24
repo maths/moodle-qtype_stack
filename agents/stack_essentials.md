@@ -29,6 +29,24 @@ educational suitability.
 A question without tests is not finished: they are the only evidence that it
 marks as intended, and the only check after each change.
 
+Each response goes through three separate jobs, in order. Keep each in its own
+place (see `doc/en/Authoring/Feedback.md`):
+
+1. **Validation**, by the input: is the entry an answer of the expected kind?
+   An invalid entry is sent back with a message, never reaches a PRT, and costs
+   no penalty. Checks of form typically belong here ("Choose and configure inputs"),
+   unless form is the purpose of the question in which case it belongs in assessment.
+2. **Assessment**, by each PRT's score (and the penalty): how much credit does a
+   valid answer earn?
+3. **Feedback**, by each PRT's text: what does the student need to read to
+   improve?
+
+A PRT also records an **answer note**, the route it took, which the teacher
+uses to report on a whole cohort. STACK's documentation calls the three PRT
+outcomes summative, formative and evaluative. One node sets a score and gives
+feedback, but decide the two separately: a node can give feedback and add
+nothing to the score.
+
 ### Write the question as Moodle XML
 
 STACK questions are imported and exported as Moodle XML. Moodle's importer
@@ -107,6 +125,31 @@ different `<testcase>` number: Moodle's importer stores tests by number
 repeated number the next free one, with a warning; earlier versions silently
 replace the earlier test.
 
+**The question's name.** Keep it plain and meaningful to a human: plain words
+that say what the student does. Where the question belongs to a quiz, start
+the name with its position, so that names sort in the order of the quiz; pad
+numbers with zeros (`P02`, not `P2`), or `P10` sorts before `P2`. Make sure a
+file name can be made from the name: tools that keep questions as files, such
+as the gitsync plugin (`qbank_gitsync`), name each exported file after its
+question.
+- Use ASCII letters, digits, spaces, `-`, `_`, `.`, `(` and `)`. Avoid
+  `/ \ : * ? " ' < > | % $ ! &` and backticks, and never use HTML, LaTeX or
+  other Unicode symbols: write "R3" and "A squared", not "ℝ³" or `\(A^2\)`.
+- Make it unique in its category, and different from every other name by more
+  than punctuation.
+- Keep it under about 100 characters.
+
+Why simple names matter: gitsync (`classes/cli_helper.php`, `BAD_CHARACTERS`)
+replaces each run of `/ \ ? % ' * : | " < > $ ! & .`, backticks, spaces and
+tabs with `-`. It cuts the name at 230 bytes, and adds `_2`, `_3`, … when two
+names give the same file name. So "Drag/drop: proof" and "Drag drop proof" both
+become `Drag-drop-proof`, and which of the two gets `_2` depends on the order
+of export: the file names, and each file's history in git, can change from one
+export to the next. A dot is harmless as long as no two names differ only by
+it ("Section 5.5" becomes `Section-5-5`). A cut at a byte count can also split
+a multi-byte character. Names are how people find a question in the question
+bank too.
+
 **Text fields and plain fields.** These fields wrap their content in `<text>`:
 `name`, `questiontext`, `generalfeedback`, `stackversion`, `questionvariables`,
 `specificfeedback`, `questionnote`, `questiondescription`, `prtcorrect`,
@@ -123,6 +166,13 @@ Maxima code, such as `x<1` in `<tans>`, `<sans>` or a test `<value>`. XML
 defines only `&lt; &gt; &amp; &apos; &quot;`: an HTML entity such as `&nbsp;`
 outside CDATA is a parse error, so use the character itself or a numeric
 reference such as `&#160;`.
+
+Inside CDATA the text is HTML, so a `<` followed directly by a letter starts a
+tag, even inside `\( ... \)` or `\[ ... \]`: in `\(n<m\)` the browser drops the
+rest of the formula and the text up to the next `>`, and the question tests
+still pass. Put a space after the sign, `\(n < m\)`, or write `\(n \lt m\)` or
+`\(n &lt; m\)`. The same applies to a Maxima string which is displayed as HTML,
+such as the text of a multiple-choice option.
 
 **Inputs.** Each `[[input:ans1]]` in the question text needs an `<input>` named
 `ans1` and a `[[validation:ans1]]` tag, each exactly once, in the question
@@ -242,7 +292,39 @@ evaluated for each variant.
 - **Simplification.** Values are simplified according to `<questionsimplify>`,
   or the PRT's `<autosimplify>` in PRT feedback. To show an expression
   unsimplified in a simplified question, write `{@ev(1+1, simp=false)@}`, which
-  gives `1+1`.
+  gives `1+1`. With simplification off, `{@ev(..., simp)@}` simplifies the
+  whole expression inside the braces, not only the argument of `ev`. To show
+  working, or many expressions unsimplified, end the
+  question variables with `simp:false` ("Showing expressions unsimplified",
+  under "Randomise with STACK's functions").
+- **Surds print as fractional powers.** Under simplification Maxima writes
+  `sqrt(8)` and `2*sqrt(2)` as `2^(3/2)`, and the page shows \(2^{3/2}\). The
+  option "Surd for square root" (`sqrtdispflag`) rescues only the exponent
+  1/2 (`doc/en/Authoring/Question_options.md`). Build each displayed value
+  from a square-free radicand, such as `sqrt(6)*c/2`, or write `\sqrt{@n@}`
+  with `n` an integer. Worked solutions and feedback are where this hides.
+- **Never insert a raw list.** `{@[a, b]@}` prints Maxima's list,
+  \(\left[a, b\right]\). Use `ntuple(a, b)` for a tuple, or
+  `matrix([a], [b])` for a column vector.
+- **Order of terms.** Maxima prints a sum in several variables in reverse
+  alphabetical order: `-2*x+3*y-3*z` is shown as \(-3z+3y-2x\). Call
+  `ordergreat(x, y, z)` once, near the top of the question variables, naming
+  every variable the question displays. Only one call counts, and its
+  arguments are literal names, not variables (`doc/en/CAS/Simplification.md`).
+  This also keeps a randomised sum in the order written: after
+  `ordergreat(z3, z4, z5)`, `{@z3+b*z4+c*z5@}` shows \(z_3-z_4+2z_5\) when
+  `b: -1` and `c: 2`, and \(z_3+2z_4\) when `b: 2` and `c: 0`. Do not turn
+  simplification off to keep the order: with `simp:false` the same sum shows
+  \(z_3+1\cdot z_4-1\cdot z_5\) when `b: 1` and `c: -1`, and keeps
+  \(0\cdot z_5\).
+- **Insert a randomised expression whole.** Never write a value straight
+  before a symbol, or straight after a sign, in the text. With `b: -3`,
+  `\(x^2+{@b@}x\)` shows \(x^2+-3x\); with `b: 1` or `b: 0` it shows \(1x\) or
+  \(0x\). Write the whole expression in the CAS instead, `{@x^2+b*x+c@}`, or
+  define it in the question variables: simplification removes zero terms and
+  coefficients of 1, and the display writes \(x^2-3x\). Add its variables to
+  `ordergreat` if their order matters. This applies to the question text,
+  the feedback and the worked solution alike.
 - **Variables.** Every CASText field can use the question variables. PRT node
   feedback can also use the PRT's feedback variables, and so the student's
   answer. The specific feedback, general feedback and question note cannot use
@@ -395,19 +477,32 @@ set differs from the teacher's answer's variables, write a validator.
 
 **Validators.** The extra option `validator:validate_vars` calls a function
 the question variables define. It returns `""` (or `true`) for valid and a
-message for invalid.
+message for invalid. The extra option `feedback` works the same way, but its
+message is shown without making the answer invalid.
 
 - It runs only after STACK's own validation has passed, and always with
   `simp:false`. A set literal is then not put into canonical order, so
   `subsetp(setify(listofvars(ex)), {x1,x2,x3})` rejects the correct `x2+x1`.
   Wrap such tests in `ev(..., simp)`, or test membership with
   `every(lambda([v], member(v, [x1,x2,x3])), listofvars(ex))`.
-- It takes one argument, the student's answer, and must not name an input. It
-  can use the other question variables, such as the teacher's answer.
+- Its first argument is the student's answer, which STACK supplies. Further
+  arguments may follow the name in the option, on STACK versions with the
+  change-log entry `validator-arguments`:
+  `validator:validate_vars([x1,x2,x3])` calls `validate_vars` with the
+  student's answer, then `[x1,x2,x3]`.
+- Never name an input, in the function or in the option's arguments. No other
+  input has a value when the function runs, so another input's name is an
+  unknown symbol, not that student's answer. (With `validator-arguments`,
+  STACK refuses to save a question whose option names an input.) The function
+  and its arguments can use the question variables, such as the teacher's
+  answer.
 - Students cannot type the name of a question variable unless the input lists
   it in `<allowwords>`, so an allowed variable name should not also be a
   question variable.
 - An error inside the validator makes the answer invalid.
+- The answer test `Validator` applies a validator in a PRT. Its option takes
+  the same values, further arguments included; there the arguments may name
+  inputs, which have values when the PRT runs.
 - STACK supplies `stack_multi_validator`, `stack_seq_validator` and
   `validate_nofunctions` (`stack/maxima/validator.mac`).
 
@@ -496,7 +591,8 @@ integral or "find \(F\) with \(F(0)=3\)": use `AlgEquiv` there.
   property exactly (substitute the answer back), or accept only rational
   entries so that every comparison is between rationals. Note that
   `is(x > 0)` on an irrational constant is decided numerically too: `sign`
-  falls back to a bigfloat. Keep the numerical tests for questions that ask
+  falls back to a bigfloat. For rational numbers and square roots use STACK's 
+  function `is(exact_sign(x)=1)`. Keep the numerical tests for questions that ask
   for an approximation.
 - `AlgEquiv` treats `98.9` and `989/10` as equal, but more importantly it
   treats `1/3` and `0.333` as different: students often use floats as
@@ -660,6 +756,13 @@ PRTs and tests. Write one statement per line, each ending with `;`.
   the usual cases: `mu`, `nu`, `xi`, `phi`,
   `tr`, `np`, `nm`, `fb`, `deg`, `cf`, `sgn`, `ev`. Check each name against the
   map and rename any with an `s` entry (`nu1`, `muv`).
+- When the question variables, feedback variables or test inputs call a
+  contrib function, include its library in the question variables:
+  `stack_include_contrib("vectorspaces.mac")` or
+  `stack_include("contribl://vectorspaces.mac")` for `projection_matrix`
+  (`doc/en/Authoring/Inclusions.md`). Without it the call stays unevaluated,
+  so a value is wrong, a PRT test fails or a test input is refused, with no
+  error naming the library.
 - With `<questionsimplify>` 0 the question variables are not simplified (see
   "Simplification" below).
 - Maxima's `addrow(M, r)` appends a row to a matrix; STACK's row operation
@@ -706,7 +809,9 @@ runs whenever the variant is generated, and can time out.
 
 **Assert what the variant needs.** `s_assert(ex, v)` is a runtime error unless
 `is(ex = v)`. Put it at the end of the question variables to state what every
-variant must satisfy, for example `s_assert(is(b^2 - 4*a*c > 0), true)`. A
+variant must satisfy, for example `s_assert(is(b^2 - 4*a*c > 0), true)`. If
+the question variables end with `simp:false`, wrap an equality test,
+`s_assert(ev(is(a = b), simp), true)` ("Showing expressions unsimplified"). A
 variant that breaks the assertion fails all its tests, and STACK will not
 deploy it.
 
@@ -714,6 +819,44 @@ deploy it.
 variables are not simplified either: `rand(6)+1` stays `1+1` and displays so,
 and `L[rand(3)+1]` is a runtime error because the index is not an integer.
 Use `rand(L)`, or simplify the arithmetic explicitly, `ev(rand(6)+1, simp)`.
+
+**Showing expressions unsimplified.** To show working, or any expression
+exactly as it was built, compute with simplification on and make `simp:false`
+the last line of the question variables, rather than setting
+`<questionsimplify>` to 0 (`doc/en/AbInitio/Authoring_quick_start_8.md`).
+Every CASText field then shows expressions as built, and the display still
+writes a negative value as subtraction: with `b: -5`, `{@3+b@}` shows
+\(3-5\). For example (`doc/en/CAS/Matrix.md`, "Showing working"):
+
+    A: matrix([1,2],[4,5]);
+    B: matrix([1,-1],[1,2]);
+    simp:false;
+    C: zip_with_matrix("+", A, B);  /* shows entries 1+1, 2-1, 4+1, 5+2 */
+    D: ev(C, simp);                 /* shows entries 2, 1, 5, 7 */
+
+After the `simp:false` line:
+
+- Nothing is simplified, so compute the teacher's answers and every value the
+  question grades with before it, or wrap each in `ev(..., simp)`.
+- `=`, `#` and `member` compare the unsimplified forms, not values:
+  `is(1+1=2)`, `is(0*t=0)` and `member(1+1, [2])` are `false`. Inequalities
+  and `equal` evaluate, so `is(b^2-4*a*c>0)` still works. Wrap an equality
+  test, `ev(is(...), simp)`, or make it before the line; this includes
+  `s_assert`. The same holds in validators and test inputs, which always run
+  with `simp:false`.
+- `makelist` fails, with an error such as "the fourth argument minus the third
+  one must evaluate to a number". Write `ev(makelist(k, k, 1, n), simp)`.
+- In the question variables `ev(..., simp)` simplifies only its argument:
+  with `c: 1`, `z3+ev(c*z4, simp)` shows \(z_3+z_4\). Inside `{@...@}` it
+  simplifies the whole expression: `{@ev(1+1, simp)+(2+3)@}` shows \(7\),
+  and `{@z3+ev(3*z4, simp)@}` shows \(3z_4+z_3\). Build a partly simplified
+  expression in the question variables and insert the variable.
+- Coefficients 0 and 1 stay: with `c: 1`, `c*x+0*y` shows \(1x+0y\). Simplify
+  each term first, or insert the whole expression with simplification on
+  ("Order of terms").
+- STACK's inert display functions work here: `disp_parens(a+b)+c` shows
+  \((a+b)+c\), and `disp_select(ex)` highlights `ex`; `remove_disp(ex)`
+  removes both before `ex` is used in a test (`doc/en/CAS/Simplification.md`).
 
 ### Deploy variants of a randomised question
 

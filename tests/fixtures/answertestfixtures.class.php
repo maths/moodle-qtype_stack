@@ -738,6 +738,10 @@ class stack_answertest_test_data {
             'AlgEquiv', '', 'radcan(trigrat({x = -1/2 + sqrt(1/4 + 4/3), x = (-1/2 - sqrt(1/4 + 4/3))}))',
             'radcan(trigrat({x = (-3 + sqrt(9 + 48))/6, x = (-3 - sqrt(9 + 48))/6}))', 1, '', '',
         ],
+        ['AlgEquiv', '', '(1+sqrt(2))^2', '2*sqrt(2)+3', 1, '', ''],
+        ['AlgEquiv', '', 'sin((1+sqrt(2))^2)', 'sin(2*sqrt(2)+3)', 1, '', ''],
+        ['AlgEquiv', '', 'log((1+sqrt(2))^2)', 'log(2*sqrt(2)+3)', -3, '', ''],
+        ['AlgEquiv', '', 'ratsimp(logcontract(ln((1+sqrt(2))^2)-ln(2*sqrt(2)+3)))', '0', 1, '', ''],
 
         ['AlgEquiv', '', '(n+1)*n!', '(n+1)!', 1, '', 'Factorials and binomials'],
         ['AlgEquiv', '', 'n/n!', '1/(n-1)!', 1, '', ''],
@@ -3381,6 +3385,11 @@ class stack_answertest_test_data {
         ['Validator', 'first', '[1,2,3]', 'null', 0, 'ATValidator_res_not_string.', ''],
         ['Validator', 'validate_nofunctions', 'x^2+sin(1)', 'null', 1, '', ''],
         ['Validator', 'validate_nofunctions', 'f(x)', 'null', 0, '', ''],
+        // Further arguments: f(a) means f applied to the student's answer, then a (issue #2013).
+        ['Validator', 'stack_multi_validator([validate_nofunctions])', 'x^2+sin(1)', 'null', 1, '', ''],
+        ['Validator', 'stack_multi_validator([validate_nofunctions])', 'f(x)', 'null', 0, '', ''],
+        ['Validator', 'stack_seq_validator([validate_nofunctions])', 'f(x)', 'null', 0, '', ''],
+        ['Validator', 'validate_nofunctions()', 'x^2+sin(1)', 'null', 1, '', ''],
 
         ];
 

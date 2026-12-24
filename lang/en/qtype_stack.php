@@ -114,6 +114,9 @@ $string['defaultmarkzeroifnoprts'] = 'The default mark must be 0 if this questio
 $string['defaultprtcorrectfeedback'] = 'Correct answer, well done.';
 $string['defaultprtincorrectfeedback'] = 'Incorrect answer.';
 $string['defaultprtpartiallycorrectfeedback'] = 'Your answer is partially correct.';
+$string['editorkeyboardhelp'] = 'Tab indents. To leave the editor, press Esc then Tab, or Esc then Shift+Tab. Ctrl+M switches Tab between indenting and moving to the next field.';
+$string['editortabmovesfocus'] = 'Tab now moves to the next field. Press Ctrl+M to make Tab indent again.';
+$string['editortabindents'] = 'Tab now indents.';
 $string['symbolicprtcorrectfeedback'] = '<span style="font-size: 1.5em; color:green;"><i class="fa fa-check"></i></span>';
 $string['symbolicprtincorrectfeedback'] = '<span style="font-size: 1.5em; color:red;"><i class="fa fa-times"></i></span>';
 $string['symbolicprtpartiallycorrectfeedback'] = '<span style="font-size: 1.5em; color:orange;"><i class="fa fa-adjust"></i></span>';
@@ -239,9 +242,10 @@ $string['numericalinputminmaxerr'] = 'The required minimum number of numerical p
 $string['numericalinputminsfmaxdperr'] = 'Do not specify requirements for both decimal places and significant figures in the same input.';
 $string['numericalinputoptinterr'] = 'The value of the option <code>{$a->opt}</code> should be an integer, but in fact it is <code>{$a->val}</code>.';
 $string['numericalinputoptboolerr'] = 'The value of the option <code>{$a->opt}</code> should be boolean, but in fact it is <code>{$a->val}</code>.';
-$string['inputvalidatorerr'] = 'The name of a validator function must be a valid maxima identifier in the form of letters a-zA-Z optionally followed by digits.';
+$string['inputvalidatorerr'] = 'The {$a->opt} option must name a Maxima function, made of letters a-zA-Z, digits and underscores, optionally followed by further arguments in brackets, e.g. validate_vars([x1,x2,x3]).';
 $string['inputvalidatorerrcouldnot'] = 'The optional validator threw internal Maxima errors.';
 $string['inputvalidatorerrors'] = 'The optional validator returned errors {$a->err}.';
+$string['inputvalidatornamesinput'] = 'The {$a->opt} option may not name an input: {$a->inputs}. The student\'s answer is passed to the function as its first argument, and no other input has a value when it runs.';
 $string['inputopterr'] = 'The value of the option <code>{$a->opt}</code> cannot be given as <code>{$a->val}</code>.';
 $string['inputwillberemoved'] = 'This input is no longer referred to in the question text. If you save the question now, the data about this input will be lost. Please confirm that you want to do this. Alternatively edit the question text to put back the \'[[input:{$a}]]\' and \'[[validation:{$a}]]\' placeholders.';
 $string['inputmustbesetup'] = 'The input \'{$a}\' must be set up before the question can be saved.';
@@ -482,6 +486,7 @@ $string['pleaseananswerallparts'] = 'Please answer all parts of the question.';
 $string['pleasecheckyourinputs'] = 'Please verify that what you entered was interpreted as expected.';
 $string['singlechargotmorethanone'] = 'You can only enter a single character here.';
 $string['parsons_got_unrecognised_value'] = 'Invalid state for Parson\'s input.';
+$string['parsonsinputnoblock'] = 'The question text has no <code>[[parsons input="{$a}"]]</code> block for the Parsons input <code>{$a}</code>, so students have nothing to drag.';
 $string['invalid_json'] = 'Invalid JSON passed';
 
 $string['true'] = 'True';
@@ -583,10 +588,10 @@ $string['settingexternallibraries_desc'] = 'JSON object listing display names an
 <br>&nbsp;&nbsp;&nbsp;&nbsp;"name": "External: sample library"
 <br>&nbsp;&nbsp;}
 <br>}';
-$string['settingnrwapikey'] = 'STACK.nrw databse API key';
-$string['settingnrwapikey_desc'] = 'Allows access to the STACK.nrw question database via the STACK library page. Access can be restricted on a per user basis using Moodle permission qtype/stack:useexternallibraries.';
-$string['settingnrwupload'] = 'STACK.nrw upload allowed';
-$string['settingnrwupload_desc'] = 'Allows questions to be uploaded to the STACK.nrw question database via the STACK question dashboard. Access can be restricted on a per user basis using Moodle permission qtype/stack:exporttoexternallibraries.';
+$string['settingatlasapikey'] = 'ATLAS database API key';
+$string['settingatlasapikey_desc'] = 'Allows access to the ATLAS question database via the STACK library page. Access can be restricted on a per user basis using Moodle permission qtype/stack:useexternallibraries.';
+$string['settingatlasupload'] = 'ATLAS upload allowed';
+$string['settingatlasupload_desc'] = 'Allows questions to be uploaded to the ATLAS question database via the STACK question dashboard. Access can be restricted on a per user basis using Moodle permission qtype/stack:exporttoexternallibraries.';
 
 // Strings used by replace dollars script.
 $string['replacedollarscount'] = 'This category contains {$a} STACK questions.';
@@ -747,7 +752,7 @@ $string['editquestioninthequestionbank'] = '<i class="fa fa-pencil"></i> Edit qu
 $string['seethisquestioninthequestionbank'] = '<i class="fa fa-list-alt"></i> Show in question bank';
 $string['exportthisquestion'] = '<i class="fa fa-download"></i> Export as Moodle XML';
 $string['exportthisquestion_help'] = 'This will create a Moodle XML export file containing just this one question. One example of when this is useful if you think this question demonstrates a bug in STACK that you would like to report to the developers.';
-$string['exporttonrw'] = '<i class="fa fa-cloud-arrow-up"></i> Export to STACK.nrw';
+$string['exporttoatlas'] = '<i class="fa fa-cloud-arrow-up"></i> Export to ATLAS';
 $string['tidyquestion'] = '<i class="fa fa-sort-amount-asc"></i> Tidy inputs and PRTs';
 $string['tidyquestion_txt'] = 'Tidy inputs and PRTs';
 $string['sendgeneralfeedback'] = '<i class="fa fa-file-text"></i> Send general feedback to the CAS';
@@ -760,19 +765,19 @@ $string['seetodolist_help'] = 'Clicking on the question name takes you to the da
 $string['bulktestquiz'] = '<i class="fa fa-certificate"></i> Bulk test quiz';
 $string['bulktestquiznotes'] = 'Bulk test the latest version of all the questions in a quiz containing this question.';
 $string['history'] = '<i class="fa fa-list-alt"></i> Question history';
-$string['questionexportplaceholder'] = 'This page is a placeholder for the NRW export workflow.';
-$string['nrwuploadbutton'] = 'Upload to STACK.nrw';
-$string['nrwuploadcreated'] = 'Question uploaded to NRW successfully. ATLAS ID: {$a}.';
-$string['nrwuploadduplicate'] = 'This XML already exists in NRW. Existing ATLAS ID: {$a}.';
-$string['nrwuploadvalidationerror'] = 'NRW rejected the upload: XML failed validation.';
-$string['nrwuploadfailed'] = 'NRW upload failed.';
-$string['nrwuploadunexpected'] = 'Unexpected response from NRW upload endpoint.';
-$string['nrwuploadapikeymissing'] = 'Cannot upload: NRW API key is not configured.';
-$string['nrwuploadxmlerror'] = 'Could not export this question to XML for upload.';
-$string['nrwuploadpayloadencodeerror'] = 'Could not encode upload payload.';
-$string['nrwuploadduplicateapi'] = 'Duplicate question already exists.';
-$string['nrwuploadcreatedapi'] = 'Question uploaded successfully.';
-$string['nrwuploadxmlvalidationapifailed'] = 'XML failed validation.';
+$string['questionexportplaceholder'] = 'This page is a placeholder for the ATLAS export workflow.';
+$string['atlasuploadbutton'] = 'Upload to ATLAS';
+$string['atlasuploadqueued'] = 'The question has been sent to ATLAS. Open the link below to check its metadata and publish it there.';
+$string['atlasuploadclaimlink'] = 'Continue in ATLAS';
+$string['atlasuploadclaimexpires'] = 'The link works once, until {$a}. Until it is opened, the question is not visible in ATLAS.';
+$string['atlasuploadrejected'] = 'ATLAS rejected the upload:';
+$string['atlasuploadfailed'] = 'ATLAS upload failed.';
+$string['atlasuploadunexpected'] = 'Unexpected response from ATLAS upload endpoint.';
+$string['atlasuploadapikeymissing'] = 'Cannot upload: ATLAS API key is not configured.';
+$string['atlasuploadxmlerror'] = 'Could not export this question to XML for upload.';
+$string['atlasuploadduplicateapi'] = 'Duplicate question already exists.';
+$string['atlasuploadcreatedapi'] = 'Question uploaded successfully.';
+$string['atlasuploadxmlvalidationapifailed'] = 'XML failed validation.';
 $string['bulktestquizselect'] = 'Select a quiz';
 
 $string['basicquestionreport'] = '<i class="fa fa-bar-chart"></i> Analyze responses';
@@ -2124,7 +2129,7 @@ $string['stack_library_refresh'] = 'Refresh library contents';
 $string['stack_library_selected'] = 'Displayed question:';
 $string['stack_library_select'] = 'Select library:';
 $string['stack_library_source'] = 'Source';
-$string['stack_library_nrw'] = 'Search NRW database';
+$string['stack_library_atlas'] = 'Search ATLAS database';
 $string['stack_library_subject'] = 'Subject';
 $string['stack_library_success'] = 'Successful import of:';
 $string['stack_library_not_stack'] = 'This is not a STACK question and so cannot be fully rendered here but you can still import it.';

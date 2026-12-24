@@ -10,7 +10,7 @@
 [[input:ans1]] [[validation:ans1]]</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[Since the degree of the numerator is greater than the degree of the denominator we need to use long division the get a simpler form to express \[{@p@}.\] <hint>alg_partial_fractions</hint>
+      <text><![CDATA[Since the degree of the numerator is greater than the degree of the denominator we need to use long division the get a simpler form to express \[{@p@}.\] [[facts:alg_partial_fractions]]
 
 Using long division we get that \[{@p@} = {@factor(simplify(pp1+pp2))@} + {@pp3@}\]
 

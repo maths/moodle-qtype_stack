@@ -10,7 +10,7 @@
 [[input:ans1]] [[validation:ans1]]</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[In order to solve this problem we will have to use the chain rule <hint>calc_chain_rule</hint> as follows:
+      <text><![CDATA[In order to solve this problem we will have to use the chain rule [[facts:calc_chain_rule]] as follows:
  
 Define \(f({@v@})={@p@}\) and \(g({@v@})={@pp@}\). 
 

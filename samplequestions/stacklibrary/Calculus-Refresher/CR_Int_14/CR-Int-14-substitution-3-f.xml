@@ -11,7 +11,7 @@ Hint: Use the substitution \(u = {@pp2@}\)
 [[input:ans1]] [[validation:ans1]]</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[We need to solve \[\int {@p@} d{@v@}\] using the substitution \(u = {@pp2@}\) <hint>calc_int_methods_substitution</hint>.
+      <text><![CDATA[We need to solve \[\int {@p@} d{@v@}\] using the substitution \(u = {@pp2@}\) [[facts:calc_int_methods_substitution]].
 
 So, if \(u = {@pp2@}\), then \(d{@u@} = {@diff(pp2,v)@}d{@v@}\), and so \[d{@v@} = \frac{d{@u@}}{@diff(pp2,v)@} = \frac{d{@u@}}{@subst(u,pp2,diff(pp2,v))@}\]
 

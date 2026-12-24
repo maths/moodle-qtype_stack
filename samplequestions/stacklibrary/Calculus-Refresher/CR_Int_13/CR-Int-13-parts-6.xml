@@ -10,7 +10,7 @@
 [[input:ans1]] [[validation:ans1]]</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[To solve this problem we will have to use the method of integration by parts <hint>calc_int_methods_parts</hint> as follows:
+      <text><![CDATA[To solve this problem we will have to use the method of integration by parts [[facts:calc_int_methods_parts]] as follows:
 
 Let \(u = {@pp1@}\) and \(dv = {@pp2@}d{@v@}\) so that
 \(du = {@diff(pp1,v)@}d{@v@}\) and \(v = {@int(pp2,v)@} = {@pp1@}\).

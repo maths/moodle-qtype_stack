@@ -10,13 +10,13 @@
 [[input:ans1]] [[validation:ans1]]</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[Using the distributive law and the properties of exponentials <hint>alg_indices</hint> we get that
+      <text><![CDATA[Using the distributive law and the properties of exponentials [[facts:alg_indices]] we get that
 \[\begin{array}{rcl}\displaystyle 
  \frac{@pp1@}{@pp2@} &\displaystyle =&\displaystyle  \frac{@ppp1@}{@pp2@} - \frac{@ppp2@}{@pp2@} \\
    &\displaystyle =&\displaystyle  {@expand(p)@}
  \end{array}\] 
 
-So, using linearity in integration <hint>calc_int_linearity_rule</hint>,
+So, using linearity in integration [[facts:calc_int_linearity_rule]],
 
 \[\begin{array}{rcl}\displaystyle 
  \int \frac{@pp1@}{@pp2@} d{@v@} &\displaystyle =&\displaystyle  \int ({@ppp1/pp2@} - {@ppp2/pp2@}) d{@v@} \\

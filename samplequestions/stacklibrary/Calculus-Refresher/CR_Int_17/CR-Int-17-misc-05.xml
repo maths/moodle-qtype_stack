@@ -10,7 +10,7 @@
 [[input:ans1]] [[validation:ans1]]</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[By linearity <hint>calc_int_linearity_rule</hint>: 
+      <text><![CDATA[By linearity [[facts:calc_int_linearity_rule]]: 
 \[\begin{array}{rcl}\displaystyle 
  \int {@p@} d{@v@} &\displaystyle =&\displaystyle  \int {@pp1@} d{@v@} + \int {@pp2@} d{@v@} \\
    &\displaystyle =&\displaystyle  \int {@pp1@} d{@v@} + {@rdm2@}\int {@ppp2@} d{@v@} \\

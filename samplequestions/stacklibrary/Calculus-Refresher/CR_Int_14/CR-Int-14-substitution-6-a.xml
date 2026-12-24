@@ -10,7 +10,7 @@
 [[input:ans1]] [[validation:ans1]]</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[We need to calculate \[\int {@p@} d{@v@}\] by means of the substitution \(u={@pp1@}\) <hint>calc_int_methods_substitution</hint>.
+      <text><![CDATA[We need to calculate \[\int {@p@} d{@v@}\] by means of the substitution \(u={@pp1@}\) [[facts:calc_int_methods_substitution]].
 
 So, if \(u = {@pp1@}\) then \(d{@u@} = {@diff(pp1,v)@} d{@v@}\), so, \(d{@v@} = d{@u@}/{@diff(pp1,v)@}\).
 

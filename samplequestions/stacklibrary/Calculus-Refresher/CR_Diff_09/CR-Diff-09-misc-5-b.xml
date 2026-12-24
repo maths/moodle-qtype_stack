@@ -180,7 +180,7 @@ p:exp(pp);</text>
         <truenextnode>-1</truenextnode>
         <trueanswernote>Result-3-T </trueanswernote>
         <truefeedback format="html">
-          <text><![CDATA[The first derivative is \({@diff(pp,v)@}\cdot {@p@}\). You have to use the product rule <hint>calc_product_rule</hint>.]]></text>
+          <text><![CDATA[The first derivative is \({@diff(pp,v)@}\cdot {@p@}\). You have to use the product rule [[facts:calc_product_rule]].]]></text>
         </truefeedback>
         <falsescoremode>=</falsescoremode>
         <falsescore>0.0000000</falsescore>

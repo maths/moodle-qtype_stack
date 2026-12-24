@@ -10,7 +10,7 @@
 [[input:ans1]] [[validation:ans1]]</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[To solve this problem we will have to express {@p@} in a simpler way using some trigonometric identities <hint>trig_standard_identities</hint>
+      <text><![CDATA[To solve this problem we will have to express {@p@} in a simpler way using some trigonometric identities [[facts:trig_standard_identities]]
 
 Now, recall that if \(u\) and \(v\) are both functions of \(x\) then 
 \[\int u dv = uv - \int v du.\]

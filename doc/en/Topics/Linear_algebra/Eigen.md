@@ -17,6 +17,16 @@ This page contains reference documentation on functions in this library.
 
 There are some more helpful functions in the contributed [vector spaces library](Vector_space.md) such as `unit_vecp`, `lin_indp` and `subspace_equivp` to test whether a given vector is a unit vector, whether a given collection of vectors are linearly independent, and whether two given sets of vectors span the same subspace. These may be helpful when examining eigenspaces or orthogonal decomposition (among other topics). 
 
+## The characteristic polynomial
+
+Maxima's `charpoly(M, x)` returns \(\det(M - xI)\), which is \((-1)^n\det(xI - M)\) for an \(n\times n\) matrix `M`. Many textbooks define the characteristic polynomial as the monic polynomial \(\det(xI - M)\). The two are equal when \(n\) is even, but differ in sign when \(n\) is odd, so check a model answer with a \(3\times 3\) matrix and not only a \(2\times 2\) one.
+
+* For \(\det(M - xI)\) use `expand(charpoly(M, x))`.
+* For the monic \(\det(xI - M)\) use `expand(determinant(x*ident(n) - M))`, where `n` is the size of `M`.
+  * For example, with `M:matrix([1,2,0],[3,-1,4],[0,2,5])` this gives `x^3-5*x^2-15*x+43`, but `expand(charpoly(M, x))` gives `-x^3+5*x^2+15*x-43`.
+
+If students should find the polynomial themselves, add `[[BASIC-MATRIX]]` to the forbidden words of the input. This includes both `charpoly` and `determinant`.
+
 ## Extracting eigenvectors and eigenvalues
 
 Maxima provides the functions `eigenvectors` and `eigenvalues` to extract the eigenvectors and eigenvalues of a square matrix. 

@@ -769,6 +769,9 @@ PRTs and tests. Write one statement per line, each ending with `;`.
   error naming the library.
 - With `<questionsimplify>` 0 the question variables are not simplified (see
   "Simplification" below).
+- Maxima's `charpoly(M, x)` is `det(M - x*I)`, which has the opposite sign to
+  the monic `det(x*I - M)` when the size `n` is odd. For the monic polynomial
+  use `expand(determinant(x*ident(n) - M))`.
 - Maxima's `addrow(M, r)` appends a row to a matrix; STACK's row operation
   "add `k` times row `j` to row `i`" is `rowadd(M, i, j, k)`. On STACK 4.9.0 to
   4.13.1 the text `addrow`, even inside a longer name, in the question

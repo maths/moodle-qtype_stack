@@ -36,6 +36,8 @@
     - [diag_entries(M)](linearalgebra/index.md#diag_entries)
     - [diagmatrix_like(d,m,n)](linearalgebra/index.md#diagmatrix_like)
     - [diagonal(M)](linearalgebra/index.md#diagonal)
+    - [perm_inversions(L)](linearalgebra/index.md#perm_inversions)
+    - [perm_sign(L)](linearalgebra/index.md#perm_sign)
     - [rowscale(M,i,alpha)](linearalgebra/index.md#rowscale)
     - [setcolmx(c,i,M)](linearalgebra/index.md#setcolmx)
     - [setdiagmx(L,M,[_k])](linearalgebra/index.md#setdiagmx)

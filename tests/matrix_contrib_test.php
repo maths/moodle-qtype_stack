@@ -47,6 +47,7 @@ final class matrix_contrib_test extends \qtype_stack_testcase {
             'diagonalizablep', 'symp', 'invertiblep', '_orthogonal_check_matrix',
             'orthogonal_columnsp', 'orthonormal_columnsp', 'orth_matrixp',
             'diagmatrix_like', 'rowscale', 'columnscale', 'format_as_coeff', 'disp_eqns', 'mat_disp_eqns',
+            'perm_inversions', 'perm_sign',
         ];
         $available = 'map(lambda([fn],member(fn,map(safe_op,functions))),["' .
             implode('","', $functions) . '"])';

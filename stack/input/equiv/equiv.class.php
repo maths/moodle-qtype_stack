@@ -395,7 +395,8 @@ class stack_equiv_input extends stack_input {
             foreach ($additionalvars as $index => $cs) {
                 if ($cs->get_key() === 'firstline') {
                     $foundfirstline = true;
-                    if ('false' === $cs->get_value()) {
+                    // If the CAS failed to return any data, the caslines below report the error (#2018).
+                    if ($cs->is_correctly_evaluated() && 'false' === $cs->get_value()) {
                         // Then the first line of the student's response does not match that of the teacher.
                         $valid = false;
                         $errors[0] = stack_string('equivfirstline');

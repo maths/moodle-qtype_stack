@@ -354,6 +354,14 @@
             "version": "dev"
         },
         {
+            "id": "atlas-question-id",
+            "type": "feature",
+            "description": "STACK gives each question an ATLAS id in its prescribed metadata when it is saved or edited as XML. The id is preserved when supplied by an imported question, and earlier ids are retained in `atlasIdHistory`, allowing ATLAS to recognise a question and its lineage across exports and sites.",
+            "workaround": "",
+            "issue": null,
+            "version": "dev"
+        },
+        {
             "id": "validator-arguments",
             "type": "feature",
             "description": "The `validator` and `feedback` extra options of an input may give further arguments in brackets after the function's name, e.g. `validator:validate_vars([x1,x2,x3])`, which calls `validate_vars` with the student's answer as its first argument, then `[x1,x2,x3]`. The arguments are evaluated with the question variables, and must not name an input: a question whose option names one is not saved. Commas inside the brackets do not separate extra options. The `feedback` option is now available on every input which has `validator`: numerical, varmatrix, string, freetext and json inputs too.",
@@ -383,6 +391,62 @@
             "description": "`stack_require(\"<library>\", [\"<function>\", ...])` in question variables loads only the named functions of a contributed library, with the functions they depend on, rather than the whole library: for example `stack_require(\"rand_matrix\", [\"rand_diagonalizable\"]);`. Several libraries may be named in one statement. It reads the copy of the library installed with STACK. The libraries it can load are in `stack/contribsrc/`, listed in the documentation under contributed libraries; the first is `rand_matrix`. When a question includes the whole of such a library, the edit form and the bulk tester suggest the `stack_require` line to use instead.",
             "workaround": "Load the whole library with `stack_include_contrib(\"<library>.mac\")` or `stack_include(\"contribl://<library>.mac\")`. These still work for every library, including those in `stack/contribsrc/`.",
             "issue": 1746,
+            "version": "dev"
+        },
+        {
+            "id": "linear-combination-validator",
+            "type": "feature",
+            "description": "The contributed validators include `validate_lincomb(ex, vars)` and `validate_lincomb_c(ex, vars)`, which accept only a linear combination of the symbols in `vars` (vectors such as v, w or e1, e2) with number coefficients, and reject a constant term or a product or power of the symbols before marking.",
+            "workaround": "Write the validator in the question variables.",
+            "issue": 2026,
+            "version": "dev"
+        },
+        {
+            "id": "rank-unsimplified-surds",
+            "type": "fix",
+            "description": "`lin_indp` and `subspace_equivp` used Maxima's `rank`, which does not recognise equal surds written differently, such as `sqrt(6)` and `sqrt(2)*sqrt(3)`: `lin_indp([[1,sqrt(2)],[sqrt(3),sqrt(6)]])` was true.",
+            "workaround": "Use `rank(radcan(M))` on the matrix of columns, or accept only rational entries.",
+            "issue": 2024,
+            "version": "dev"
+        },
+        {
+            "id": "parsons-input-without-block",
+            "type": "feature",
+            "description": "A Parsons input needs a `[[parsons input=\"ans1\"]]` block naming it in the question text: without one the input is hidden, so students have nothing to drag, yet the question tests still pass. The editing form now refuses to save such a question, and the question warnings (the dashboard, the bulk tester and import) report it.",
+            "workaround": "Check that the question text has a `[[parsons]]` block whose `input` names each Parsons input.",
+            "issue": 2015,
+            "version": "dev"
+        },
+        {
+            "id": "editor-keyboard-exit",
+            "type": "fix",
+            "description": "Keyboard users can leave the code editors on the editing form (question variables, feedback variables) and the XML editing page, where Tab indents. Press Esc then Tab (or Shift+Tab) to move to the next (or previous) field, or Ctrl+M to switch Tab between indenting and moving focus. A hint shows while the editor has focus, the editor is named by its label for screen readers, and clicking the label focuses the editor. On the question dashboard, Enter and Space on the button that inverts the variant selection now invert it rather than sorting the table, and each test in the test summary links to its result.",
+            "workaround": "",
+            "issue": 2019,
+            "version": "dev"
+        },
+        {
+            "id": "exact-sign",
+            "type": "feature",
+            "description": "`exact_sign(ex)` returns the sign (`1`, `0` or `-1`) of a real number built from rational numbers and square roots, including nested ones, using rational arithmetic only. It returns `false` for anything else, such as a variable, a complex number, a cube root or `%pi`. Maxima's `is(x > 0)` and `signum` decide the sign of an irrational number with a bigfloat, and can be wrong when it is zero or very close to zero.",
+            "workaround": "Define the function in the question variables.",
+            "issue": 2027,
+            "version": "dev"
+        },
+        {
+            "id": "conjugate-roots",
+            "type": "fix",
+            "description": "`orthonormal_columnsp`, `orthogonal_columnsp` and `orth_matrixp` misjudged columns containing a root of a non-real number. A unit column with an entry such as `sqrt(-%i)` was reported not unit, as was one with a phase written `cos(1)+%i*sin(1)`. A matrix with roots such as `sqrt(%i)`, which Maxima stores as `(-1)^(1/4)`, but no `%i`, was treated as real, so `orthonormal_columnsp(matrix([1],[(-1)^(1/4)],[(-1)^(3/4)]))` was true although the column has norm `sqrt(3)`.",
+            "workaround": "Accept if the predicate accepts any matrix equal in value to `M`: `M` itself, `rectform(M)`, `M` with any subset of its columns replaced by their `rectform`, or `matrixmap(polarform, M)`. Skip any of these that does not contain `%i` when `rectform(M)` does, because the predicate would treat it as real and could accept a wrong answer.",
+            "issue": 2031,
+            "version": "dev"
+        },
+        {
+            "id": "scale-nicely-complex",
+            "type": "fix",
+            "description": "`scale_nicely` simplifies its result when entries are complex. It returned unsimplified quotients: `scale_nicely([1+%i, 2+2*%i])` gave `[1, (2*%i+2)/(%i+1)]`, not `[1, 2]`.",
+            "workaround": "Divide by a nonzero entry and apply `ratsimp(rectform(...))` to each entry before calling `scale_nicely`.",
+            "issue": null,
             "version": "dev"
         }
     ]

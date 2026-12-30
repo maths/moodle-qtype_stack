@@ -4,7 +4,10 @@ Often, we wish to establish if the student's expression has the correct _form_. 
 
 \[(x-2)(x-2),\quad (x-2)^2,\quad  (2-x)^2,\quad  4\left(1-\frac{x}{2}\right)^2.\]
 
-Each of these might be considered to be factored.  **Establishing `ex` is factored is not the same as comparing it with** `factor(ex)`.
+Each of these might be considered to be factored.  
+
+!!! warning
+    Establishing `ex` is factored is not the same as comparing it with `factor(ex)`.
 
 
 ### FacForm: factorisation of polynomials ###
@@ -81,7 +84,7 @@ This test checks that all numbers written in the first expression are in lowest 
 * If you want to check whether a rational polynomial is written in lowest terms, this is not the test to use.  Instead, apply the [predicate function](../../CAS/Predicate_functions.md) `lowesttermsp` to the expression.
 * The second argument to this function is ignored, i.e. this test does not confirm algebraic equivalence.  You might as well use 0 here.
 
-### Expanded ### 
+### Expanded ###
 
 Confirms SAns is equal to `expand(SAns)`.  Note, the second argument to this answer test is not used (but must be non-empty).  Note with this test that an expression such as \(x^2-(a+b)x+ab\) is not considered to be expanded, and this test will return false.
 

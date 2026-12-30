@@ -46,6 +46,13 @@ which STACK's docs advise against for live questions
 (`doc/en/Authoring/Inclusions.md`). Agree the choice with the author, and use it
 consistently.
 
+**Name the input in the block.** Each Parsons input needs a
+`[[parsons input="ans1"]]` block in the question text, beside its
+`[[input:ans1]] [[validation:ans1]]`. The input itself is hidden: without the
+block students have nothing to drag, yet every question test passes. From
+issue #2015 the editing form refuses such a question and the question warnings
+report it; on an earlier STACK, check by eye.
+
 **The steps list.** A list of `["key", "text"]` pairs (a proof step may add a
 third element, a comment some display functions show):
 

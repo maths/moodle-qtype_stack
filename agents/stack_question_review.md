@@ -38,6 +38,12 @@ or a particular teaching method. Record those choices with the author.
   intended branch across deployed variants. For a small finite family, examine
   every case where practical; otherwise record the sampled seeds and limits.
   Passing sampled seeds does not prove correctness over an unbounded generator.
+- Where simplification is off (after `simp:false`, in validators and in test
+  inputs), check that each equality test is wrapped in `ev(..., simp)`:
+  `is(1+1=2)` is `false` there, so an `s_assert` or a guard can reject a good
+  variant or pass a bad one. In CASText, check that no `{@...@}` relies on
+  `ev(..., simp)` to simplify only part of an expression: it simplifies the
+  whole expression (essentials, "Showing expressions unsimplified").
 - Use independently derived expected results where possible. Include valid
   alternatives, plausible mistakes and nearby responses that should receive
   different feedback. For example, test a transpose diagnostic only when the

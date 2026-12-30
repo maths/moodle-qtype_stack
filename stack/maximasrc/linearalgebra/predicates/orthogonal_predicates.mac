@@ -17,6 +17,14 @@
    for significant contributions to this work in 2024. */
 
 
+/* Are all entries of M real?  Maxima stores sqrt(%i) as (-1)^(1/4), which does not contain %i, so
+   look for %i in the rectform of each constant entry.  Symbols are treated as real. */
+_orthogonal_realp(M):= block(
+    /* @ignore[global=%i] */
+    return(every(lambda([ex], freeof(%i, if emptyp(listofvars(ex)) then ev(rectform(ex), simp) else ex)),
+        flatten(args(M))))
+);
+
 _orthogonal_check_matrix(M, [sp]):= block([dim, G],
     /* @ignore[global=%i] */
     /* sp is also used as a function; expand and ratsimp are ev operators.
@@ -24,18 +32,33 @@ _orthogonal_check_matrix(M, [sp]):= block([dim, G],
        @ignore[global=expand]
        @ignore[global=ratsimp] */
     /* Entry (j, k) is sp(v_j, v_k) for columns v_j, v_k of M.  Complex entries are conjugated
-       in the second slot; M without %i is left as it is, so symbols are not conjugated. */
-    if emptyp(sp) then G: ev(transpose(M).(if freeof(%i, M) then M else conjugate(M)), expand, simp)
+       in the second slot; a real M is left as it is, so symbols are not conjugated. */
+    if emptyp(sp) then G: ev(transpose(M).(if _orthogonal_realp(M) then M else conjugate(M)), expand, simp)
     else (
         sp: first(sp),
         if not matrixp(sp) then ( /* Get matrix form from scalar product */
             dim: length(M),
             sp: genmatrix(lambda([i, j], sp(col(ident(dim), i), col(ident(dim), j))), dim, dim)
         ),
-        G: ev(transpose(M).sp.(if freeof(%i, M) then M else conjugate(M)), expand, ratsimp, simp)
+        G: ev(transpose(M).sp.(if _orthogonal_realp(M) then M else conjugate(M)), expand, ratsimp, simp)
     ),
     /* A single column gives a scalar, not a 1x1 matrix. */
     return(if matrixp(G) then G else matrix([G]))
+);
+
+/* Is the matrix of scalar products of the columns of M diagonal or, when unit is true, the identity?
+   sp is a list, either empty or containing the scalar product.
+   radcan does not reduce the product of a root of a non-real number and its conjugate, such as
+   sqrt(-%i)*conjugate(sqrt(-%i)).  So, if the first test fails for a complex M, try again with the real
+   and imaginary parts explicit.  Then exponentialize lets radcan reduce sin(1)^2+cos(1)^2. */
+_orthogonal_testp(M, sp, unit):= block([G],
+    /* @ignore[global=_orthogonal_check_matrix] */
+    G: radcan(apply(_orthogonal_check_matrix, cons(M, sp))),
+    if (if unit then is(G = ident(length(G))) else diagp(G)) then return(true),
+    if _orthogonal_realp(M) then return(false),
+    G: apply(_orthogonal_check_matrix, cons(ev(rectform(M), simp), sp)),
+    G: ev(radcan(exponentialize(rectform(G))), simp),
+    return(if unit then is(G = ident(length(G))) else diagp(G))
 );
 
 /**
@@ -50,12 +73,11 @@ _orthogonal_check_matrix(M, [sp]):= block([dim, G],
  * @return[boolean] Does L have orthogonal columns with respect to sp?
  */
 
-orthogonal_columnsp(L, [sp]):= block([M,checkmat],
+orthogonal_columnsp(L, [sp]):= block([M],
     /* @ignore[global=null] */
     M: cols_to_matrix(L),
     if M = matrix([null]) then return(false),
-    checkmat: if emptyp(sp) then _orthogonal_check_matrix(M) else _orthogonal_check_matrix(M, first(sp)),
-    return(diagp(radcan(checkmat)))
+    return(_orthogonal_testp(M, sp, false))
 );
 
 s_test_case(simp) := is(orthogonal_columnsp(matrix([1,1],[1,-1],[1,0])) = true)$
@@ -86,12 +108,11 @@ s_test_case(simp) := is(orthogonal_columnsp(ident(2), matrix([2,-1],[-1,2])) = f
  * @return[boolean] Does L have orthonormal columns with respect to sp?
  */
 
-orthonormal_columnsp(L, [sp]):= block([M,checkmat],
+orthonormal_columnsp(L, [sp]):= block([M],
     /* @ignore[global=null] */
     M: cols_to_matrix(L),
     if M = matrix([null]) then return(false),
-    checkmat: if emptyp(sp) then _orthogonal_check_matrix(M) else _orthogonal_check_matrix(M, first(sp)),
-    return(is(radcan(checkmat) = ident(second(matrix_size(M)))))
+    return(_orthogonal_testp(M, sp, true))
 );
 
 s_test_case(simp) := is(orthonormal_columnsp(matrix([1,1],[1,-1],[1,0])) = false)$
@@ -154,3 +175,18 @@ s_test_case(simp) := is(orthonormal_columnsp([c(3/5,4/5)]) = true)$
 s_test_case(simp) := is(orthogonal_columnsp(matrix([1],[2])) = true)$
 /* Symbolic real entries are not conjugated. */
 s_test_case(simp) := is(orthogonal_columnsp(matrix([a,1],[1,-a])) = true)$
+/* Roots of non-real numbers, and other phases. */
+s_test_case(simp) := is(orthonormal_columnsp(matrix([sqrt(-%i)],[sqrt(-%i)])/sqrt(2)) = true)$
+s_test_case(simp) := is(orthonormal_columnsp(matrix([sqrt(%i)],[sqrt(%i)])/sqrt(2)) = true)$
+s_test_case(simp) := is(orthonormal_columnsp(matrix([exp(%i)],[exp(%i)])/sqrt(2)) = true)$
+s_test_case(simp) := is(orthonormal_columnsp(matrix([cos(1)+%i*sin(1)],[1])/sqrt(2)) = true)$
+s_test_case(simp) := is(orthonormal_columnsp(matrix([exp(%i/2)*sqrt(-%i)],[%i])/sqrt(2)) = true)$
+s_test_case(simp) := is(orth_matrixp(ev(matrix([exp(%i),sqrt(-%i)],[exp(%i),-sqrt(-%i)])/sqrt(2),simp)) = true)$
+s_test_case(simp) := is(orth_matrixp(ev(matrix([sqrt(%i),%i*sqrt(%i)],[%i*exp(%i),exp(%i)])/sqrt(2),simp)) = true)$
+s_test_case(simp) := is(orthogonal_columnsp(matrix([sqrt(%i),%i*sqrt(%i)],[%i*exp(%i),exp(%i)])) = true)$
+s_test_case(simp) := is(orthonormal_columnsp(matrix([sqrt(%i)],[1])/sqrt(3), matrix([2,0],[0,1])) = true)$
+s_test_case(simp) := is(orthonormal_columnsp(matrix([sqrt(-%i)],[sqrt(-%i)])) = false)$
+s_test_case(simp) := is(orth_matrixp(ev(matrix([1,sqrt(%i)],[1,1])/sqrt(2),simp)) = false)$
+/* The sum of the squares of these entries is 1, but the column has norm sqrt(3). */
+s_test_case(simp) := is(orthonormal_columnsp(matrix([1],[(-1)^(1/4)],[(-1)^(3/4)])) = false)$
+s_test_case(simp) := is(orthogonal_columnsp(matrix([1,1],[(-1)^(1/4),-(-1)^(1/4)])) = true)$

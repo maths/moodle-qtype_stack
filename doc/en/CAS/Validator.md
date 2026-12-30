@@ -227,6 +227,7 @@ The others need a size or a list of variables, given as a [further argument](#fu
 | `validate_veclist(ex, n)`, `validate_veclist_c(ex, n)` | a list of column vectors, when the order matters: `[c(1,2,3), c(4,5,6)]`; `[]` is valid |
 | `validate_vars(ex, vars)`, `validate_vars_c(ex, vars)` | an expression using only the variables in the list `vars`, e.g. one component of a linear map |
 | `validate_poly(ex, vars)`, `validate_poly_c(ex, vars)` | a polynomial in the variables in the list `vars` |
+| `validate_lincomb(ex, vars)`, `validate_lincomb_c(ex, vars)` | a linear combination of the symbols in `vars`, which stand for vectors, e.g. `(w-v)/3` for `vars` `[v, w]`: no constant term, no products or powers of the symbols |
 
 Notes:
 

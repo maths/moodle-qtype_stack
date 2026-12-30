@@ -142,6 +142,8 @@ The following commands which are relevant to manipulation of numbers are defined
 | `numrelativep(sa,ta,tol)`       | Is \(sa\) within \(tol\times ta\) of \(ta\)? I.e. \( |sa-ta|<tol\times ta \).
 | `numexactp(sa,ta)`              | This function checks if one number equals another, but only when the floating point number is _exact_.   E.g. if `ta=1/4` then it has an exact decimal \(0.25\).  Here the float will be converted to a rational and compared.  However if `ta=1/3` then this decimal does not terminate, and so floats in `sa` will not be converted.
 
+`exact_sign(ex)` returns the sign, `1`, `0` or `-1`, of a real number built from rational numbers and square roots, such as `sqrt(2)+sqrt(3)-3`, without using floating point numbers. Maxima's `is(ex>0)` and `signum(ex)` decide the sign of an irrational number numerically, and can be wrong when it is zero or very close to zero. It returns `false` for any other expression, so test the result, e.g. `is(exact_sign(ex)=1)`, rather than writing `exact_sign(ex)>0`.
+
 The following commands generate displayed forms of numbers.  These will not be manipulated further automatically, so you will need to use these at the last moment, e.g. only when generating the teacher's answer etc.
 
 | Command                         | Description
@@ -165,6 +167,7 @@ The following commands generate displayed forms of numbers.  These will not be m
 
 !!! warning "Use these predicates with `simp:false`"
     These predicate functions need to be used with `simp:false`.  Some answer tests, including the default algebraic equivalence (`ATAlgEquiv`) always simplify their arguments.  Instead use a non-simplifying answer test such as `EqualComAss`.
+
 
 ### Decimal places
 

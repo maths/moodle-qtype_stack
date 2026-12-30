@@ -119,6 +119,19 @@ When `simp` is set to `false`, you can evaluate an expression with simplificatio
 
 will give \(a=2\).
 
+### Tests when simplification is off
+
+With `simp:false` the equality `=` (and `#`) compares the _structure_ of two expressions, not their values.  So with `simp:false` all of the following are `false`:
+
+    is(1+1=2);
+    is(0*t=0);
+    is(x+x=2*x);
+    member(1+1, [2]);
+
+Inequalities and `equal` evaluate their arguments, so `is(1+1>1)` and `is(equal(1+1,2))` are `true`.  This is a feature, not a bug: it is what lets STACK compare the forms of expressions.  To test values, wrap the test in `ev(..., simp)`, for example `ev(is(1+1=2),simp)`, or make the test before `simp:false`.
+
+Watch for this wherever simplification is off: in the question variables after `simp:false`, in an `s_assert` at the end of such question variables, in [validators](Validator.md) (which always run with `simp:false`), and in [test inputs](../STACK_question_admin/Testing.md#Simplification).
+
 ### Within CASText (question text, general feedback, etc.)
 
 Sometimes it is useful to control the level of simplification applied to expressions included within [CASText](../Authoring/CASText.md) using `{@...@}`.
@@ -144,6 +157,8 @@ will produce \(\frac{3}{9}\neq1+1\) followed by \(\frac{1}{3}\neq2\).
 {@(simp:false,3/9)@}
 ```
 This command sets the value of `simp` for this expression, and all others which follow, much like the define block above.
+
+Note that `ev(...,simp)` inside a CASText expression simplifies the _whole_ expression, not only its argument.  With `simp:false`, `{@ev(1+1,simp)+(2+3)@}` displays \(7\), and `{@[1+1,ev(2+3,simp)]@}` displays \([2,5]\).  In the question variables `ev` simplifies only its argument: after `simp:false`, `e1:ev(1+1,simp)+(2+3)` is displayed by `{@e1@}` as \(2+(2+3)\).  This is a feature, not a bug.  To display an expression which is only partly simplified, build it in the question variables and insert the variable into the CASText.
 
 ## Unary minus and simplification
 

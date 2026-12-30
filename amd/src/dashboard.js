@@ -148,6 +148,10 @@ define([], function () {
             header.style.cursor = 'pointer';
             header.addEventListener('click', () => sortByHeader(header));
             header.addEventListener('keydown', (event) => {
+                // Keys on a control inside the header (the invert button) are the control's.
+                if (event.target !== header) {
+                    return;
+                }
                 if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
                     sortByHeader(header);

@@ -16,6 +16,8 @@ and a superset of
 
 For technical reasons this is one error that we are unable to validate currently.
 
+If the question text displays but there is nothing to drag, check that the question text has a `[[parsons]]` block whose `input` parameter names the Parsons input, e.g. `[[parsons input="ans1"]]`.  The Parsons input itself is hidden, so without the block students have nothing to answer, although the question tests still pass.  The editing form will not save such a question, and the question dashboard and bulk tester warn of it.
+
 ## State
 
 The state of the problem at any given point in time during question answer takes on the following format:

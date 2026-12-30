@@ -95,6 +95,11 @@ s_test_case(lin_indp(ntuple()), true);
 s_test_case(lin_indp(make_list_of_lists({})), true);
 s_test_case(lin_indp([column_vector(0,0,0)]), false);
 s_test_case(lin_indp(1), false);
+s_test_case(lin_indp([[1,sqrt(2)],[sqrt(3),sqrt(6)]]), false);
+s_test_case(lin_indp([[sqrt(2),sqrt(10)],[1,sqrt(5)]]), false);
+s_test_case(lin_indp([[1,sqrt(2)],[sqrt(2),1]]), true);
+s_test_case(lin_indp([[1,1+sqrt(2)],[sqrt(2)-1,1]]), false);
+s_test_case(lin_indp([[1,%i],[%i,-1]]), false);
 
 s_test_case(row_equivp(matrix([1,2,3],[4,5,6],[7,8,9]),matrix([1,0,-1],[0,1,2],[0,0,0])),true);
 s_test_case(row_equivp(matrix([1,2,3],[4,5,6],[7,8,9]),matrix([1,0,-1],[0,1,2])),false);
@@ -135,6 +140,8 @@ s_test_case(subspace_equivp([column_vector(1,0)], {}), false);
 s_test_case(subspace_equivp({}, matrix([1,0],[0,0])), false);
 s_test_case(subspace_equivp({}, 1), false);
 s_test_case(subspace_equivp(1, []), false);
+s_test_case(subspace_equivp([[1,sqrt(2)]],[[sqrt(3),sqrt(6)]]), true);
+s_test_case(subspace_equivp([[1,sqrt(2),0]],[[sqrt(3),sqrt(6),0]]), true);
 
 s_test_case(remove_dep(matrix([0,0])),[]);
 s_test_case(remove_dep([[1,0],[0,1],[1,1]]),[[1,0],[0,1]]);

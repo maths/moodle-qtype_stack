@@ -119,3 +119,17 @@ s_test_case(validate_poly(sqrt(x), [x]), "Enter a polynomial in x.");
 s_test_case(validate_poly(y, [x]), "Use only the variable x.");
 s_test_case(validate_poly(%i*x, [x]), "Use real coefficients only, with no i.");
 s_test_case(validate_poly_c(z^2+%i, [z]), "");
+
+s_test_case(validate_lincomb((w-v)/3, [v,w]), "");
+s_test_case(validate_lincomb(0, [v,w]), "");
+s_test_case(validate_lincomb(sqrt(2)*v, [v,w]), "");
+s_test_case(validate_lincomb(2*(v+w)-2*w, [v,w]), "");
+s_test_case(validate_lincomb(3*e1-e2, [e1,e2,e3]), "");
+s_test_case(validate_lincomb(v*w, [v,w]), "Enter a combination of v, w with numbers as coefficients, and no other terms.");
+s_test_case(validate_lincomb(v^2, [v,w]), "Enter a combination of v, w with numbers as coefficients, and no other terms.");
+s_test_case(validate_lincomb(v+1, [v,w]), "Enter a combination of v, w with numbers as coefficients, and no other terms.");
+s_test_case(validate_lincomb(1/v, [v,w]), "Enter a combination of v, w with numbers as coefficients, and no other terms.");
+s_test_case(validate_lincomb(x, [v,w]), "Use only the variables v, w.");
+s_test_case(validate_lincomb(0*t+v, [v,w]), "Use only the variables v, w.");
+s_test_case(validate_lincomb(%i*v, [v,w]), "Use real coefficients only, with no i.");
+s_test_case(validate_lincomb_c(%i*v, [v,w]), "");

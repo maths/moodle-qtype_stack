@@ -560,9 +560,50 @@ final class cassession2_test extends qtype_stack_testcase {
         $this->assertEquals('3\, x^2', $s1[4]->get_display());
         $this->assertEquals('3\cdot \frac{5}{2}', $s1[5]->get_display());
         $this->assertEquals('3\cdot \frac{4}{5}\, x', $s1[6]->get_display());
-        $this->assertEquals('\left(\frac{3\cdot 4}{5}\right)\, x', $s1[7]->get_display());
+        $this->assertEquals('\frac{3\cdot 4}{5}\, x', $s1[7]->get_display());
         $this->assertEquals('3\cdot \frac{-4}{5}\, x', $s1[8]->get_display());
         $this->assertEquals('\frac{7}{6}\, x+\frac{3}{4}\, y', $s1[9]->get_display());
+    }
+
+    public function test_multiplication_option_onum_digits(): void {
+        // Issue #2034: a sign only where numbers would run together, and no extra brackets.
+        $cases = [
+            '3*sqrt(2)' => '3\, \sqrt{2}',
+            'sqrt(2)*sqrt(3)' => '\sqrt{2}\, \sqrt{3}',
+            '2*sqrt(2)*3' => '2\, \sqrt{2}\times 3',
+            '2*%pi*r' => '2\, \pi\, r',
+            '2*%e' => '2\, e',
+            'x*2' => 'x\times 2',
+            'x*0.5' => 'x\times 0.5',
+            '2*x*3' => '2\, x\times 3',
+            '3*2^n' => '3\times 2^{n}',
+            '2*10^3' => '2\times 10^3',
+            '(x+1)^2*3' => '{\left(x+1\right)}^2\times 3',
+            '2*(x+1)' => '2\, \left(x+1\right)',
+            '2*(3+4)' => '2\times \left(3+4\right)',
+            '2*(-x)' => '2\, \left(-x\right)',
+            '2*(x+-1)' => '2\, \left({x \pm 1}\right)',
+            '(2*x)*(3*y)' => '2\, x\, \left(3\, y\right)',
+            '((x+1)/2)*y' => '\frac{x+1}{2}\, y',
+            'x*(2/3)' => 'x\, \frac{2}{3}',
+            'x*f(x,y)' => 'x\, f\left(x , y\right)',
+            '2*[1,2]' => '2\, \left[ 1 , 2 \right]',
+            '2*matrix([1],[2])' => '2\, \left[\begin{array}{c} 1 \\\\ 2 \end{array}\right]',
+        ];
+        $s1 = [];
+        foreach (array_keys($cases) as $s) {
+            $s1[] = stack_ast_container::make_from_teacher_source($s, '', new stack_cas_security(), []);
+        }
+
+        $options = new stack_options();
+        $options->set_option('multiplicationsign', 'onum');
+        $options->set_option('simplify', false);
+
+        $at1 = new stack_cas_session2($s1, $options, 0);
+        $at1->instantiate();
+        foreach (array_values($cases) as $key => $expected) {
+            $this->assertEquals($expected, $s1[$key]->get_display());
+        }
     }
 
     public function test_multiplication_option_space(): void {

@@ -280,7 +280,13 @@ evaluated for each variant.
   mathematics: with `ta1: 2*x`, `{@ta1@}` gives `\({2\cdot x}\)`. Do not
   wrap it in `\(...\)`; for displayed mathematics write `\[{@ex@}\]`. A string
   is inserted as plain text. The multiplication sign follows
-  `<multiplicationsign>`.
+  `<multiplicationsign>`: `dot`, `cross`, `space` (a thin space), `none`, or
+  `onum` (only where numbers would run together). With `none`, `2*3*x`
+  displays as "2 3x", which reads as 23x, including when a student's answer is
+  shown back to them; `onum` gives 2 × 3 x. On STACK 2026111800 and earlier,
+  `onum` also puts a sign before roots and constants, as in 3 × √2 and
+  2 × π r, and extra brackets round a matrix or list in a product (issue
+  #2034).
 - **Inside mathematics**, `{@ex@}` keeps its outer braces, so
   `\frac{@a@}{@b@}` is correct. On STACK 4.13.1 and earlier, text of 10
   characters or fewer between two `{@...@}` loses a backslash at its end, so

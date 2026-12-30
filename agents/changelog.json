@@ -432,6 +432,14 @@
             "workaround": "Accept if the predicate accepts any matrix equal in value to `M`: `M` itself, `rectform(M)`, `M` with any subset of its columns replaced by their `rectform`, or `matrixmap(polarform, M)`. Skip any of these that does not contain `%i` when `rectform(M)` does, because the predicate would treat it as real and could accept a wrong answer.",
             "issue": 2031,
             "version": "dev"
+        },
+        {
+            "id": "onum-digits-only",
+            "type": "change",
+            "description": "The multiplication sign option \"Only numbers\" (`onum`) prints a sign before any factor that starts with a digit (`x*2`, `3*2^n`), no longer prints one before a root or a constant (`3*sqrt(2)`, `2*%pi`), and no longer adds brackets round matrices, lists, functions of several variables and leading quotients.",
+            "workaround": "Use `none`, and avoid showing products of numbers unsimplified.",
+            "issue": 2034,
+            "version": "dev"
         }
     ]
 }

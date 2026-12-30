@@ -69,7 +69,7 @@ If the unique minimal least squares solution to \(A\mathbf{x} = \mathbf{b}\) is 
 
 ## Operations for Vectors
 
-STACK provides the `scale_nicely(v)` function. Given a vector or list, it will return the smallest possible parallel vector or list with integer entries. It will leave zero vectors untouched, and vectors that contain all negative values will be negated. This is useful in a number of situations, including:
+STACK provides the `scale_nicely(v)` function. Given a vector or list, it will return the smallest possible parallel vector or list with integer entries. It will leave zero vectors untouched, and vectors that contain all negative values will be negated. Complex entries are divided by a common factor and simplified, e.g. `scale_nicely([1+%i, 2+2*%i])` gives `[1, 2]`. This is useful in a number of situations, including:
 * Eigenvector problems where the length of the vector is not important information and keeping the numbers small makes it easier for students to work by hand
 * Simplifying expressions for lines or planes with coefficients like `-2*x - 2*y = -4` to `x + y = 2`
 * Scaling a whole list of fractions by their smallest common denominator

@@ -440,6 +440,14 @@
             "workaround": "Use `none`, and avoid showing products of numbers unsimplified.",
             "issue": 2034,
             "version": "dev"
+        },
+        {
+            "id": "scale-nicely-complex",
+            "type": "fix",
+            "description": "`scale_nicely` simplifies its result when entries are complex. It returned unsimplified quotients: `scale_nicely([1+%i, 2+2*%i])` gave `[1, (2*%i+2)/(%i+1)]`, not `[1, 2]`.",
+            "workaround": "Divide by a nonzero entry and apply `ratsimp(rectform(...))` to each entry before calling `scale_nicely`.",
+            "issue": null,
+            "version": "dev"
         }
     ]
 }

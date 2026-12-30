@@ -125,6 +125,14 @@ s_test_case_simp(scale_nicely([1/2,1/4,-5/6]),[6,3,-10]);
 s_test_case(scale_nicely([0,0,0]),[0,0,0]);
 s_test_case_simp(scale_nicely([-1,0,-2,-3]),[-1,0,-2,-3]);
 s_test_case(scale_nicely([-1,0,-2,-3],true),[1,0,2,3]);
+s_test_case(scale_nicely([2/3,4/3]),[1,2]);
+s_test_case(scale_nicely([1+%i,2+2*%i,3+3*%i]),[1,2,3]);
+s_test_case(scale_nicely(matrix([1+%i],[2+2*%i],[0])),matrix([1],[2],[0]));
+s_test_case(scale_nicely([-1-%i,-2-2*%i]),[1,2]);
+s_test_case(scale_nicely([2*%i,4*%i]),[1,2]);
+s_test_case_simp(scale_nicely([2+2*%i,4]),[1+%i,2]);
+s_test_case_simp(scale_nicely([3+%i,1+%i]),[3+%i,1+%i]);
+s_test_case_simp(scale_nicely([sqrt(2)*(1+%i),2+2*%i]),[sqrt(2),2]);
 
 s_test_case(pinv(matrix([0,0],[0,0])),matrix([0,0],[0,0]));
 s_test_case_simp(pinv(matrix([1,1],[1,1])),matrix([1/4,1/4],[1/4,1/4]));

@@ -434,6 +434,14 @@
             "version": "dev"
         },
         {
+            "id": "onum-digits-only",
+            "type": "change",
+            "description": "The multiplication sign option \"Only numbers\" (`onum`) prints a sign before any factor that starts with a digit (`x*2`, `3*2^n`), no longer prints one before a root or a constant (`3*sqrt(2)`, `2*%pi`), and no longer adds brackets round matrices, lists, functions of several variables and leading quotients.",
+            "workaround": "Use `none`, and avoid showing products of numbers unsimplified.",
+            "issue": 2034,
+            "version": "dev"
+        },
+        {
             "id": "scale-nicely-complex",
             "type": "fix",
             "description": "`scale_nicely` simplifies its result when entries are complex. It returned unsimplified quotients: `scale_nicely([1+%i, 2+2*%i])` gave `[1, (2*%i+2)/(%i+1)]`, not `[1, 2]`.",

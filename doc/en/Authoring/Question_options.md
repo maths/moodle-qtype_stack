@@ -53,11 +53,11 @@ Choose the format for display of scientific notation.
 
 ### Multiplication Sign {#multiplication} ###
 
-* (none), e.g. \(x\,(x+1)\) (this uses the LaTeX space `\,` within an expression)
+* (none), e.g. \(x (x+1)\) (this uses single whitespace ` `, which LaTeX does not display)
 * Dot, e.g. \(x\cdot(x+1)\)
 * Cross, e.g. \(x\times (x+1)\)
 * Numbers only, e.g. \(3\times 5\, x\).
-* Space, e.g. \(x (x+1)\) (this uses single whitespace ` `)
+* Space, e.g. \(x\,(x+1)\) (this uses the LaTeX space `\,` within an expression)
 
 In practice it is very helpful to have some kind of multiplication sign displayed to the student.  The difference between
 \[ xe^x \text{ and } x\,e^x\]
@@ -71,7 +71,7 @@ Internally the display of multiplication signs is controlled by the STACK functi
 
 The expression `(make_multsgn("cross"), a*b)` uses parentheses as an abbreviation for Maxima's `block` command.  So, the first expression `make_multsgn("cross")` is evaluated which changes the display option to a cross.  Then the second expression is evaluated and displayed as \(a\times b\).  The new option persists in the next expression.
 
-The value of this option `onum` will only put a multiplication sign between numbers.  This means you will see \(3\times 5\, x\) and not \(3\, 5\, x\) as you would if you have "none".
+The value of this option `onum` will only put a multiplication sign where numbers would otherwise run together: before a factor which starts with a digit, and between two numbers when the second is in brackets or is a fraction.  This means you will see \(3\times 5\, x\) and not \(3 5 x\) as you would if you have "none", and you will see \(x\times 2\) and \(3\times 2^n\).  There is no sign before a root or a constant, e.g. \(3\,\sqrt{2}\) and \(2\,\pi\,r\).
 
 There is a special atom which controls the multiplication symbol used with option `onum`.  If you would like a dot then define
 

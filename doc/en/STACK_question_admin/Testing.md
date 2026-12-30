@@ -143,6 +143,15 @@ In this case, you can prevent evaluation of limits by using an apostrophe in the
     f:x*sin(1/x);
     'limit(f,x,0);
 
+### Testing forbidden words ### {#Testing_forbidden_words}
+
+A test case which calls a [forbidden function](../Authoring/Inputs/index.md#Forbidden_Words) must stop that function being evaluated.  For example, if `diff` is a forbidden word then the test case `diff(x^2,x)` is evaluated before it is validated, so the input receives `2*x`, which is valid, and the forbidden word is never tested.  Use one of the following, with the expected answer note `NULL`.
+
+1. `'diff(x^2,x)`.  The apostrophe prevents the function being evaluated, but question variables in its arguments are still replaced by their values.
+2. `RAW:diff(x^2,x)`.  The input receives exactly this text.  Do not use question variables here: their names are normally forbidden, so the input would be invalid whether or not `diff` is forbidden.
+
+An input can be invalid for many reasons, and `NULL` does not say which.  To confirm that the forbidden word is the reason, remove it from the input temporarily and check that the test then fails.
+
 ## Test cases for specific question types
 
 ### Test case construction and MCQ

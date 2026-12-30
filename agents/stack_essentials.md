@@ -517,6 +517,13 @@ is marked wrong.
 to do by hand what one of these does, list it in `<forbidwords>`. Forbid only
 the operation being assessed.
 
+To test a forbidden word, quote the call in the test input,
+`'diff(x^2, x)`, and expect `NULL`. A test input is evaluated before it is
+validated, so the unquoted `diff(x^2, x)` arrives as `2*x`, which is valid.
+`RAW:diff(x^2, x)` also works: the text after `RAW:` is submitted unevaluated.
+Do not name a question variable after `RAW:`, since those names are normally
+forbidden too and the test would pass for the wrong reason.
+
 **Syntax hints.** `<syntaxhint>` pre-fills the box, for example `sqrt(?)` or
 `matrix([?,?],[?,?])`. With `<syntaxattribute>` 1 it is a greyed placeholder
 that disappears when the student types; with 0 it is text the student edits.

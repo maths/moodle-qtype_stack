@@ -127,6 +127,8 @@ This is a comma-separated list of text strings which are forbidden in a student'
 
 When a question asks for something which Maxima can do in one command, forbid that function.  For example, forbid `diff` when asking for a derivative, `int` and `integrate` for an integral, `factor` for a factorisation, `expand` for an expansion, and `solve` when asking for solutions of an equation.  Forbid only what is being assessed: a question which asks for a derivative and then evaluates it forbids `diff`, not the evaluation.
 
+Add a question test to confirm that the word is forbidden.  The test case must stop the function being evaluated, e.g. `'diff(x^2,x)`: see [testing forbidden words](../../STACK_question_admin/Testing.md#Testing_forbidden_words).
+
 Note that the string `*` is literally taken as `*` and is not a wild card.  Teachers may ask a student to calculate `2*3` and hence need to forbid multiplication in an answer.
 
 If you wish to forbid commas, then escape it with a backslash.

@@ -228,7 +228,7 @@
         {
             "id": "algequiv-denest-radicals",
             "type": "fix",
-            "description": "`ATAlgEquiv` missed many denestable nested radicals, such as `sqrt(19+6*sqrt(10))` against `3+sqrt(10)`, because `algebraic_equivalence` applied `radcan` before `sqrtdenest`. It now denests to a fixed point first. Radicals nested three deep are not covered.",
+            "description": "`ATAlgEquiv` missed many denestable nested radicals, such as `sqrt(19+6*sqrt(10))` against `3+sqrt(10)`, because `algebraic_equivalence` applied `radcan` before `sqrtdenest`. It now denests to a fixed point first. Some radicals nested three deep are still missed, such as `sqrt(2+4*sqrt(19+6*sqrt(10)))` against `2+sqrt(10)`: apply `sqrtdenest` to the student's answer in the feedback variables before comparing.",
             "workaround": "Apply `sqrtdenest` to both sides before comparing them.",
             "issue": 1966,
             "version": "2026111800"

@@ -707,6 +707,19 @@ class stack_answertest_test_data {
             '3', 1, '', '',
         ],
         ['AlgEquiv', '', 'sqrt(2+4*sqrt(19+6*sqrt(10)))', '3+sqrt(10)', 0, '', ''],
+        [
+            'AlgEquiv', '', 'sqrtdenest(sqrt(2+4*sqrt(19+6*sqrt(10))))', '2+sqrt(10)', 1, '',
+            'Teachers can use sqrtdenest first when radicals are nested three deep.',
+        ],
+        ['AlgEquiv', '', 'sqrtdenest(sqrt(2+4*sqrt(19+6*sqrt(10))))-sqrt(10)', '2', 1, '', ''],
+        ['AlgEquiv', '', 'sqrtdenest(sqrt(2+4*sqrt(19+6*sqrt(10))))', '3+sqrt(10)', 0, '', ''],
+        [
+            'AlgEquiv', '',
+            'sqrtdenest(' .
+                'sqrt(-(2*sqrt(10)*sqrt(6*sqrt(10)+19))+2^(3/2)*sqrt(6*sqrt(10)+19)-2^(3/2)*sqrt(10)+6*sqrt(10)+31)-sqrt(2)' .
+                ')',
+            '3', 1, '', '',
+        ],
         ['AlgEquiv', '', '(sqrt(5)+1)/4', 'cos(%pi/5)', 1, '', 'Exact values of trig functions (issue 1966, ntrig)'],
         ['AlgEquiv', '', '(sqrt(5)-1)/4', 'sin(%pi/10)', 1, '', ''],
         ['AlgEquiv', '', '(sqrt(5)-1)/4', 'cos(2*%pi/5)', 1, '', ''],

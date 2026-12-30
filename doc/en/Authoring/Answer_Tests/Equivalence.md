@@ -72,15 +72,21 @@ There are also some cases which Maxima can't establish as being equivalent.  For
 
 This is Cardano's example from Ars Magna, but currently the AlgEquiv test cannot establish these are equivalent.  There are some other examples in the test suite which fail for mathematical reasons.  In cases like this, where you know you have a number, you may need to supplement the AlgEquiv test with another numerical test.
 
-Another way is to write your own simplification, suited to the answers you expect, in the feedback variables of the PRT.  For example, the test denests radicals nested two deep, such as \(\sqrt{19+6\sqrt{10}} = 3+\sqrt{10}\), but not all radicals nested three deep.  The following is \(3\), but the AlgEquiv test cannot establish this.
+Another way is to write your own simplification, suited to the answers you expect, in the feedback variables of the PRT.  For example, the test denests radicals nested two deep, such as \(\sqrt{19+6\sqrt{10}} = 3+\sqrt{10}\), but not all radicals nested three deep.  In particular, \(\sqrt{2+4\sqrt{19+6\sqrt{10}}} = 2+\sqrt{10}\), but the AlgEquiv test cannot establish this.  Such answers are very unusual.  If you do expect them, denest the student's answer in the feedback variables
+
+    sa1: sqrtdenest(sa);
+
+and compare `sa1` with the teacher's answer, using AlgEquiv.
+
+If you want `sa1` itself in its simplest form, for example to display it, then you also need to expand.  The following is \(3\), and again the AlgEquiv test cannot establish this directly.
 
     sa: sqrt(-(2*sqrt(10)*sqrt(6*sqrt(10)+19))+2^(3/2)*sqrt(6*sqrt(10)+19)-2^(3/2)*sqrt(10)+6*sqrt(10)+31)-sqrt(2);
 
-If you expect answers of this kind, then denest, expand and denest again before testing, as in
+Denest, expand and denest again, as in
 
     sa1: sqrtdenest(expand(radcan(sqrtdenest(sa))));
 
-and compare `sa1` with the teacher's answer, using AlgEquiv.  Here `sa1` is \(3\).  The test does not do this for you, because `expand` (like `radcan` above) can lead to computational explosion.  For example, comparing \((x-3)^{5999}\) with \((x-3)^{6000}\) by expanding both would break the system, while the AlgEquiv test rejects them quickly.  The teacher, however, knows which answers to expect in their question, and can expand the student's answer when they know this will not lead to a hideous expansion.
+Here `sa1` is \(3\).  The test does not do this for you, because `expand` (like `radcan` above) can lead to computational explosion.  For example, comparing \((x-3)^{5999}\) with \((x-3)^{6000}\) by expanding both would break the system, while the AlgEquiv test rejects them quickly.  The teacher, however, knows which answers to expect in their question, and can expand the student's answer when they know this will not lead to a hideous expansion.
 
 We recommend you do _not_ use algebraic equivalence testing for floating point numbers.  Instead use one of the [numerical tests](Numerical.md).  Examples of why algebraic equivalence fails when you might expect it to pass, e.g. `ATAlgEquiv(452,4.52*10^2)` (Maxima 5.44.0, November 2022), are given in the documentation on [numerical rounding](../../CAS/Numbers.md).
 

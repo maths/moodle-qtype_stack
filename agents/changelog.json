@@ -432,6 +432,14 @@
             "workaround": "Accept if the predicate accepts any matrix equal in value to `M`: `M` itself, `rectform(M)`, `M` with any subset of its columns replaced by their `rectform`, or `matrixmap(polarform, M)`. Skip any of these that does not contain `%i` when `rectform(M)` does, because the predicate would treat it as real and could accept a wrong answer.",
             "issue": 2031,
             "version": "dev"
+        },
+        {
+            "id": "scale-nicely-complex",
+            "type": "fix",
+            "description": "`scale_nicely` simplifies its result when entries are complex. It returned unsimplified quotients: `scale_nicely([1+%i, 2+2*%i])` gave `[1, (2*%i+2)/(%i+1)]`, not `[1, 2]`.",
+            "workaround": "Divide by a nonzero entry and apply `ratsimp(rectform(...))` to each entry before calling `scale_nicely`.",
+            "issue": null,
+            "version": "dev"
         }
     ]
 }

@@ -1,0 +1,93 @@
+/* This file is part of STACK - https://stack-assessment.org
+
+   STACK is free software: you can redistribute it or modify
+   it under the terms of the GNU General Public License as published by
+   the Free Software Foundation, either version 3 of the License, or
+   (at your option) any later version.
+
+   STACK is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+   GNU General Public License for details.
+
+   You should have received a copy of the GNU General Public License
+   along with STACK. If not, see <http://www.gnu.org/licenses/>. */
+
+/**
+ * Count the inversions of a permutation, written as the list of its values.
+ * An inversion is a pair of positions `k < l` with `L[k] > L[l]`, that is a
+ * pair of entries out of natural order.
+ *
+ * For example, `perm_inversions([3,1,6,2,5,4])` is `6`. The entries need not
+ * be the integers from 1 to n: any distinct real numbers will do.
+ *
+ * Returns `und` if `L` is not a list, if an entry is repeated, or if the order
+ * of two entries cannot be decided, such as `[a,b]` or `[1,%i]`.
+ * The entries are simplified before they are compared.
+ *
+ * @param[list] L, a list of distinct real numbers.
+ * @return[integer] the number of inversions, or `und`.
+ */
+perm_inversions(L) := block([simp, n, count, ok, ii, jj],
+  /* @ignore[global=und] */
+  simp: true,
+  if not(listp(L)) then return(und),
+  L: ev(L, simp),
+  n: length(L),
+  count: 0,
+  ok: true,
+  for ii: 1 thru n-1 while ok do
+    for jj: ii+1 thru n while ok do
+      if is(L[ii] > L[jj])=true then count: count+1
+      else if not(is(L[ii] < L[jj])=true) then ok: false,
+  if ok then return(count),
+  return(und)
+);
+
+s_test_case(simp) := is(perm_inversions([])=0)$
+s_test_case(simp) := is(perm_inversions([1])=0)$
+s_test_case(simp) := is(perm_inversions([1,2,3,4])=0)$
+s_test_case(simp) := is(perm_inversions([2,1,3,4])=1)$
+s_test_case(simp) := is(perm_inversions([2,3,4,5,1])=4)$
+s_test_case(simp) := is(perm_inversions([3,1,6,2,5,4])=6)$
+s_test_case(simp) := is(perm_inversions([4,3,2,1])=6)$
+s_test_case(simp) := is(perm_inversions([%pi,3,%e])=3)$
+s_test_case(simp) := is(perm_inversions([1+1,1])=1)$
+s_test_case(simp) := is(perm_inversions([1,1,2])=und)$
+s_test_case(simp) := is(perm_inversions([1+1,2])=und)$
+s_test_case(simp) := is(perm_inversions([a,b])=und)$
+s_test_case(simp) := is(perm_inversions([1,%i])=und)$
+s_test_case(simp) := is(perm_inversions(x)=und)$
+
+/**
+ * The sign of a permutation, written as the list of its values: `1` if the
+ * permutation is even and `-1` if it is odd. This is `(-1)^N`, where `N` is
+ * the number of inversions, given by `perm_inversions`.
+ *
+ * For example, `perm_sign([2,1,3])` is `-1` and `perm_sign([2,3,1])` is `1`.
+ * The sign of a permutation of the integers from 1 to n is also the determinant
+ * of its permutation matrix.
+ *
+ * Returns `und` whenever `perm_inversions` does.
+ *
+ * @param[list] L, a list of distinct real numbers.
+ * @return[integer] `1` or `-1`, or `und`.
+ */
+perm_sign(L) := block([simp, count],
+  /* @ignore[global=und] */
+  simp: true,
+  count: perm_inversions(L),
+  if is(count=und) then return(und),
+  if evenp(count) then return(1),
+  return(-1)
+);
+
+s_test_case(simp) := is(perm_sign([])=1)$
+s_test_case(simp) := is(perm_sign([2,3,4,5,1])=1)$
+s_test_case(simp) := is(perm_sign([3,1,6,2,5,4])=1)$
+s_test_case(simp) := is(ev(perm_sign([2,1,3,4])+1,simp)=0)$
+s_test_case(simp) := is(ev(perm_sign([5/2,-1,3])+1,simp)=0)$
+s_test_case(simp) := is(perm_sign([1,1,2])=und)$
+s_test_case(simp) := is(perm_sign([a,b])=und)$
+s_test_case(simp) := is(perm_sign(x)=und)$
+s_test_case(simp) := ev(every(lambda([p], is(perm_sign(p)=determinant(genmatrix(lambda([i,j], if is(p[j]=i) then 1 else 0),4,4)))), listify(permutations([1,2,3,4]))),simp)$

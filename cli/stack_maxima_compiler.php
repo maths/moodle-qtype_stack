@@ -78,6 +78,7 @@ $matrixsources = [
     'linearalgebra/display/equations.mac',
     'linearalgebra/operations.mac',
     'linearalgebra/parts.mac',
+    'linearalgebra/permutations.mac',
     'linearalgebra/predicates/algebraic_predicates.mac',
     'linearalgebra/predicates/orthogonal_predicates.mac',
     'linearalgebra/predicates/triangular_predicates.mac',

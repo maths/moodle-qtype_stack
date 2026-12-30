@@ -52,6 +52,15 @@ These functions could be useful for setting \(PLU\) decomposition questions.
 * [`diag_entries(M)`](../../CAS/Library/linearalgebra/index.md#diag_entries) will extract the elements on the diagonal of `M` and return them as a list.
 * [`diagmatrix_like(L,m,n)`](../../CAS/Library/linearalgebra/index.md#diagmatrix_like) will create an \(m\times n\) diagonal matrix with list `L` as the diagonal entries. The list `L` behaves much like the list `L` in `setdiagmx` above, except it _must_ be a list.
 
+## Permutations
+
+For questions on the Leibniz formula for the determinant, or on alternating forms, STACK provides the following functions of a permutation, written as the list of its values.
+
+* [`perm_inversions(L)`](../../CAS/Library/linearalgebra/index.md#perm_inversions) counts the pairs of entries of the list `L` that are out of natural order, e.g. `perm_inversions([3,1,6,2,5,4])` is `6`.
+* [`perm_sign(L)`](../../CAS/Library/linearalgebra/index.md#perm_sign) is `(-1)^perm_inversions(L)`, the sign of the permutation `L`, e.g. `perm_sign([2,1,3])` is `-1`.
+
+The entries must be distinct real numbers; otherwise both return `und`.
+
 ## Predicate functions for matrices
 
 * [`triup(M)`](../../CAS/Library/linearalgebra/predicates/index.md#triup) tests whether every below-diagonal entry is recognised as zero. Rectangular matrices are accepted.

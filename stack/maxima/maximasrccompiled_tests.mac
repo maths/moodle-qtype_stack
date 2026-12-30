@@ -303,6 +303,52 @@ s_test_case(simp):=is(diag_entries(matrix()) = [])$
 s_exec_test("linearalgebra/parts.mac:106",25)$
 s_test_case(simp):=is(diag_entries(matrix([],[])) = [])$
 s_exec_test("linearalgebra/parts.mac:107",26)$
+s_test_case(simp):=is(perm_inversions([]) = 0)$
+s_exec_test("linearalgebra/permutations.mac:47",1)$
+s_test_case(simp):=is(perm_inversions([1]) = 0)$
+s_exec_test("linearalgebra/permutations.mac:48",2)$
+s_test_case(simp):=is(perm_inversions([1,2,3,4]) = 0)$
+s_exec_test("linearalgebra/permutations.mac:49",3)$
+s_test_case(simp):=is(perm_inversions([2,1,3,4]) = 1)$
+s_exec_test("linearalgebra/permutations.mac:50",4)$
+s_test_case(simp):=is(perm_inversions([2,3,4,5,1]) = 4)$
+s_exec_test("linearalgebra/permutations.mac:51",5)$
+s_test_case(simp):=is(perm_inversions([3,1,6,2,5,4]) = 6)$
+s_exec_test("linearalgebra/permutations.mac:52",6)$
+s_test_case(simp):=is(perm_inversions([4,3,2,1]) = 6)$
+s_exec_test("linearalgebra/permutations.mac:53",7)$
+s_test_case(simp):=is(perm_inversions([%pi,3,%e]) = 3)$
+s_exec_test("linearalgebra/permutations.mac:54",8)$
+s_test_case(simp):=is(perm_inversions([1+1,1]) = 1)$
+s_exec_test("linearalgebra/permutations.mac:55",9)$
+s_test_case(simp):=is(perm_inversions([1,1,2]) = und)$
+s_exec_test("linearalgebra/permutations.mac:56",10)$
+s_test_case(simp):=is(perm_inversions([1+1,2]) = und)$
+s_exec_test("linearalgebra/permutations.mac:57",11)$
+s_test_case(simp):=is(perm_inversions([a,b]) = und)$
+s_exec_test("linearalgebra/permutations.mac:58",12)$
+s_test_case(simp):=is(perm_inversions([1,%i]) = und)$
+s_exec_test("linearalgebra/permutations.mac:59",13)$
+s_test_case(simp):=is(perm_inversions(x) = und)$
+s_exec_test("linearalgebra/permutations.mac:60",14)$
+s_test_case(simp):=is(perm_sign([]) = 1)$
+s_exec_test("linearalgebra/permutations.mac:85",15)$
+s_test_case(simp):=is(perm_sign([2,3,4,5,1]) = 1)$
+s_exec_test("linearalgebra/permutations.mac:86",16)$
+s_test_case(simp):=is(perm_sign([3,1,6,2,5,4]) = 1)$
+s_exec_test("linearalgebra/permutations.mac:87",17)$
+s_test_case(simp):=is(ev(perm_sign([2,1,3,4])+1,simp) = 0)$
+s_exec_test("linearalgebra/permutations.mac:88",18)$
+s_test_case(simp):=is(ev(perm_sign([5/2,-1,3])+1,simp) = 0)$
+s_exec_test("linearalgebra/permutations.mac:89",19)$
+s_test_case(simp):=is(perm_sign([1,1,2]) = und)$
+s_exec_test("linearalgebra/permutations.mac:90",20)$
+s_test_case(simp):=is(perm_sign([a,b]) = und)$
+s_exec_test("linearalgebra/permutations.mac:91",21)$
+s_test_case(simp):=is(perm_sign(x) = und)$
+s_exec_test("linearalgebra/permutations.mac:92",22)$
+s_test_case(simp):=ev(every(lambda([p],is(perm_sign(p) = determinant(genmatrix(lambda([i,j],if is(p[j] = i) then 1 else 0),4,4)))),listify(permutations([1,2,3,4]))),simp)$
+s_exec_test("linearalgebra/permutations.mac:93",23)$
 s_test_case(simp):=is(REFp(ident(4)) = true)$
 s_exec_test("linearalgebra/predicates/algebraic_predicates.mac:56",1)$
 s_test_case(simp):=is(REFp(ev(2*ident(4),simp)) = true)$

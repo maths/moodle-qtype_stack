@@ -24,6 +24,8 @@
 - [orth_matrixp(M)](linearalgebra/predicates/index.md#orth_matrixp)
 - [orthogonal_columnsp(L,[sp])](linearalgebra/predicates/index.md#orthogonal_columnsp)
 - [orthonormal_columnsp(L,[sp])](linearalgebra/predicates/index.md#orthonormal_columnsp)
+- [perm_inversions(L)](linearalgebra/index.md#perm_inversions)
+- [perm_sign(L)](linearalgebra/index.md#perm_sign)
 - [row_vecp(ex)](linearalgebra/predicates/index.md#row_vecp)
 - [row_vector([entries])](linearalgebra/vectors/index.md#row_vector)
 - [rowscale(M,i,alpha)](linearalgebra/index.md#rowscale)

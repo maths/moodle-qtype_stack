@@ -448,6 +448,14 @@
             "workaround": "Divide by a nonzero entry and apply `ratsimp(rectform(...))` to each entry before calling `scale_nicely`.",
             "issue": null,
             "version": "dev"
+        },
+        {
+            "id": "permutation-sign",
+            "type": "feature",
+            "description": "`perm_inversions(L)` returns the number of pairs out of natural order in a list `L` of distinct real numbers, and `perm_sign(L)` returns the sign (`1` or `-1`) of the permutation. Both return `und` if entries are repeated or cannot be ordered. They are in core, and in `matrix.mac`.",
+            "workaround": "Count the pairs in the question variables with nested `makelist`.",
+            "issue": 2036,
+            "version": "dev"
         }
     ]
 }

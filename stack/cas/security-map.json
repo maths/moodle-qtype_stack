@@ -6039,6 +6039,9 @@
     "perm_inverse": {
         "function": "?"
     },
+    "perm_inversions": {
+        "function": "t"
+    },
     "perm_length": {
         "function": "?"
     },
@@ -6059,6 +6062,9 @@
     },
     "perm_rank": {
         "function": "?"
+    },
+    "perm_sign": {
+        "function": "t"
     },
     "perm_undecomp": {
         "function": "?"

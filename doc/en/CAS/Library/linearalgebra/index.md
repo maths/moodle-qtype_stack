@@ -6,7 +6,8 @@ They are available in question variables, answer tests and feedback without
 loading `matrix.mac`. That file remains available as a compatibility include and
 continues to enable the convenience vector aliases.
 
-The reference below covers extracting, replacing and scaling matrix entries.
+The reference below covers extracting, replacing and scaling matrix entries,
+and the inversions and sign of a permutation.
 The subdirectories document matrix predicates and the display of linear systems.
 
 
@@ -106,6 +107,65 @@ This uses `genmatrix`, which requires positive row and column counts.
 | Return type | description |
 | ----------- | ------------|
 | matrix | The same matrix with all off-diagonal entries set to 0 |
+
+
+---
+
+
+## perm_inversions(L)<a id='perm_inversions'></a>
+
+Count the inversions of a permutation, written as the list of its values.
+An inversion is a pair of positions `k < l` with `L[k] > L[l]`, that is a
+pair of entries out of natural order.
+
+For example, `perm_inversions([3,1,6,2,5,4])` is `6`. The entries need not
+be the integers from 1 to n: any distinct real numbers will do.
+
+Returns `und` if `L` is not a list, if an entry is repeated, or if the order
+of two entries cannot be decided, such as `[a,b]` or `[1,%i]`.
+The entries are simplified before they are compared.
+
+
+
+| Argument name | type | description |
+| ------------- | ---- | ----------- |
+| L | list | a list of distinct real numbers. |
+
+
+
+
+| Return type | description |
+| ----------- | ------------|
+| integer | the number of inversions, or `und`. |
+
+
+---
+
+
+## perm_sign(L)<a id='perm_sign'></a>
+
+The sign of a permutation, written as the list of its values: `1` if the
+permutation is even and `-1` if it is odd. This is `(-1)^N`, where `N` is
+the number of inversions, given by [`perm_inversions`](#perm_inversions).
+
+For example, `perm_sign([2,1,3])` is `-1` and `perm_sign([2,3,1])` is `1`.
+The sign of a permutation of the integers from 1 to n is also the determinant
+of its permutation matrix.
+
+Returns `und` whenever [`perm_inversions`](#perm_inversions) does.
+
+
+
+| Argument name | type | description |
+| ------------- | ---- | ----------- |
+| L | list | a list of distinct real numbers. |
+
+
+
+
+| Return type | description |
+| ----------- | ------------|
+| integer | `1` or `-1`, or `und`. |
 
 
 ---

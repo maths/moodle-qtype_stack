@@ -13,6 +13,11 @@
 contrib_lang_packs_define(libname, language, basickeys) := 
 	contrib_data_define(sconcat(libname,"-",language),basickeys);
 
+/* Each test has a data store of its own, so that tests cannot affect each other. */
+s_test_case(simp) := block([contrib_data:[]],
+	is(contrib_lang_packs_define("test-lib", "en", [["somekey", "Foo"]])=true) and is(contrib_lang_packs_define("test-lib", "en", [["somekey", "Foo"]])=false)
+);
+
 
 
 
@@ -25,7 +30,7 @@ contrib_lang_packs_define(libname, language, basickeys) :=
  *
  * @param[string] libname, the name of the library 
  * @param[string] language, the lang-code `"en"`
- * @param[string] key, the key/identifier of the language string
+ * @param[string] itemkey, the key/identifier of the language string
  * @param[string or lambda] value, the new value for the key, the lambda case
  *        can be anything that returns a string or castext, the typical form is
  *        `lambda([],castext("..."))` but one might have more complex logic, but
@@ -34,8 +39,17 @@ contrib_lang_packs_define(libname, language, basickeys) :=
  *        not modify non-existent packs.
  * @require contrib_data_libs/contrib_data_prepend
  */
-contrib_lang_packs_override(libname, language, key, value) := 
-	contrib_data_prepend(sconcat(libname,"-",language),[[key,value]]);
+contrib_lang_packs_override(libname, language, itemkey, value) := 
+	contrib_data_prepend(sconcat(libname,"-",language),[[itemkey,value]]);
+
+s_test_case(simp) := block([contrib_data:[], %_STACK_LANG:"en"],
+	contrib_lang_packs_define("test-lib", "en", [["somekey", "Foo"]]),
+	contrib_lang_packs_override("test-lib", "en", "somekey", "Bar"),
+	is(contrib_lang_packs_get("test-lib", "somekey")="Bar")
+);
+s_test_case(simp) := block([contrib_data:[]],
+	is(contrib_lang_packs_override("test-lib", "en", "somekey", "Bar")=false)
+);
 
 
 
@@ -65,6 +79,12 @@ contrib_lang_packs_override(libname, language, key, value) :=
 contrib_lang_packs_extend(libname, language, extensionkeys) := 
 	contrib_data_prepend(sconcat(libname,"-",language),extensionkeys);
 
+s_test_case(simp) := block([contrib_data:[], %_STACK_LANG:"en"],
+	contrib_lang_packs_define("test-lib", "en", [["somekey", "Foo"]]),
+	contrib_lang_packs_extend("test-lib", "en", [["somekey", "Bar2"], ["newkey", "New"]]),
+	is(contrib_lang_packs_get("test-lib", "somekey")="Bar2") and is(contrib_lang_packs_get("test-lib", "newkey")="New")
+);
+
 
 
 
@@ -75,12 +95,17 @@ contrib_lang_packs_extend(libname, language, extensionkeys) :=
  *
  * @param[string] libname, the name of the library 
  * @param[string] language, the lang-code `"en"`
- * @param[string] key, the key/identifier 
+ * @param[string] itemkey, the key/identifier 
  * @return[boolean] `true` if such a key has a value attached to it.
  * @require contrib_data_libs/contrib_data_assoc
  */
-contrib_lang_packs_exists(libname, language, key) := 
-	not is(contrib_data_assoc(sconcat(libname,"-",language), key)=und);
+contrib_lang_packs_exists(libname, language, itemkey) := 
+	not is(contrib_data_assoc(sconcat(libname,"-",language), itemkey)=und);
+
+s_test_case(simp) := block([contrib_data:[]],
+	contrib_lang_packs_define("test-lib", "en", [["somekey", "Foo"]]),
+	contrib_lang_packs_exists("test-lib", "en", "somekey") and not contrib_lang_packs_exists("test-lib", "en", "nonexistent")
+);
 
 
 
@@ -101,6 +126,12 @@ contrib_lang_packs_list_langs(libname) := block([simp:true, %_tmp, %_prefix],
 	map(lambda([%_key],substring(%_key,%_prefix)), %_tmp)
 );
 
+s_test_case(simp) := block([contrib_data:[]],
+	contrib_lang_packs_define("test-lib", "en", [["somekey", "Foo"]]),
+	contrib_lang_packs_define("test-lib", "fi", [["somekey", "Fii"]]),
+	is(contrib_lang_packs_list_langs("test-lib")=["en", "fi"])
+);
+
 
 /**
  * Picks a language based on the `%_STACK_LANG` value and tries to fetch the key
@@ -108,25 +139,49 @@ contrib_lang_packs_list_langs(libname) := block([simp:true, %_tmp, %_prefix],
  * be different) and if that fails will generate an error message instead.
  *
  * @param[string] libname, the name of the library 
- * @param[string] key, the key/identifier
+ * @param[string] itemkey, the key/identifier
  * @return[string, castext, or whatever any lambda might eval to] the value stored or
  *      the output from a stored lambda, do note that calling this function for stored
  *      lambdas that have arguments will fail.
  * @require contrib_data_libs/contrib_data_assoc
  */
-contrib_lang_packs_get(libname, key) := block([%_tmp,%_tmp2],
-	%_tmp: contrib_data_assoc(sconcat(libname,"-",%_STACK_LANG), key),
+contrib_lang_packs_get(libname, itemkey) := block([%_tmp,%_tmp2],
+	%_tmp: contrib_data_assoc(sconcat(libname,"-",%_STACK_LANG), itemkey),
 	if is(%_tmp=und) then (
 		%_tmp2: contrib_lang_packs_list_langs(libname),
 		if is(length(%_tmp2)>0) and not is(first(%_tmp2)=%_STACK_LANG) then 
-			%_tmp: contrib_data_assoc(sconcat(libname,"-",first(%_tmp2)), key)
+			%_tmp: contrib_data_assoc(sconcat(libname,"-",first(%_tmp2)), itemkey)
 	),
 	if is(%_tmp=und) then 
-		return(sconcat("[Language string missing for lib: ", libname, " key:", key, " lang: ", %_STACK_LANG,"]")),
+		return(sconcat("[Language string missing for lib: ", libname, " key: ", itemkey, " lang: ", %_STACK_LANG,"]")),
 	/* If someone decides to store something other than strings or lambdas
 	   then this will lead to trouble but we do not want to make this too complicated. */
 	if not stringp(%_tmp) then %_tmp() else %_tmp
 );
 
-
-
+s_test_case(simp) := block([contrib_data:[], %_STACK_LANG:"en"],
+	contrib_lang_packs_define("test-lib", "en", [["somekey", "Foo"]]),
+	contrib_lang_packs_define("test-lib", "fi", [["somekey", "Fii"]]),
+	is(contrib_lang_packs_get("test-lib", "somekey")="Foo")
+);
+s_test_case(simp) := block([contrib_data:[], %_STACK_LANG:"fi"],
+	contrib_lang_packs_define("test-lib", "en", [["somekey", "Foo"]]),
+	contrib_lang_packs_define("test-lib", "fi", [["somekey", "Fii"]]),
+	is(contrib_lang_packs_get("test-lib", "somekey")="Fii")
+);
+/* With no pack for the current language, the first defined language is used. */
+s_test_case(simp) := block([contrib_data:[], %_STACK_LANG:"de"],
+	contrib_lang_packs_define("test-lib", "en", [["somekey", "Foo"]]),
+	contrib_lang_packs_define("test-lib", "fi", [["somekey", "Fii"]]),
+	is(contrib_lang_packs_get("test-lib", "somekey")="Foo")
+);
+s_test_case(simp) := block([contrib_data:[], %_STACK_LANG:"en"],
+	contrib_lang_packs_define("test-lib", "en", [["somekey", "Foo"]]),
+	contrib_lang_packs_define("test-lib", "fi", [["somekey", "Fii"]]),
+	is(contrib_lang_packs_get("test-lib", "nonekey")="[Language string missing for lib: test-lib key: nonekey lang: en]")
+);
+s_test_case(simp) := block([contrib_data:[], %_STACK_LANG:"en"],
+	/* @inert castext */
+	contrib_lang_packs_define("test-lib", "en", [["somekey", lambda([], castext("Test"))]]),
+	is(contrib_lang_packs_get("test-lib", "somekey")=castext("Test"))
+);

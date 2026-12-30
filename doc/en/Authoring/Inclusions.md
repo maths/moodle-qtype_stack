@@ -88,7 +88,7 @@ loads `rand_diagonalizable` and the one function it calls, rather than the 19 fu
 
     stack_require("rand_matrix", ["rand_diag", "rand_orth"], "otherlib", ["other_function"]);
 
-The libraries available, and their functions, are listed in [contributed libraries](../CAS/ContribLibraries/index.md).  `stack_require()` uses the copy of the library installed with STACK, not GitHub.  These libraries can also still be included whole with `stack_include_contrib()` or `contribl://`.
+The libraries available, and their functions, are listed in [contributed libraries](../CAS/ContribLibraries/index.md).  `stack_require()` uses the copy of the library installed with STACK, not GitHub.  These libraries can also still be included whole with `stack_include_contrib()` or `contribl://`, except those the list marks as `stack_require` only, which need another library.
 
 When a question includes the whole of such a library, its edit form and the bulk tester suggest the `stack_require()` line to use instead, listing the functions the question uses.  It looks at the question's own code everywhere: question and feedback variables, PRTs, the question text and feedback, and inputs' validators.  It cannot see a function whose name is built while the question runs, for example with `concat`, so check the question tests still pass after changing.  If the question uses none of the library's functions, the warning says so instead.
 

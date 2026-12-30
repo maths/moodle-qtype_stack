@@ -80,7 +80,7 @@ The global singular data store for the data-sets, it is an `assoc` style-list.
 ---
 
 
-## contrib_data_append(name,values)<a id='contrib_data_append'></a>
+## contrib_data_append(name,items)<a id='contrib_data_append'></a>
 
 Appends items to a list style data-set. Note that when "overwriting" `assoc` style
 data-sets values you should prepend, in which case the old ones stay in the data-set
@@ -93,7 +93,7 @@ If a set of that name does not exist will not do anything.
 | Argument name | type | description |
 | ------------- | ---- | ----------- |
 | name | string | the name of the library |
-| values | list of any | the values to add to the data-set. |
+| items | list of any | the values to add to the data-set. |
 
 
 
@@ -105,7 +105,7 @@ If a set of that name does not exist will not do anything.
 ---
 
 
-## contrib_data_assoc(name,key)<a id='contrib_data_assoc'></a>
+## contrib_data_assoc(name,itemkey)<a id='contrib_data_assoc'></a>
 
 Considers the data-set as an `assoc` style structure and searches from it with
 the given key.
@@ -115,7 +115,7 @@ the given key.
 | Argument name | type | description |
 | ------------- | ---- | ----------- |
 | name | string | the name of the library |
-| key | any | the value `assoc` will try to look at. |
+| itemkey | any | the value `assoc` will try to look at. |
 
 
 
@@ -223,7 +223,7 @@ items for which the predicate matches.
 ---
 
 
-## contrib_data_prepend(name,values)<a id='contrib_data_prepend'></a>
+## contrib_data_prepend(name,items)<a id='contrib_data_prepend'></a>
 
 Prepends items to a list style data-set.
 
@@ -234,7 +234,7 @@ If a set of that name does not exist will not do anything.
 | Argument name | type | description |
 | ------------- | ---- | ----------- |
 | name | string | the name of the library |
-| values | list of any | the values to add to the data-set. |
+| items | list of any | the values to add to the data-set. |
 
 
 

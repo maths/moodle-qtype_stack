@@ -69,6 +69,18 @@ contrib_files:sublist(contrib_files, lambda([ex], ssearch("linearalgebra_contrib
 contrib_files:append(sublist(contrib_files, lambda([ex], ssearch("_test.mac", ex) = false)),
                      sublist(contrib_files, lambda([ex], ssearch("_test.mac", ex) # false)))$
 
+/* Tests in the form s_test_case(simp) := ... are run by STACK's PHPUnit tests, from the library's manifest. */
+/* Loading such a file here would redefine s_test_case for every file after it, so leave it out.          */
+definition_testp(filename) := block([stream, oneline, found],
+     found:false,
+     stream: ?open(filename),
+     while is(stringp(oneline: ?readline(stream))) and not(found) do
+         if is(ssearch("s_test_case(simp)", oneline) = 1) then found:true,
+     ?close(stream),
+     found
+    )$
+contrib_files:sublist(contrib_files, lambda([ex], not(definition_testp(ex))))$
+
 local_files:["geometry.mac", "validator.mac", "linearalgebra_core_test.mac"]$
 local_files:map(lambda([ex], sconcat(stacklocation, "/stack/maxima/", ex)), local_files)$
 

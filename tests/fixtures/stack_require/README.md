@@ -11,7 +11,7 @@ You can look at these minimal source files to figure out how to write your own l
 
 Note that while those `.stacklib` files are not in the correct place for normal use they are however used by the unit-tests of the system, you might gain even slightly more insight by reading the `tests/stack_require_test.php`.
 
-Unlike a real library, these fixtures keep some tests in their code files, to show how tests are extracted. A library in `stack/contribsrc/` must keep its tests in `_test.mac` files, because the builder also writes the whole library to `stack/maxima/contrib/<name>.mac` for `stack_include`, which is included whole into questions.
+These fixtures keep their definition-form tests in their code files, beside the functions they test, as a real library should. The builder leaves tests out of the whole-library file it writes for `stack_include`, `stack/maxima/contrib/<name>.mac`.
 
 ## Cyclic dependencies
 

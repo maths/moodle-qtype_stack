@@ -27,12 +27,11 @@ contrib_data: if listp(contrib_data) then contrib_data else [] /* This is to avo
 contrib_data_define(name, initialvalue) := block([%_indx],
 	%_indx: ev(sublist_indices(contrib_data, lambda([%_item],is(%_item[1]=name))),simp),
 	if emptyp(%_indx) then (
-		push([name, initialvalue], contrib_data),
+		contrib_data: endcons([name, initialvalue], contrib_data),
 		return(true)
 	), 
 	false
 );
-
 
 /**
  * Returns the whole data-set connected to the given name. Should your data-set
@@ -48,15 +47,14 @@ contrib_data_get(name) := assoc(name, contrib_data, und);
  * the given key.
  *
  * @param[string] name, the name of the library
- * @param[any] key, the value `assoc` will try to look at.
+ * @param[any] itemkey, the value `assoc` will try to look at.
  * @return[any or und] whatever is assigned to that key or `und` if no such name or key exists. 
  */
-contrib_data_assoc(name, key) := block([%_tmp],
+contrib_data_assoc(name, itemkey) := block([%_tmp],
 	%_tmp: assoc(name, contrib_data, und),
 	if is(%_tmp=und) then return(und),
-	assoc(key, %_tmp, und)
+	assoc(itemkey, %_tmp, und)
 );
-
 
 /**
  * Considers the data-set as a list and applies the given predicate to it, returns all
@@ -93,13 +91,15 @@ contrib_data_length(name) := block([%_tmp],
  * If a set of that name does not exist will not do anything.
  *
  * @param[string] name, the name of the library
- * @param[list of any] values, the values to add to the data-set.
+ * @param[list of any] items, the values to add to the data-set.
  * @return[boolean] `false` if no such data-set existed.
  */
-contrib_data_append(name, values) := block([%_indx],
+contrib_data_append(name, items) := block([%_indx],
 	%_indx: ev(sublist_indices(contrib_data, lambda([%_item],is(%_item[1]=name))),simp),
 	if emptyp(%_indx) then return(false),
-	contrib_data[first(%_indx)]: append(contrib_data[first(%_indx)], values),
+	%_indx: first(%_indx),
+	/* Each entry is a pair, [name, value]: extend the value, not the pair. */
+	contrib_data[%_indx]: [name, append(second(contrib_data[%_indx]), items)],
 	true
 );
 
@@ -109,12 +109,14 @@ contrib_data_append(name, values) := block([%_indx],
  * If a set of that name does not exist will not do anything.
  *
  * @param[string] name, the name of the library
- * @param[list of any] values, the values to add to the data-set.
+ * @param[list of any] items, the values to add to the data-set.
  * @return[boolean] `false` if no such data-set existed.
  */
-contrib_data_prepend(name, values) := block([%_indx],
+contrib_data_prepend(name, items) := block([%_indx],
 	%_indx: ev(sublist_indices(contrib_data, lambda([%_item],is(%_item[1]=name))),simp),
 	if emptyp(%_indx) then return(false),
-	contrib_data[first(%_indx)]: append(values, contrib_data[first(%_indx)]),
+	%_indx: first(%_indx),
+	/* Each entry is a pair, [name, value]: extend the value, not the pair. */
+	contrib_data[%_indx]: [name, append(items, second(contrib_data[%_indx]))],
 	true
 );

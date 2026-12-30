@@ -176,6 +176,8 @@ class stack_cas_contrib_library_tools {
                     if ($item->statement instanceof MP_Operation && $item->statement->op === ':=') {
                         // Function definition or a test definition.
                         if ($item->statement->lhs->name->value === 's_test_case') {
+                            // A comment before a test belongs to the test, not to the next definition.
+                            $prevcomment = null;
                             $results['tests'][] = ['ast' => $item, 'src' => $part . ': line ' . $item->position['start-line']];
                         } else {
                             if ($prevcomment !== null) {
@@ -1084,30 +1086,86 @@ class stack_cas_contrib_library_tools {
     }
 
     /**
+     * The other libraries that a library's items need. Tests do not count.
+     * @param array $manifest the library's manifest.
+     * @return array library names, sorted.
+     */
+    public static function required_libraries(array $manifest): array {
+        $libs = [];
+        foreach ($manifest['contents'] as $item) {
+            foreach ($item['requires'] as $require) {
+                $lib = explode('/', $require, 2)[0];
+                if ($lib !== 'local') {
+                    $libs[$lib] = $lib;
+                }
+            }
+        }
+        sort($libs, SORT_STRING);
+        return $libs;
+    }
+
+    /**
+     * Removes the `s_test_case(simp) := ...` tests from a code file, each with the
+     * comment immediately before it, and leaves everything else exactly as it is.
+     * A comment that starts the file stays: it is the file's header or licence.
+     * @param string $content the content of the file.
+     * @return string the content without tests.
+     */
+    public static function strip_tests(string $content): string {
+        $po = stack_parser_options::get_cas_config();
+        $po->dropcomments = false;
+        $ast = $po->get_parser()->parse($po->get_lexer($content));
+
+        $cuts = [];
+        $previous = null;
+        foreach ($ast->items as $i => $item) {
+            if ($item instanceof MP_Statement && self::is_definition_test($item)) {
+                $start = $item->position['start'];
+                if ($previous instanceof MP_Comment && $i > 1) {
+                    $start = $previous->position['start'];
+                }
+                $cuts[] = [$start, $item->position['end']];
+            }
+            $previous = $item;
+        }
+        // From the end, so that the earlier positions stay valid. Positions count characters.
+        foreach (array_reverse($cuts) as [$start, $end]) {
+            $before = mb_substr($content, 0, $start);
+            $after = mb_substr($content, $end);
+            // The statement may end before its terminator.
+            $after = preg_replace('/^\s*[;$]/', '', $after);
+            // Leave one blank line where the test was, if it was on lines of its own.
+            if (preg_match('/(^|\n)[ \t]*$/', $before) && preg_match('/^[ \t]*(\n|$)/', $after)) {
+                $before = rtrim($before);
+                $after = preg_replace('/^\s*\n/', '', $after);
+                $before .= ($before === '') ? '' : (trim($after) === '' ? "\n" : "\n\n");
+            }
+            $content = $before . $after;
+        }
+        return $content;
+    }
+
+    /**
      * Builds the whole-library file kept at `stack/maxima/contrib/<name>.mac`, so that
-     * `stack_include` keeps working: a header, then the code files unchanged.
+     * `stack_include` keeps working: a header, then the code files without any tests.
      *
-     * Tests must be in `_test.mac` files: this file is included whole into questions.
+     * A library that requires another has no such file: `stack_include` cannot bring in
+     * the other library, so the file would not work.
      *
      * @param string $name the library name.
      * @param array $files as returned by `library_files()`.
-     * @param array $manifest the library's manifest, used to find any misplaced tests.
-     * @return string the file's content.
+     * @param array $manifest the library's manifest.
+     * @return string|null the file's content, or null if the library requires another.
      */
-    public static function build_include_file(string $name, array $files, array $manifest): string {
-        foreach ($manifest['tests'] as $test) {
-            $part = explode(': line ', $test['src'])[0];
-            if (isset($files['code'][$part])) {
-                throw new stack_exception('stack_cas_contrib_library_tools: ' . $test['src'] .
-                    ' defines s_test_case outside a _test.mac file. Move the test to a _test.mac file: ' .
-                    'stack/maxima/contrib/' . $name . '.mac is included whole into questions.');
-            }
+    public static function build_include_file(string $name, array $files, array $manifest): ?string {
+        if (count(self::required_libraries($manifest)) > 0) {
+            return null;
         }
         $header = '/* Generated by cli/contriblibbuilder.php from stack/contribsrc/' . $name . '/.' .
             ' Edit the sources there, not this file. */';
         $parts = [];
         foreach ($files['code'] as $content) {
-            $parts[] = rtrim($content, "\n") . "\n";
+            $parts[] = rtrim(self::strip_tests($content), "\n") . "\n";
         }
         return $header . "\n" . implode("\n", $parts);
     }
@@ -1206,14 +1264,26 @@ class stack_cas_contrib_library_tools {
     public static function build_documentation_index(): string {
         $doc = "<!-- NOTE! This file is autogenerated by cli/contriblibbuilder.php, do not edit here. -->\n";
         $doc .= "# Contributed libraries for `stack_require`\n\n";
-        $doc .= "These libraries can be loaded item by item with `stack_require`, or whole with `stack_include`.\n\n";
+        $doc .= "These libraries can be loaded item by item with `stack_require`, or whole with `stack_include`, " .
+            "unless the list says `stack_require` only.\n\n";
         $names = [];
         foreach (glob(self::contribsrc_dir() . '/*', GLOB_ONLYDIR) as $dir) {
             $names[] = basename($dir);
         }
         sort($names, SORT_STRING);
         foreach ($names as $name) {
-            $doc .= "* [`$name`]($name.md)\n";
+            $doc .= "* [`$name`]($name.md)";
+            try {
+                $manifest = self::fetch_library($name);
+                $requires = is_array($manifest) ? self::required_libraries($manifest) : [];
+            } catch (stack_exception $e) {
+                // Another library that does not build must not stop this one.
+                $requires = [];
+            }
+            if (count($requires) > 0) {
+                $doc .= ' (`stack_require` only: it uses `' . implode('`, `', $requires) . '`)';
+            }
+            $doc .= "\n";
         }
         return $doc;
     }
@@ -1282,7 +1352,8 @@ class stack_cas_contrib_library_tools {
      * Builds every output of a library in `stack/contribsrc/`, without writing anything.
      * Used by the builder, and by the test that checks the committed files are up to date.
      * @param string $name the library name.
-     * @return array mapping each output's path, relative to the STACK root, to its content.
+     * @return array mapping each output's path, relative to the STACK root, to its content,
+     *      or to null for a file the library must not have.
      */
     public static function build_library(string $name): array {
         $files = self::library_files($name);
@@ -1395,13 +1466,19 @@ class stack_cas_contrib_library_tools {
      * Used by the unit test that stops a release shipping a stale or hand-edited file.
      * @param string $name the library name.
      * @param string|null $root the folder holding the files, by default the STACK root.
-     * @return array the paths, relative to the root, that are missing or differ.
+     * @return array the paths, relative to the root, that are missing, differ, or should not exist.
      */
     public static function stale_outputs(string $name, ?string $root = null): array {
         $root = $root ?? self::stack_root();
         $stale = [];
         foreach (self::build_library($name) as $path => $content) {
             $file = $root . '/' . $path;
+            if ($content === null) {
+                if (file_exists($file)) {
+                    $stale[] = $path;
+                }
+                continue;
+            }
             if (!is_readable($file) || file_get_contents($file) !== $content) {
                 $stale[] = $path;
             }

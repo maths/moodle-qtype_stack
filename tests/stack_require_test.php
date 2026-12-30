@@ -140,15 +140,63 @@ final class stack_require_test extends qtype_stack_testcase {
     }
 
     /**
-     * The whole-library file for `stack_include` refuses tests outside `_test.mac`
-     * files, because it is included whole into questions.
+     * The whole-library file for `stack_include` leaves out the tests written beside
+     * the functions, each with its comment, and changes nothing else.
      */
-    public function test_include_file_refuses_tests_in_code(): void {
+    public function test_include_file_strips_tests(): void {
+        $code = "/* Licence. */\ns_test_case(simp) := is(striplib_f(1)=2);\n\n" .
+            "/** Adds one: é, ∞. */\nstriplib_f(x) := x+1; /* Kept. */\n\n" .
+            "/* About the test; not the function. */\n" .
+            "s_test_case(simp) := block([],\n    /* Inside; */\n    is(striplib_f(1)=2)\n);\n" .
+            "s_test_case(simp) := is(\"a;b\"=\"a;b\")$\n\n" .
+            "/** Doubles. */\nstriplib_g(x) := 2*x;\n";
+        $expected = "/* Licence. */\n\n" .
+            "/** Adds one: é, ∞. */\nstriplib_f(x) := x+1; /* Kept. */\n\n" .
+            "/** Doubles. */\nstriplib_g(x) := 2*x;\n";
+        $this->assertEquals($expected, stack_cas_contrib_library_tools::strip_tests($code));
+
+        // With no tests, not a character changes.
+        $this->assertEquals($expected, stack_cas_contrib_library_tools::strip_tests($expected));
+
+        // A test at the end of the file.
+        $this->assertEquals("striplib_f(x):=x;\n", stack_cas_contrib_library_tools::strip_tests(
+            "striplib_f(x):=x;\n\n/* Last. */\ns_test_case(simp):=true;\n"));
+
+        $files = ['code' => ['striplib.mac' => $code], 'tests' => [], 'intro' => []];
+        $manifest = stack_cas_contrib_library_tools::build_manifest($files);
+        $this->assertCount(3, $manifest['tests']);
+        $include = stack_cas_contrib_library_tools::build_include_file('striplib', $files, $manifest);
+        $this->assertStringEndsWith("*/\n" . $expected, $include);
+    }
+
+    /**
+     * A comment before a test belongs to the test: its annotations do not reach the
+     * next definition.
+     */
+    public function test_comment_before_test_is_not_the_next_items(): void {
+        $manifest = stack_cas_contrib_library_tools::generate_manifest('genmanifest: tcomment.mac', null, [
+            'tcomment.mac' => "tcomment_f(x):=x;\n/* @require otherlib/otherlib_f */\n" .
+                "s_test_case(simp):=is(tcomment_f(1)=1);\ntcomment_g(x):=x;\n",
+        ]);
+        $this->assertEquals([], $manifest['contents']['tcomment_g']['requires']);
+    }
+
+    /**
+     * A library that requires another has no whole-library file, since `stack_include`
+     * could not bring in the other. A requirement of a test alone does not count.
+     */
+    public function test_no_include_file_with_requirements(): void {
         $files = stack_cas_contrib_library_tools::library_files('lib1', __DIR__ . '/fixtures/stack_require/lib1');
         $manifest = stack_cas_contrib_library_tools::build_manifest($files);
-        $this->expectException(\stack_exception::class);
-        $this->expectExceptionMessage('outside a _test.mac file');
-        stack_cas_contrib_library_tools::build_include_file('lib1', $files, $manifest);
+        $this->assertEquals(['lib2'], stack_cas_contrib_library_tools::required_libraries($manifest));
+        $this->assertNull(stack_cas_contrib_library_tools::build_include_file('lib1', $files, $manifest));
+
+        $files = ['code' => ['reqtest.mac' => "reqtest_f(x):=x;\n" .
+            "s_test_case(simp):=block([], /* @require lib2/lib2_fun2 */ is(reqtest_f(1)=1));\n"],
+            'tests' => [], 'intro' => []];
+        $manifest = stack_cas_contrib_library_tools::build_manifest($files);
+        $this->assertEquals([], stack_cas_contrib_library_tools::required_libraries($manifest));
+        $this->assertNotNull(stack_cas_contrib_library_tools::build_include_file('reqtest', $files, $manifest));
     }
 
     public function test_non_local_dependency(): void {
@@ -283,6 +331,7 @@ final class stack_require_test extends qtype_stack_testcase {
                 list($code, $preamble, $loads) = stack_cas_contrib_library_tools::fetch_scoped_requirements($tests[0]['lib'], $manifests, $reqs);
             }
             $kv = new stack_cas_keyval($code . $preamble);
+            $this->assertTrue($kv->get_valid(), $tests[0]['src'] . ': ' . implode(', ', $kv->get_errors()));
             $ses = $kv->get_session();
 
             $testnames = [];
@@ -386,6 +435,7 @@ final class stack_require_test extends qtype_stack_testcase {
                 list($code, $preamble, $loads) = stack_cas_contrib_library_tools::fetch_scoped_requirements($tests[0]['lib'], $manifests, $reqs);
             }
             $kv = new stack_cas_keyval($code . $preamble);
+            $this->assertTrue($kv->get_valid(), $tests[0]['src'] . ': ' . implode(', ', $kv->get_errors()));
             $ses = $kv->get_session();
 
             $testnames = [];
@@ -707,6 +757,9 @@ final class stack_require_test extends qtype_stack_testcase {
         $rebuild = function () use ($root, $src) {
             stack_cas_contrib_library_tools::set_contribsrc_dir($src);
             foreach (stack_cas_contrib_library_tools::build_library('tmplib') as $path => $content) {
+                if ($content === null) {
+                    continue;
+                }
                 if (!is_dir(dirname($root . '/' . $path))) {
                     mkdir(dirname($root . '/' . $path), 0777, true);
                 }
@@ -733,6 +786,17 @@ final class stack_require_test extends qtype_stack_testcase {
         file_put_contents($root . '/stack/maxima/contrib/tmplib.mac', "tmplib_f(x):=x+3;\n");
         $this->assertEquals(['stack/maxima/contrib/tmplib.mac'],
             stack_cas_contrib_library_tools::stale_outputs('tmplib', $root));
+
+        // Once the library requires another, a whole-library file left over is reported.
+        file_put_contents($src . '/tmplib/tmplib.mac',
+            "/**\n * Adds two.\n * @require otherlib/otherlib_f\n */\ntmplib_f(x):=x+2;\n");
+        $rebuild();
+        $this->assertEquals(['stack/maxima/contrib/tmplib.mac'],
+            stack_cas_contrib_library_tools::stale_outputs('tmplib', $root));
+        unlink($root . '/stack/maxima/contrib/tmplib.mac');
+        $this->assertEquals([], stack_cas_contrib_library_tools::stale_outputs('tmplib', $root));
+        $this->assertStringContainsString('`stack_require` only: it uses `otherlib`',
+            file_get_contents($root . '/doc/en/CAS/ContribLibraries/index.md'));
 
         stack_cas_contrib_library_tools::set_contribsrc_dir(null);
     }

@@ -53,7 +53,7 @@ my_lib_fun(1,1); /* This would return something like "This area is..." */
 /* At question level one could modify the packs. Or provide versions that are not part of 
  * the original library.
  */
-stack_require("contrib_lang_packs", ["contrib_lang_packs_define", "contrib_lang_packs_set"]);
+stack_require("contrib_lang_packs", ["contrib_lang_packs_define", "contrib_lang_packs_override"]);
 
 /* This would change the output for a signualr key. */
 contrib_lang_packs_override("my lib", "en", "key2", "Foobar");

@@ -26,8 +26,8 @@ foobar(x) := block([simp:true],
 	return is(fun1(x) < fun2(x))
 );
 
-/* Tests are not part of the included content. In a library in `stack/contribsrc/`
- * they must be in a separate `_test.mac` file: see "Unit tests for libraries" below.
+/* Tests are not part of the included content, so they can sit beside the function
+ * they test: see "Unit tests for libraries" below.
  */
 s_test_case(simp) := is(foobar(3)=false);
 ```
@@ -86,8 +86,8 @@ Each library has a folder of its own, `stack/contribsrc/<name>/`, holding its so
 
 ```
 stack/contribsrc/rand_matrix/
-    rand_matrix.mac          the code: functions and variables
-    rand_matrix_test.mac     the tests
+    rand_matrix.mac          the code: functions and variables, and their tests
+    rand_matrix_test.mac     optional: tests kept apart from the code
     rand_matrix_intro.md     optional: an introduction for the documentation
     rand_matrix.stacklib     generated: the manifest
 ```
@@ -96,7 +96,7 @@ A library may have several code files and several test files. Name every file wi
 
 From the sources the builder generates, besides the manifest:
 
-* `stack/maxima/contrib/<name>.mac`: the whole library, every code file concatenated after a header saying it is generated. This is the file `stack_include("contribl://<name>.mac")` and `stack_include_contrib("<name>.mac")` load, so a library moved into `contribsrc/` keeps working for questions that include it whole.
+* `stack/maxima/contrib/<name>.mac`: the whole library, every code file concatenated after a header saying it is generated, with any tests left out. This is the file `stack_include("contribl://<name>.mac")` and `stack_include_contrib("<name>.mac")` load, so a library moved into `contribsrc/` keeps working for questions that include it whole. A library that requires another library does not have this file, because `stack_include` could not bring in the other library: such a library is for `stack_require` only, and the list of libraries says so.
 * `doc/en/CAS/ContribLibraries/<name>.md`, its reference documentation, and `doc/en/CAS/ContribLibraries/index.md`, the list of libraries.
 * The "ContribLibraries" section of `doc/meta_en.json`: the title and description of each of those pages. The description is the first sentence of `<name>_intro.md`, if the library has one. The rest of `meta_en.json` is maintained by hand.
 
@@ -124,6 +124,8 @@ Run the builder after every change to a library's sources, and commit the genera
 2. Run the builder.
 3. `git diff stack/maxima/contrib/<name>.mac` should show only the new header line: questions that include the library whole see no change.
 4. Read the manifest's `requires` lists, and run the tests (below).
+
+Do not move a library that needs another library while questions still include it whole. The builder would not generate `stack/maxima/contrib/<name>.mac`, and those questions would fail when next compiled.
 
 ## Checking function calls
 
@@ -153,7 +155,7 @@ A library that cannot be built is an error, and the question cannot be saved unt
 
 ## Keeping generated files up to date
 
-The unit test `test_contribsrc_outputs_up_to_date` rebuilds every library in memory and fails if any generated file differs from the committed one: the manifest, `stack/maxima/contrib/<name>.mac`, the documentation or its metadata. This stops a release shipping a stale manifest or a hand-edited generated file. The message names the command to run.
+The unit test `test_contribsrc_outputs_up_to_date` rebuilds every library in memory and fails if any generated file differs from the committed one: the manifest, `stack/maxima/contrib/<name>.mac`, the documentation or its metadata. It also fails if `stack/maxima/contrib/<name>.mac` exists for a library that requires another. This stops a release shipping a stale manifest or a hand-edited generated file. The message names the command to run.
 
 A question compiled before a library changed keeps the old code in its compiled cache until it is recompiled, as with `stack_include`.
 
@@ -193,14 +195,16 @@ stack_require(
 
 ## Unit tests for libraries
 
-A library's tests go in its `_test.mac` files, in one of two forms. A file uses one form only.
+A test has one of two forms.
 
-* **Definition form:** each test is a definition `s_test_case(simp) := ...`, returning `true` if it passes. You may return a `"string"` with some information if it does not. Each test runs twice, with `simp` true and false. A test file in this form may contain only such tests.
-* **Call form:** the form `stack/maxima/s_test_case.mac` runs, also used by libraries in `stack/maxima/contrib/`. The file is a script: `load("<name>.mac")`, any set-up, and calls `s_test_case(expression, expected)`, `s_test_case_simp(expression, expected)` (compared with `simp:true`) or `s_test_case_error(...)`. The script runs under `simp:false`. As in `s_test_case.mac`, the whole script runs first, then each test call again. A `stack_randseed(n)` before any other statement fixes the random numbers; the builder records it as the script's seed, because questions may not call `stack_randseed`.
+* **Definition form**, for new libraries: each test is a definition `s_test_case(simp) := ...`, returning `true` if it passes. You may return a `"string"` with some information if it does not. Each test runs twice, with `simp` true and false. Put each test in the code, just after the function it tests. The builder leaves these tests out of `stack/maxima/contrib/<name>.mac`, each with the comment immediately before it. They can also go in a `_test.mac` file, which may then contain only such tests.
+
+    Tests with the same requirements run in one session, so a test that changes a global variable can affect others. Make the variable local to the test: `s_test_case(simp) := block([contrib_data:[]], ...)`.
+* **Call form**, only in a `_test.mac` file, which then holds no definition-form tests: the form `stack/maxima/s_test_case.mac` runs, also used by libraries in `stack/maxima/contrib/`. The file is a script: `load("<name>.mac")`, any set-up, and calls `s_test_case(expression, expected)`, `s_test_case_simp(expression, expected)` (compared with `simp:true`) or `s_test_case_error(...)`. The script runs under `simp:false`. As in `s_test_case.mac`, the whole script runs first, then each test call again. A `stack_randseed(n)` before any other statement fixes the random numbers; the builder records it as the script's seed, because questions may not call `stack_randseed`.
 
     Because the whole script runs before the tests are evaluated, every random value a test checks depends on everything earlier in the file. Editing or adding one test can change another test's expected value.
 
-The [STACK PHPUnit](./Unit_tests.md) test suite runs the tests of every library in `stack/contribsrc/`, from their manifests, and reports any failures. `s_test_case.mac` also runs the call-form tests in `stack/contribsrc/*/*_test.mac`.
+The [STACK PHPUnit](./Unit_tests.md) test suite runs the tests of every library in `stack/contribsrc/`, from their manifests, and reports any failures. `s_test_case.mac` also runs the call-form tests in `stack/contribsrc/*/*_test.mac`. It does not run definition-form tests.
 
 If you wish to execute those tests you will need the full PHPUnit setup with functioning Maxima connected to it in some way. If you have that setup you may use the group `qtype_stack_require` to only execute tests related to these types of libraries, the tests will naturally also run with the normal `qtype_stack`-group. Basically, running the tests in the following way may speed up your process quite a lot:
 

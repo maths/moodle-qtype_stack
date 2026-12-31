@@ -436,6 +436,9 @@ class stack_potentialresponse_tree_lite {
             $r['includes'] = [];
             $r['includes']['keyval'] = $fv['includes'];
         }
+        if (isset($fv['requires-libs'])) {
+            $r['requires-libs'] = $fv['requires-libs'];
+        }
         $usage = $fv['references']; // We need to track the usage of vars over the whole thing.
         $usage['write']['%PRT_FEEDBACK'] = true;
         $usage['write']['%PRT_SCORE'] = true;

@@ -1,0 +1,342 @@
+{
+    "src": {
+        "stack\/contribsrc\/rand_matrix\/rand_matrix.mac": {
+            "sha1": "f08aa084a6f5f15c1861306ff951bfd94ca78a65"
+        },
+        "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac": {
+            "sha1": "fda2fcc8d16849f2725b1e2b9b23e5767d78bb6e"
+        }
+    },
+    "contents": {
+        "rand_matrix": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_matrix(m,n,[k]):=block([],if emptyp(k) then k:1 else k:first(k),return(genmatrix(lambda([i,j],rand_with_step(-k,k,1)),m,n)));\n"
+        },
+        "rand_invertible": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_invertible(n,[k]):=block([P1,P2,simp:true],if emptyp(k) then k:1 else k:first(k),P1:genmatrix(lambda([i,j],if is(i < j) then 0 else if is(i = j) then rand_with_prohib(-k,k,[0]) else rand_with_step(-k,k,1)),n,n),P2:genmatrix(lambda([i,j],if is(i > j) then 0 else if is(i = j) then rand_with_prohib(-k,k,[0]) else rand_with_step(-k,k,1)),n,n),return(P1 . P2));\n"
+        },
+        "rand_orth": {
+            "requires": [
+                "local\/rand_invertible"
+            ],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_orth(n,[k]):=block([rows,simp:true],if emptyp(k) then k:1 else k:first(k),rows:args(rand_invertible(n,k)),rows:gramschmidt(rows),rows:map(lambda([ex],ex\/sqrt(ex . ex)),rows),return(transpose(apply('matrix,rows))));\n"
+        },
+        "rand_orthcols": {
+            "requires": [
+                "local\/rand_orth"
+            ],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_orthcols(m,n,[k]):=block([cols,simp:true],if is(n > m) then return(matrix([null])),if emptyp(k) then k:1 else k:first(k),cols:args(transpose(rand_orth(m,k))),cols:firstn(cols,n),return(transpose(apply('matrix,cols))));\n"
+        },
+        "rand_integer_invertible": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_integer_invertible(n,[k]):=block([P1,P2,simp:true],if emptyp(k) then k:1 else k:first(k),P1:genmatrix(lambda([i,j],if is(i = j) then rand([-1,1]) else if i < j then 0 else rand_with_step(-k,k,1)),n,n),P2:genmatrix(lambda([i,j],if is(i = j) then rand([-1,1]) else if i > j then 0 else rand_with_step(-k,k,1)),n,n),return(P1 . P2));\n"
+        },
+        "rand_diagonalizable": {
+            "requires": [
+                "local\/rand_integer_invertible"
+            ],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_diagonalizable(n,[k]):=block([P,D,simp:true],if emptyp(k) then k:1 else k:first(k),P:rand_integer_invertible(n,1),D:genmatrix(lambda([i,j],if is(i = j) then rand_with_step(-k,k,1) else 0),n,n),return(P . D . P^^-1));\n"
+        },
+        "rand_defective": {
+            "requires": [
+                "local\/rand_integer_invertible"
+            ],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_defective(n,[k]):=block([P,first_bit,main_diag,rest_diag,off_diag,rest_offdiag,J,simp:true],if emptyp(k) then k:1 else k:first(k),P:rand_integer_invertible(n,1),first_bit:rand_with_step(-k,k,1),main_diag:[first_bit,first_bit],rest_diag:sort(makelist(rand_with_step(-k,k,1),ii,1,n-2)),main_diag:append(main_diag,rest_diag),off_diag:[1],rest_offdiag:makelist(if is(main_diag[ii] = main_diag[ii+1]) then rand([0,1,1]) else 0,ii,2,n-1),off_diag:append(off_diag,rest_offdiag),J:genmatrix(lambda([i,j],if is(i = j) then main_diag[i] else if is(j = i+1) then off_diag[i] else 0),n,n),return(P . J . P^^-1));\n"
+        },
+        "rand_diag": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_diag(m,n,[k]):=block([],if emptyp(k) then k:1 else k:first(k),return(genmatrix(lambda([i,j],if is(i = j) then rand_with_step(-k,k,1) else 0),m,n)));\n"
+        },
+        "rand_triu": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_triu(m,n,[k]):=block([],if emptyp(k) then k:1 else k:first(k),return(genmatrix(lambda([i,j],if is(i <= j) then rand_with_step(-k,k,1) else 0),m,n)));\n"
+        },
+        "rand_tril": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_tril(m,n,[k]):=block([],if emptyp(k) then k:1 else k:first(k),return(genmatrix(lambda([i,j],if is(i >= j) then rand_with_step(-k,k,1) else 0),m,n)));\n"
+        },
+        "rand_perm_matrix": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_perm_matrix(n):=block([order,simp:true],order:random_permutation(makelist(ii,ii,1,n)),return(genmatrix(lambda([i,j],if j = order[i] then 1 else 0),n,n)));\n"
+        },
+        "rand_matrix_list": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_matrix_list(m,n,L):=block([],return(genmatrix(lambda([i,j],rand(L)),m,n)));\n"
+        },
+        "rand_diag_list": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_diag_list(m,n,L):=block([],return(genmatrix(lambda([i,j],if is(i = j) then rand(L) else 0),m,n)));\n"
+        },
+        "rand_triu_list": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_triu_list(m,n,L):=block([],return(genmatrix(lambda([i,j],if is(i <= j) then rand(L) else 0),m,n)));\n"
+        },
+        "rand_tril_list": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_tril_list(m,n,L):=block([],return(genmatrix(lambda([i,j],if is(i >= j) then rand(L) else 0),m,n)));\n"
+        },
+        "rand_matrix_list_no_replacement": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_matrix_list_no_replacement(m,n,L):=block([],if is(length(L) < m*n) then return(matrix([null])),L:random_permutation(L),return(genmatrix(lambda([i,j],L[ev(j+(i-1)*n,simp)]),m,n)));\n"
+        },
+        "rand_diag_list_no_replacement": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_diag_list_no_replacement(m,n,L):=block([],if ev(is(length(L) < min(m,n)),simp) then return(matrix([null])),L:random_permutation(L),return(genmatrix(lambda([i,j],if is(i = j) then L[i] else 0),m,n)));\n"
+        },
+        "rand_triu_list_no_replacement": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_triu_list_no_replacement(m,n,L):=block([k,M],L:random_permutation(L),k:0,M:errcatch(genmatrix(lambda([i,j],if is(i <= j) then (k:ev(k+1,simp),L[k]) else 0),m,n)),if emptyp(M) then return(matrix([null])) else return(first(M)));\n"
+        },
+        "rand_tril_list_no_replacement": {
+            "requires": [],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix.mac",
+            "code": "rand_tril_list_no_replacement(m,n,L):=block([k,M],L:random_permutation(L),k:0,M:errcatch(genmatrix(lambda([i,j],if is(i >= j) then (k:ev(k+1,simp),L[k]) else 0),m,n)),if emptyp(M) then return(matrix([null])) else return(first(M)));\n"
+        }
+    },
+    "tests": [
+        {
+            "form": "calls",
+            "code": "s_test_case(matrix_size(rand_matrix(4,2,6)),[4,2]);\ns_test_case_simp(rand_matrix(2,4,6),matrix([-1,2,6,2],[-4,-3,5,4]));\ns_test_case(every(lambda([ex],ev(is(ex >= -6) and is(ex <= 6),simp)),list_matrix_entries(rand_matrix(4,2,6))),true);\ns_test_case(matrix_size(rand_invertible(3,2)),[3,3]);\ns_test_case(not(emptyp(errcatch(invert(rand_invertible(3,2))))),true);\n_orthM:rand_orth(3,2);\ns_test_case(matrix_size(_orthM),[3,3]);\ns_test_case(radcan(ev(_orthM . transpose(_orthM),simp)),ident(3));\ns_test_case(radcan(ev(transpose(_orthM) . _orthM,simp)),ident(3));\ns_test_case(rand_orthcols(2,3,2),matrix([null]));\n_orthcolsM:rand_orthcols(3,2,2);\ns_test_case(matrix_size(_orthcolsM),[3,2]);\ns_test_case(ev(transpose(_orthcolsM) . _orthcolsM,simp),ident(2));\ns_test_case(matrix_size(rand_integer_invertible(3,2)),[3,3]);\ns_test_case(not(emptyp(errcatch(invert(rand_integer_invertible(3,2))))),true);\ns_test_case(every(integerp,list_matrix_entries(ev(invert(rand_integer_invertible(4,2)),simp))),true);\n_diagp(M):=block([dia,imax,jmax,ii,jj],if not(matrixp(M)) then return(false),dia:true,[imax,jmax]:ev(matrix_size(M),simp),for ii:1 thru imax while dia do block(ii:ev(ii,simp),for jj:1 thru jmax while dia do block(jj:ev(jj,simp),if not(is(ii = jj)) and not(is(M[ii,jj] = 0)) then dia:false)),return(dia));\ns_test_case(_diagp(ev(dispJordan(jordan(rand_diagonalizable(3,2))),simp)),true);\ns_test_case(_diagp(ev(dispJordan(jordan(rand_defective(3,2))),simp)),false);\ns_test_case(_diagp(rand_diag(5,2,4)),true);\ns_test_case(every(lambda([ex],ev(is(ex >= -4) and is(ex <= 4),simp)),list_matrix_entries(rand_diag(5,2,4))),true);\n_triup(M):=block([tri,imax,jmax,ii,jj],if not(matrixp(M)) then return(false),tri:true,[imax,jmax]:ev(matrix_size(M),simp),if is(imax = 1) then return(true),for ii:2 thru imax while tri do block(ii:ev(ii,simp),for jj:1 thru ev(min(ii-1,jmax),simp) while tri do block(jj:ev(jj,simp),if not(is(M[ii,jj] = 0)) then tri:false)),return(tri));\ns_test_case(_triup(rand_triu(4,3,4)),true);\ns_test_case(every(lambda([ex],ev(is(ex >= -4) and is(ex <= 4),simp)),list_matrix_entries(rand_triu(4,3,4))),true);\ns_test_case(_triup(transpose(rand_tril(4,3,4))),true);\ns_test_case(every(lambda([ex],ev(is(ex >= -4) and is(ex <= 4),simp)),list_matrix_entries(rand_tril(4,3,4))),true);\n_perm:rand_perm_matrix(5);\ns_test_case(every(lambda([ex],is(ex = 1)),ev(apply(\"+\",abs(args(_perm))),simp)) and every(lambda([ex],is(ex = 1) or is(ex = 0)),list_matrix_entries(_perm)),true);\n_L:[1,1,2,2,3,3];\ns_test_case(matrix_size(rand_matrix_list(2,3,_L)),[2,3]);\ns_test_case(every(lambda([ex],member(ex,_L)),rand_matrix_list(2,3,_L)),true);\ns_test_case(matrix_size(rand_diag_list(2,3,_L)),[2,3]);\ns_test_case(every(lambda([ex],member(ex,_L) or is(ex = 0)),rand_diag_list(2,3,_L)),true);\ns_test_case(_diagp(rand_diag_list(2,3,_L)),true);\ns_test_case(matrix_size(rand_triu_list(2,3,_L)),[2,3]);\ns_test_case(every(lambda([ex],member(ex,_L) or is(ex = 0)),rand_triu_list(2,3,_L)),true);\ns_test_case(_triup(rand_triu_list(2,3,_L)),true);\ns_test_case(matrix_size(rand_tril_list(2,3,_L)),[2,3]);\ns_test_case(every(lambda([ex],member(ex,_L) or is(ex = 0)),rand_tril_list(2,3,_L)),true);\ns_test_case(_triup(transpose(rand_tril_list(2,3,_L))),true);\ns_test_case(matrix_size(rand_matrix_list_no_replacement(2,3,_L)),[2,3]);\ns_test_case(every(lambda([ex],member(ex,_L)),rand_matrix_list_no_replacement(2,3,_L)),true);\ns_test_case(rand_matrix_list_no_replacement(3,3,_L),matrix([null]));\ns_test_case(matrix_size(rand_diag_list_no_replacement(2,3,_L)),[2,3]);\ns_test_case(every(lambda([ex],member(ex,_L) or is(ex = 0)),rand_diag_list_no_replacement(2,3,_L)),true);\ns_test_case(_diagp(rand_diag_list_no_replacement(2,3,_L)),true);\ns_test_case(rand_diag_list_no_replacement(7,7,_L),matrix([null]));\ns_test_case(matrix_size(rand_triu_list_no_replacement(2,3,_L)),[2,3]);\ns_test_case(every(lambda([ex],member(ex,_L) or is(ex = 0)),rand_triu_list_no_replacement(2,3,_L)),true);\ns_test_case(_triup(rand_triu_list_no_replacement(2,3,_L)),true);\ns_test_case(rand_triu_list_no_replacement(2,4,_L),matrix([null]));\ns_test_case(matrix_size(rand_tril_list_no_replacement(2,3,_L)),[2,3]);\ns_test_case(every(lambda([ex],member(ex,_L) or is(ex = 0)),rand_tril_list_no_replacement(2,3,_L)),true);\ns_test_case(_triup(transpose(rand_tril_list_no_replacement(2,3,_L))),true);\ns_test_case(rand_tril_list_no_replacement(4,2,_L),matrix([null]));\n",
+            "calls": [
+                {
+                    "code": "s_test_case_eval(matrix_size(rand_matrix(4,2,6)),[4,2]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 29"
+                },
+                {
+                    "code": "s_test_case_eval_simp(rand_matrix(2,4,6),matrix([-1,2,6,2],[-4,-3,5,4]));",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 30"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],ev(is(ex >= -6) and is(ex <= 6),simp)),list_matrix_entries(rand_matrix(4,2,6))),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 31"
+                },
+                {
+                    "code": "s_test_case_eval(matrix_size(rand_invertible(3,2)),[3,3]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 33"
+                },
+                {
+                    "code": "s_test_case_eval(not(emptyp(errcatch(invert(rand_invertible(3,2))))),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 34"
+                },
+                {
+                    "code": "s_test_case_eval(matrix_size(_orthM),[3,3]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 37"
+                },
+                {
+                    "code": "s_test_case_eval(radcan(ev(_orthM . transpose(_orthM),simp)),ident(3));",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 38"
+                },
+                {
+                    "code": "s_test_case_eval(radcan(ev(transpose(_orthM) . _orthM,simp)),ident(3));",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 39"
+                },
+                {
+                    "code": "s_test_case_eval(rand_orthcols(2,3,2),matrix([null]));",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 41"
+                },
+                {
+                    "code": "s_test_case_eval(matrix_size(_orthcolsM),[3,2]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 43"
+                },
+                {
+                    "code": "s_test_case_eval(ev(transpose(_orthcolsM) . _orthcolsM,simp),ident(2));",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 44"
+                },
+                {
+                    "code": "s_test_case_eval(matrix_size(rand_integer_invertible(3,2)),[3,3]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 46"
+                },
+                {
+                    "code": "s_test_case_eval(not(emptyp(errcatch(invert(rand_integer_invertible(3,2))))),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 47"
+                },
+                {
+                    "code": "s_test_case_eval(every(integerp,list_matrix_entries(ev(invert(rand_integer_invertible(4,2)),simp))),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 48"
+                },
+                {
+                    "code": "s_test_case_eval(_diagp(ev(dispJordan(jordan(rand_diagonalizable(3,2))),simp)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 64"
+                },
+                {
+                    "code": "s_test_case_eval(_diagp(ev(dispJordan(jordan(rand_defective(3,2))),simp)),false);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 65"
+                },
+                {
+                    "code": "s_test_case_eval(_diagp(rand_diag(5,2,4)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 66"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],ev(is(ex >= -4) and is(ex <= 4),simp)),list_matrix_entries(rand_diag(5,2,4))),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 67"
+                },
+                {
+                    "code": "s_test_case_eval(_triup(rand_triu(4,3,4)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 84"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],ev(is(ex >= -4) and is(ex <= 4),simp)),list_matrix_entries(rand_triu(4,3,4))),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 85"
+                },
+                {
+                    "code": "s_test_case_eval(_triup(transpose(rand_tril(4,3,4))),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 86"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],ev(is(ex >= -4) and is(ex <= 4),simp)),list_matrix_entries(rand_tril(4,3,4))),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 87"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],is(ex = 1)),ev(apply(\"+\",abs(args(_perm))),simp)) and every(lambda([ex],is(ex = 1) or is(ex = 0)),list_matrix_entries(_perm)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 90"
+                },
+                {
+                    "code": "s_test_case_eval(matrix_size(rand_matrix_list(2,3,_L)),[2,3]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 93"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],member(ex,_L)),rand_matrix_list(2,3,_L)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 94"
+                },
+                {
+                    "code": "s_test_case_eval(matrix_size(rand_diag_list(2,3,_L)),[2,3]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 96"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],member(ex,_L) or is(ex = 0)),rand_diag_list(2,3,_L)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 97"
+                },
+                {
+                    "code": "s_test_case_eval(_diagp(rand_diag_list(2,3,_L)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 98"
+                },
+                {
+                    "code": "s_test_case_eval(matrix_size(rand_triu_list(2,3,_L)),[2,3]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 100"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],member(ex,_L) or is(ex = 0)),rand_triu_list(2,3,_L)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 101"
+                },
+                {
+                    "code": "s_test_case_eval(_triup(rand_triu_list(2,3,_L)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 102"
+                },
+                {
+                    "code": "s_test_case_eval(matrix_size(rand_tril_list(2,3,_L)),[2,3]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 104"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],member(ex,_L) or is(ex = 0)),rand_tril_list(2,3,_L)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 105"
+                },
+                {
+                    "code": "s_test_case_eval(_triup(transpose(rand_tril_list(2,3,_L))),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 106"
+                },
+                {
+                    "code": "s_test_case_eval(matrix_size(rand_matrix_list_no_replacement(2,3,_L)),[2,3]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 108"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],member(ex,_L)),rand_matrix_list_no_replacement(2,3,_L)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 109"
+                },
+                {
+                    "code": "s_test_case_eval(rand_matrix_list_no_replacement(3,3,_L),matrix([null]));",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 110"
+                },
+                {
+                    "code": "s_test_case_eval(matrix_size(rand_diag_list_no_replacement(2,3,_L)),[2,3]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 112"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],member(ex,_L) or is(ex = 0)),rand_diag_list_no_replacement(2,3,_L)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 113"
+                },
+                {
+                    "code": "s_test_case_eval(_diagp(rand_diag_list_no_replacement(2,3,_L)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 114"
+                },
+                {
+                    "code": "s_test_case_eval(rand_diag_list_no_replacement(7,7,_L),matrix([null]));",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 115"
+                },
+                {
+                    "code": "s_test_case_eval(matrix_size(rand_triu_list_no_replacement(2,3,_L)),[2,3]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 117"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],member(ex,_L) or is(ex = 0)),rand_triu_list_no_replacement(2,3,_L)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 118"
+                },
+                {
+                    "code": "s_test_case_eval(_triup(rand_triu_list_no_replacement(2,3,_L)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 119"
+                },
+                {
+                    "code": "s_test_case_eval(rand_triu_list_no_replacement(2,4,_L),matrix([null]));",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 120"
+                },
+                {
+                    "code": "s_test_case_eval(matrix_size(rand_tril_list_no_replacement(2,3,_L)),[2,3]);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 122"
+                },
+                {
+                    "code": "s_test_case_eval(every(lambda([ex],member(ex,_L) or is(ex = 0)),rand_tril_list_no_replacement(2,3,_L)),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 123"
+                },
+                {
+                    "code": "s_test_case_eval(_triup(transpose(rand_tril_list_no_replacement(2,3,_L))),true);",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 124"
+                },
+                {
+                    "code": "s_test_case_eval(rand_tril_list_no_replacement(4,2,_L),matrix([null]));",
+                    "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac: line 125"
+                }
+            ],
+            "requires": [
+                "local\/rand_matrix",
+                "local\/rand_invertible",
+                "local\/rand_orth",
+                "local\/rand_orthcols",
+                "local\/rand_integer_invertible",
+                "local\/rand_diagonalizable",
+                "local\/rand_defective",
+                "local\/rand_diag",
+                "local\/rand_triu",
+                "local\/rand_tril",
+                "local\/rand_perm_matrix",
+                "local\/rand_matrix_list",
+                "local\/rand_diag_list",
+                "local\/rand_triu_list",
+                "local\/rand_tril_list",
+                "local\/rand_matrix_list_no_replacement",
+                "local\/rand_diag_list_no_replacement",
+                "local\/rand_triu_list_no_replacement",
+                "local\/rand_tril_list_no_replacement"
+            ],
+            "src": "stack\/contribsrc\/rand_matrix\/rand_matrix_test.mac",
+            "seed": 42
+        }
+    ]
+}

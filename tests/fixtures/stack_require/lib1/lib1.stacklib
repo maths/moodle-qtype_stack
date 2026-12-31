@@ -1,0 +1,75 @@
+{
+    "src": {
+        "tests\/fixtures\/stack_require\/lib1\/lib1a.mac": {
+            "sha1": "ebed2ca9c024e66cf53bde269e49de8ac3d8dea3"
+        },
+        "tests\/fixtures\/stack_require\/lib1\/lib1b.mac": {
+            "sha1": "145246a9adeb632ae592046370b48e06bb21650d"
+        }
+    },
+    "contents": {
+        "preamble tests\/fixtures\/stack_require\/lib1\/lib1a.mac": {
+            "requires": [],
+            "code": "texput(\"lib1_item\",lambda([ex],sconcat(\"\\\\sqrt{\",first(ex),\"}\")));\n"
+        },
+        "lib1a_fun1": {
+            "requires": [
+                "local\/preamble tests\/fixtures\/stack_require\/lib1\/lib1a.mac",
+                "lib2\/lib2_fun2"
+            ],
+            "src": "tests\/fixtures\/stack_require\/lib1\/lib1a.mac",
+            "code": "lib1a_fun1(mode):=if mode then sconcat(\"1\/fun1, \",lib2_fun2(true)) else \"1\/fun1\";\n"
+        },
+        "lib1a_fun2": {
+            "requires": [
+                "local\/preamble tests\/fixtures\/stack_require\/lib1\/lib1a.mac"
+            ],
+            "src": "tests\/fixtures\/stack_require\/lib1\/lib1a.mac",
+            "code": "lib1a_fun2(mode):=\"1\/fun2\";\n"
+        },
+        "lib1a_value1": {
+            "requires": [
+                "local\/preamble tests\/fixtures\/stack_require\/lib1\/lib1a.mac",
+                "local\/lib1b_value1"
+            ],
+            "src": "tests\/fixtures\/stack_require\/lib1\/lib1a.mac",
+            "code": "lib1a_value1:lib1b_value1;\n"
+        },
+        "lib1b_value1": {
+            "requires": [],
+            "src": "tests\/fixtures\/stack_require\/lib1\/lib1b.mac",
+            "code": "lib1b_value1:lib1_item(2);\n"
+        }
+    },
+    "tests": [
+        {
+            "code": "s_test_case(simp):=is(lib1a_fun1(false) = \"1\/fun1\");\n",
+            "requires": [
+                "local\/lib1a_fun1"
+            ],
+            "src": "tests\/fixtures\/stack_require\/lib1\/lib1a.mac: line 15"
+        },
+        {
+            "code": "s_test_case(simp):=is(lib1a_fun1(true) = \"1\/fun1, 2\/fun2, 1\/fun2\");\n",
+            "requires": [
+                "local\/lib1a_fun1"
+            ],
+            "src": "tests\/fixtures\/stack_require\/lib1\/lib1a.mac: line 16"
+        },
+        {
+            "code": "s_test_case(simp):=is(tex1(lib1b_value1) = \"{\\\\it lib1\\\\_item}\\\\left(2\\\\right)\");\n",
+            "requires": [
+                "local\/lib1b_value1"
+            ],
+            "src": "tests\/fixtures\/stack_require\/lib1\/lib1b.mac: line 15"
+        },
+        {
+            "code": "s_test_case(simp):=block([],is(tex1(lib1b_value1) = \"\\\\sqrt{2}\"));\n",
+            "requires": [
+                "local\/lib1a_value1",
+                "local\/lib1b_value1"
+            ],
+            "src": "tests\/fixtures\/stack_require\/lib1\/lib1b.mac: line 17"
+        }
+    ]
+}

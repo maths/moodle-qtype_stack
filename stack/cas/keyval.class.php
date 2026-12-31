@@ -397,6 +397,8 @@ class stack_cas_keyval {
         $ast = $pipeline->filter($ast, $errors, $answernotes, $securitymodel);
 
         $includes = [];
+        // The `stack_require` libraries the statements load from.
+        $requireslibs = [];
 
         // Process the AST.
         foreach ($ast->items as $item) {
@@ -417,6 +419,11 @@ class stack_cas_keyval {
                 }
                 if (isset($item->position['included-src'])) {
                     $includes[$item->position['included-src']] = true;
+                }
+                if (isset($item->position['required-libs'])) {
+                    foreach ($item->position['required-libs'] as $lib) {
+                        $requireslibs[$lib] = true;
+                    }
                 }
                 $scope = stack_utils::php_string_to_maxima_string($cn .
                         $item->position['start'] . '-' . $item->position['end']);
@@ -492,6 +499,7 @@ class stack_cas_keyval {
                 'contextvariables' => $contextvariables,
                 'references' => $referenced,
                 'includes' => array_keys($includes),
+                'requires-libs' => array_keys($requireslibs),
                 'random' => $random,
             ];
         }

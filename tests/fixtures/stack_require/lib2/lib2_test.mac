@@ -1,0 +1,13 @@
+/*
+ * A documentation example library, not for real use.
+ *
+ * Call-form tests: the form of STACK's older contrib libraries, run by
+ * stack/maxima/s_test_case.mac. The builder keeps the whole file as one test
+ * script, in order, so setup statements such as the variable below, or a random
+ * seed, apply to the tests after them. The load is dropped: the library comes
+ * from the script's requirements.
+ */
+load("lib2.mac");
+lib2_test_expected: "2/fun2";
+s_test_case(lib2_fun2(false), lib2_test_expected);
+s_test_case_simp(lib2_fun2(true), "2/fun2, 1/fun2");

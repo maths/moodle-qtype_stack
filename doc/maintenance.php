@@ -103,6 +103,8 @@ function report($d) {
                                 if (
                                     !contains($link, 'mailto:') && !contains(html_entity_decode($link, ENT_COMPAT), 'mailto:')
                                     && !contains($link, 'maintenance.php') && (mb_strpos($link, 'http') !== 0)
+                                    // A link to an anchor on the same page, such as #further-arguments.
+                                    && (mb_strpos($link, '#') !== 0)
                                 ) {
                                     // Who knew '&#109;&#x61;&#x69;&#108;&#116;&#x6f;&#58;' = 'mailto:'?
                                     // Don't check mailto:, this file (ARGH!)

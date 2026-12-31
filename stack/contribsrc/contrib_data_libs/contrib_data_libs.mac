@@ -1,0 +1,176 @@
+/**
+ * The global singular data store for the data-sets, it is an `assoc` style-list.
+ */
+contrib_data: if listp(contrib_data) then contrib_data else [] /* This is to avoid overwriting qv-datasets by fv requires*/;
+
+/**
+ * Defines that a data-set is to exist and gives it an initial value. Should,
+ * one forget to define a data-set certain bits of logic would cause errors.
+ * The value is typically a list but it can be anything. Sometimes you see
+ * lists in the shape expected by Maximas `assoc` function but not all data
+ * is suitable for that. There are various access functions for dealing with
+ * common types.
+ *
+ * This is not meant to be the tool to set the value of a data-set, one should
+ * use other tools for that,
+ *
+ * This will not overwrite an existing value. Basically, should question variables
+ * define data-sets there is no need to redefine them in feedback variables, nor
+ * to reload them.
+ *
+ * @param[string] name, the name of the library, must be unique for your library
+ * @param[any] initialvalue, the initial value of the data-set,
+ *             typically an empty list or minimal set of values to work with
+ * @return[boolean] `true` if no such a data-set existed in advance.
+ */
+contrib_data_define(name, initialvalue) := block([%_indx],
+	%_indx: ev(sublist_indices(contrib_data, lambda([%_item],is(%_item[1]=name))),simp),
+	if emptyp(%_indx) then (
+		contrib_data: endcons([name, initialvalue], contrib_data),
+		return(true)
+	), 
+	false
+);
+
+/* Each test has a data store of its own, so that tests cannot affect each other. */
+s_test_case(simp) := block([contrib_data:[]],
+	is(contrib_data_define("a", [1])=true) and is(contrib_data_get("a")=[1])
+);
+/* A second definition changes nothing. */
+s_test_case(simp) := block([contrib_data:[]],
+	contrib_data_define("a", [1]),
+	is(contrib_data_define("a", [2])=false) and is(contrib_data_get("a")=[1])
+);
+/* Data-sets are kept in the order of definition. */
+s_test_case(simp) := block([contrib_data:[]],
+	contrib_data_define("a", [1]),
+	contrib_data_define("b", [2]),
+	is(map(first, contrib_data)=["a", "b"])
+);
+
+
+/**
+ * Returns the whole data-set connected to the given name. Should your data-set
+ * be an `assoc` style dictionary consider direct access with `contrib_data_assoc`.
+ *
+ * @param[string] name, the name of the library
+ * @return[any or und] whatever is assigned to that key or `und` if no such name exists. 
+ */
+contrib_data_get(name) := assoc(name, contrib_data, und);
+
+s_test_case(simp) := block([contrib_data:[]],
+	is(contrib_data_get("a")=und)
+);
+
+/**
+ * Considers the data-set as an `assoc` style structure and searches from it with
+ * the given key.
+ *
+ * @param[string] name, the name of the library
+ * @param[any] itemkey, the value `assoc` will try to look at.
+ * @return[any or und] whatever is assigned to that key or `und` if no such name or key exists. 
+ */
+contrib_data_assoc(name, itemkey) := block([%_tmp],
+	%_tmp: assoc(name, contrib_data, und),
+	if is(%_tmp=und) then return(und),
+	assoc(itemkey, %_tmp, und)
+);
+
+s_test_case(simp) := block([contrib_data:[]],
+	contrib_data_define("a", [["k", 1], ["j", 2]]),
+	is(contrib_data_assoc("a", "j")=2) and is(contrib_data_assoc("a", "x")=und) and is(contrib_data_assoc("b", "k")=und)
+);
+
+
+/**
+ * Considers the data-set as a list and applies the given predicate to it, returns all
+ * items for which the predicate matches.
+ *
+ * @param[string] name, the name of the library
+ * @param[any -> bool] predicate, a lambda or function to match with.
+ * @return[list of any or und] whatever the predicate matches as a list or `und` if 
+ *      the name does not exist. 
+ */
+contrib_data_pred(name, predicate) := block([%_tmp],
+	%_tmp: assoc(name, contrib_data, und),
+	if is(%_tmp=und) then return(und),
+	sublist(%_tmp, predicate)
+);
+
+s_test_case(simp) := block([contrib_data:[]],
+	contrib_data_define("a", [1, 5, 2, 7]),
+	is(contrib_data_pred("a", lambda([ex], is(ex>3)))=[5, 7]) and is(contrib_data_pred("b", lambda([ex], true))=und)
+);
+
+/**
+ * Returns the length of the data-set, makes sense if the dataset is a list.
+ *
+ * @param[string] name, the name of the library
+ * @return[integer] the length of the object stored under that name, 0 if no object
+ */
+contrib_data_length(name) := block([%_tmp],
+	%_tmp: assoc(name, contrib_data, und),
+	if is(%_tmp=und) then return(0),
+	length(%_tmp)
+);
+
+s_test_case(simp) := block([contrib_data:[]],
+	contrib_data_define("a", [1, 5, 2]),
+	is(contrib_data_length("a")=3) and is(contrib_data_length("b")=0)
+);
+
+/**
+ * Appends items to a list style data-set. Note that when "overwriting" `assoc` style
+ * data-sets values you should prepend, in which case the old ones stay in the data-set
+ * but the search returns the first ones.
+ *
+ * If a set of that name does not exist will not do anything.
+ *
+ * @param[string] name, the name of the library
+ * @param[list of any] items, the values to add to the data-set.
+ * @return[boolean] `false` if no such data-set existed.
+ */
+contrib_data_append(name, items) := block([%_indx],
+	%_indx: ev(sublist_indices(contrib_data, lambda([%_item],is(%_item[1]=name))),simp),
+	if emptyp(%_indx) then return(false),
+	%_indx: first(%_indx),
+	/* Each entry is a pair, [name, value]: extend the value, not the pair. */
+	contrib_data[%_indx]: [name, append(second(contrib_data[%_indx]), items)],
+	true
+);
+
+s_test_case(simp) := block([contrib_data:[]],
+	contrib_data_define("a", [1]),
+	is(contrib_data_append("a", [2, 3])=true) and is(contrib_data_get("a")=[1, 2, 3])
+);
+s_test_case(simp) := block([contrib_data:[]],
+	is(contrib_data_append("a", [2])=false) and is(contrib_data=[])
+);
+
+/**
+ * Prepends items to a list style data-set. 
+ *
+ * If a set of that name does not exist will not do anything.
+ *
+ * @param[string] name, the name of the library
+ * @param[list of any] items, the values to add to the data-set.
+ * @return[boolean] `false` if no such data-set existed.
+ */
+contrib_data_prepend(name, items) := block([%_indx],
+	%_indx: ev(sublist_indices(contrib_data, lambda([%_item],is(%_item[1]=name))),simp),
+	if emptyp(%_indx) then return(false),
+	%_indx: first(%_indx),
+	/* Each entry is a pair, [name, value]: extend the value, not the pair. */
+	contrib_data[%_indx]: [name, append(items, second(contrib_data[%_indx]))],
+	true
+);
+
+/* The new value for "k" is found first, and the rest of the data-set is still there. */
+s_test_case(simp) := block([contrib_data:[]],
+	contrib_data_define("a", [["k", 1], ["j", 2]]),
+	contrib_data_prepend("a", [["k", 9]]),
+	is(contrib_data_assoc("a", "k")=9) and is(contrib_data_assoc("a", "j")=2)
+);
+s_test_case(simp) := block([contrib_data:[]],
+	is(contrib_data_prepend("a", [2])=false) and is(contrib_data=[])
+);
